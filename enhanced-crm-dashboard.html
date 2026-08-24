@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-24 05:09 UTC -->
+<!-- BUILD: 2026-08-21 05:41 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -7,6 +7,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>BluWav CRM — Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -2073,7 +2074,6 @@ function toggleSelectAll(cb){document.querySelectorAll('#contactsTbody input[typ
 function initChart(){
   const ctx=document.getElementById('revenueChart');
   if(!ctx)return;
-  loadChartJS(function(){
   revenueChart=new Chart(ctx.getContext('2d'),{
     type:'bar',
     data:{
@@ -2107,8 +2107,6 @@ function initChart(){
                 y:{ticks:{color:'#6B7A99',font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'K'},grid:{color:'rgba(255,255,255,0.04)'}}}}
     });
   }
-
-  });
 }
 
 // ── GLOBAL SEARCH ─────────────────────────────────────────────────────────────
@@ -4284,7 +4282,6 @@ async function loadReports(){
       reportsChartInstance.data.datasets[1].data = wonData;
       reportsChartInstance.update('active');
     } else {
-  loadChartJS(function(){
       reportsChartInstance = new Chart(rctx.getContext('2d'),{
         type:'bar',
         data:{
@@ -4815,32 +4812,6 @@ async function saveProfileSettings(){
   }
 }
 
-
-// ---- Lazy-load Chart.js only when needed ----
-let _chartJsLoaded = false;
-let _chartJsLoading = false;
-let _chartJsCallbacks = [];
-
-function loadChartJS(callback) {
-  if (_chartJsLoaded) { if(callback) callback(); return; }
-  if (callback) _chartJsCallbacks.push(callback);
-  if (_chartJsLoading) return;
-  _chartJsLoading = true;
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
-  script.onload = function() {
-    _chartJsLoaded = true;
-    _chartJsLoading = false;
-    _chartJsCallbacks.forEach(cb => cb());
-    _chartJsCallbacks = [];
-  };
-  script.onerror = function() {
-    _chartJsLoading = false;
-    console.warn('Chart.js failed to load');
-  };
-  document.head.appendChild(script);
-}
-
 </script>
 <!-- CONTACT PROFILE MODAL — Rich tabbed detail view -->
 <!-- Right slide-out drawer backdrop -->
@@ -5208,6 +5179,4 @@ function saveContactDraft(){
   if(greetSub && (role==='manager'||role==='admin'||role==='owner')){
     greetSub.textContent = 'Here’s what’s happening in your business today.';
     greetSub.style.display = 'block';
- 
-  });
-}}
+  }
