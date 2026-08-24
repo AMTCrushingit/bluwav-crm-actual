@@ -87,7 +87,7 @@ jobs:
           import re, sys, glob
           dangerous = [r'ghp_[A-Za-z0-9]{36}', r'sk-bluwav-[A-Za-z0-9]+']
           found = []
-          skip = ['superadmin.html','corex.html','login.html']
+          skip = ['superadmin.html','login.html']
           for fname in glob.glob('*.html'):
               if fname in skip: continue
               with open(fname) as f: c = f.read()
