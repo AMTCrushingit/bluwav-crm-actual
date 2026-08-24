@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-24 06:20 UTC -->
+<!-- BUILD: 2026-08-24 06:22 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -4394,8 +4394,15 @@ function exportReportsCSV(){
 }
 
 // Patch showView to load reports when switching to reports tab
-
-
+const _origShowViewForReports = showView;
+showView = function(name){
+  _origShowViewForReports(name);
+  if(name === 'reports'){
+    setTimeout(function(){
+      if(typeof loadReports === 'function') loadReports();
+    }, 100);
+  }
+};
 
 // ── CSV IMPORT / EXPORT ───────────────────────────────────────────────────────
 let _csvParsed = [];
