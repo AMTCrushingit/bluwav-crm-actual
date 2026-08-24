@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-21 05:41 UTC -->
+<!-- BUILD: 2026-08-24 06:01 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -469,7 +469,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
   flex-shrink:0;
 }
 .hamburger-btn:hover{background:var(--navy-light);border-color:var(--navy-border);color:var(--text);}
-@media(max-width:768px){.hamburger-btn{display:flex!important;}}
+@media(max-width:768px){.hamburger-btn{display:flex!important;}} @media(min-width:769px){.hamburger-btn{display:none!important;}}
 /* ── SETTINGS NAV ── */
 .settings-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-md);cursor:pointer;font-size:0.82rem;font-weight:500;color:var(--text3);transition:var(--transition);margin:1px 0;}
 .settings-nav-item:hover{background:var(--navy-light);color:var(--text);}
@@ -557,33 +557,13 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a aria-disabled="true" aria-label="Agent Dashboard — coming soon" class="ni ni-locked" role="button" tabindex="0">
+<a aria-disabled="true" aria-label="Employee/Sales Performance — coming soon" class="ni ni-locked" role="button" tabindex="0">
 <span class="ni-icon">📊</span>
-<span class="nav-text">Agent Dashboard</span>
+<span class="nav-text">Employee/Sales Performance</span>
 <span class="ni-lock-badge">🔒 Soon</span>
 <div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">📊 Agent Dashboard</div>
-<div class="ni-tooltip-desc">Individual agent performance metrics, activity tracking, and leaderboard rankings.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
-</a>
-<a aria-disabled="true" aria-label="Commission Calculator — coming soon" class="ni ni-locked" role="button" tabindex="0">
-<span class="ni-icon">💰</span>
-<span class="nav-text">Commission Calc</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">💰 Commission Calculator</div>
-<div class="ni-tooltip-desc">Calculate agent commissions, view payout history, and manage commission tiers.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
-</a>
-<a aria-disabled="true" aria-label="Onboarding — coming soon" class="ni ni-locked" role="button" tabindex="0">
-<span class="ni-icon">🚀</span>
-<span class="nav-text">Onboarding</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">🚀 Agent Onboarding</div>
-<div class="ni-tooltip-desc">Guided onboarding flow for new agents — setup checklist, training resources, and first-week goals.</div>
+<div class="ni-tooltip-title">📊 Employee / Sales Performance</div>
+<div class="ni-tooltip-desc">Agent dashboards, commission tracking, leaderboards, and onboarding — all in one place.</div>
 <div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
 </div>
 </a>
@@ -3882,7 +3862,7 @@ function renderOpportunitiesList(){
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3);">No opportunities found</td></tr>';
   const countEl = document.getElementById('dealsListCount');
-  if(countEl) countEl.textContent = dealsListFiltered.length + ' deal' + (dealsListFiltered.length!==1?'s':'');
+  if(countEl) countEl.textContent = dealsListFiltered.length + ' opportunit' + (dealsListFiltered.length!==1?'ies':'y');
 }
 
 function filterOpportunitiesList(){ renderOpportunitiesList(); }
@@ -4331,8 +4311,9 @@ async function loadReports(){
 
   // Agent performance
   const agentEl = document.getElementById('agentPerfBody');
-  if(agentEl && allTeam && allTeam.length){
-    const agentStats = allTeam.map(p=>{
+  const teamData = (allTeam && allTeam.length) ? allTeam : (allProfiles||[]);
+  if(agentEl && teamData.length){
+    const agentStats = teamData.map(p=>{
       const agOpportunities = allOpportunities.filter(d=>d.agent_id===p.id);
       const agWon = agOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
       const agVal = agWon.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
