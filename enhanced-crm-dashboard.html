@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-24 05:09 UTC -->
+<!-- BUILD: 2026-08-24 05:14 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -1661,7 +1661,7 @@ async function initDashboard(){
     },3000);
   }
   loadDataWhenReady();
-  initChart();
+  setTimeout(initChart, 2000); // defer chart load — non-blocking
   setTimeout(startRealtime, 1000);
   setTimeout(loadNotifications, 3000);
   // Load notifications after data loads
