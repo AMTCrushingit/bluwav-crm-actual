@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-24 04:16 UTC -->
+<!-- BUILD: 2026-08-24 04:30 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -31,7 +31,6 @@ function tenantHealthBadge(lastSeenIso){
   --cyan:#a78bfa;--gold:#c4b5fd;--orange:#ddd6fe;--green:#22c55e;
   --red:#ef4444;--purple:#8b5cf6;--text:#f5f3ff;--text2:#d8b4fe;--text3:#a78bfa;
   --sidebar:230px;
-  --corex:#8b5cf6;--corex-light:#c4b5fd;--corex-dark:#7c3aed;
   --lavender:#ede9fe;--lavender2:#ddd6fe;--lavender3:#c4b5fd;
 }
 html,body{height:100%;width:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:row;overflow:hidden;font-size:15px;}
@@ -68,16 +67,14 @@ html,body{height:100%;width:100%;font-family:'Segoe UI',system-ui,sans-serif;bac
 .topbar-sub{font-size:13px;color:var(--text3);}
 .topbar-right{display:flex;align-items:center;gap:8px;}
 .refresh-btn{background:none;border:1px solid var(--border2);border-radius:8px;color:var(--text3);padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s;}
-.refresh-btn:hover{border-color:var(--corex);color:var(--corex-light);}
+.refresh-btn:hover{border-color:var(--cyan);color:var(--text);}
 .last-updated{font-size:13px;color:var(--text3);}
-/* Hide command strip when COREX is active */
-body.corex-active .command-strip{display:none;}
 
 /* COMMAND STRIP */
 .command-strip{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 28px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;flex-shrink:0;width:100%;box-sizing:border-box;}
 .cmd-tile{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 18px;position:relative;overflow:hidden;}
 .cmd-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-.cmd-tile.t-cyan::before{background:var(--corex);}
+.cmd-tile.t-cyan::before{background:var(--cyan);}
 .cmd-tile.t-gold::before{background:var(--gold);}
 .cmd-tile.t-green::before{background:var(--green);}
 .cmd-tile.t-orange::before{background:var(--orange);}
@@ -181,24 +178,7 @@ body.corex-active .command-strip{display:none;}
   .sidebar{display:none;}
 }
 
-/* ===== COREX MODULE STYLES ===== */
-@keyframes corex-pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
-.corex-tab {
-  padding: 8px 16px; border: none; border-radius: 8px;
-  font-size: 13px; font-weight: 600; cursor: pointer;
-  font-family: inherit; color: var(--text3);
-  background: transparent; transition: all .15s;
-}
-.corex-tab:hover { background: rgba(139,92,246,.1); color: var(--corex-light); }
-.corex-tab.active { background: rgba(139,92,246,.2); color: var(--corex-light); box-shadow: 0 0 0 1px rgba(167,139,250,.3); }
-.corex-module { display: none; }
-.corex-module.active { display: block; }
-.corex-score-high { background: rgba(16,185,129,.18); color: #6ee7b7; padding: 3px 10px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
-.corex-score-mid  { background: rgba(245,158,11,.18); color: #fcd34d; padding: 3px 10px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
-.corex-score-low  { background: rgba(239,68,68,.18); color: #fca5a5; padding: 3px 10px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
-.corex-tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 600; margin: 1px; }
-.corex-feed-item { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text2); line-height: 1.5; }
-.corex-feed-item:last-child { border-bottom: none; }
+
 
 </style>
 </head>
@@ -1490,7 +1470,6 @@ const viewTitles={
 };
 function showView(name){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.body.classList.toggle('corex-active', name==='corex');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   const v=document.getElementById('view-'+name);
   if(v)v.classList.add('active');
@@ -1502,10 +1481,7 @@ function showView(name){
     if(oc.includes("'"+name+"'"))n.classList.add('active');
   });
   if(name==='targets')renderTargets();
-  if(name==='corex'){
-    // Handled by COREX override below — do nothing here
-    return;
-  }
+
 }
 
 // ── MODALS ────────────────────────────────────────────────────────────────────
@@ -1576,7 +1552,7 @@ async function deleteContact(id){
 async function deleteDeal(id){
   if(!confirm('Delete this deal?'))return;
   const {error}=await db.from('deals').delete().eq('id',id);
-  if(error){showToast('Error: '+error.message,'error');return;}
+  
   allOpportunities=allOpportunities.filter(d=>d.id!==id);
   renderAllOpportunities();updateCommandStrip();
   showToast('Deal deleted','success');
@@ -1620,11 +1596,10 @@ async function signOut(){
 })();
 
 // ================================================================
-// COREX INTELLIGENCE ENGINE — Super Admin Module JS
 // ================================================================
 
 // ---- Data ----
-const SEED_LEADS=[{id:"L001",name:"Caribbean Regional MSME Seed Fund",org:"World Bank / Caribbean Dev Bank",source:"RFP Portal",sourceType:"rfp",country:"\u{1F1F9}\u{1F1F9} Trinidad & Tobago",type:"Donor Project",deadline:"2026-08-26",budget:"USD 3.0M",contact:"procurement@worldbank.org",description:"World Bank-funded program providing seed capital and technical assistance to MSMEs across the Caribbean. Seeking implementation partners with CRM, digital tools, and growth advisory experience.",score:92,tags:["CRM Fit","Growth Fit","High Budget","Urgent"],status:"New",fitBreakdown:{industry:25,geo:18,budget:20,orgType:13,sourceQuality:10,urgency:6},assignedAgent:"Devon",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.25*24*60*60*1000).toISOString()},{id:"L002",name:"OECS Digital Transformation Project",org:"OECS Commission",source:"RFP Portal",sourceType:"rfp",country:"\u{1F1F1}\u{1F1E8} St. Lucia",type:"Government RFP",deadline:"2026-08-26",budget:"USD 94.0M",contact:"tenders@oecs.int",description:"OECS digital transformation initiative seeking vendors and consultants for CRM implementation, data systems, and capacity building across 6 member states.",score:89,tags:["CRM Fit","High Budget","Gov","Urgent"],status:"New",fitBreakdown:{industry:24,geo:20,budget:20,orgType:10,sourceQuality:10,urgency:5},assignedAgent:"Devon",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.26*24*60*60*1000).toISOString()},{id:"L003",name:"Green Climate Fund - DOMCREP Project",org:"CCCCC / Govt. of Dominica",source:"Donor Portal",sourceType:"donor",country:"\u{1F1E9}\u{1F1F2} Dominica",type:"Donor Project",deadline:"2026-07-31",budget:"TBD (GCF-funded)",contact:"procurement@caribbeanclimate.bz",description:"Community resilience enhancement project. Seeking technical consultants for project management tools, reporting systems, and stakeholder engagement platforms.",score:78,tags:["Growth Fit","NGO","Urgent"],status:"Reviewed",fitBreakdown:{industry:18,geo:18,budget:12,orgType:13,sourceQuality:10,urgency:7},assignedAgent:"Aaliya",pushedToCRM:true,whatsappSent:true,foundAt:new Date(Date.now()-0.27*24*60*60*1000).toISOString()},{id:"L004",name:"Devex: CRM & Digital Tools Consultant - Caribbean NGO",org:"ReliefWeb / Unnamed NGO",source:"Job Board",sourceType:"jobboard",country:"\u{1F1EF}\u{1F1F2} Jamaica",type:"Nonprofit",deadline:"2026-08-15",budget:"USD 45K contract",contact:"hr@devex-post.org",description:"Caribbean-based NGO seeking a CRM consultant to implement donor management system, automate reporting, and train 20 staff. Remote-friendly with quarterly travel to Kingston.",score:85,tags:["CRM Fit","NGO","Urgent"],status:"New",fitBreakdown:{industry:25,geo:16,budget:14,orgType:15,sourceQuality:8,urgency:7},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.29*24*60*60*1000).toISOString()},{id:"L005",name:"Caribbean Resilient Renewable Energy Facility",org:"World Bank",source:"RFP Portal",sourceType:"rfp",country:"\u{1F1E7}\u{1F1E7} Barbados",type:"Donor Project",deadline:"2026-08-26",budget:"USD 90.0M",contact:"procurement@worldbank.org",description:"Infrastructure investment facility for renewable energy across Caribbean. Seeking project management, stakeholder engagement tools, and data analytics vendors.",score:74,tags:["High Budget","Gov"],status:"New",fitBreakdown:{industry:14,geo:20,budget:20,orgType:8,sourceQuality:10,urgency:2},assignedAgent:"Devon",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.3*24*60*60*1000).toISOString()},{id:"L006",name:"TechStartups TT - Founder CRM Need",org:"TechStartups TT Community",source:"Founder List",sourceType:"founder",country:"\u{1F1F9}\u{1F1F9} Trinidad & Tobago",type:"Startup",deadline:null,budget:"USD 5-15K/yr SaaS",contact:"founders@techstartups.tt",description:"Community of 40+ T&T tech founders seeking a CRM that handles Caribbean payment gateways, WhatsApp integration, and multi-currency. High COREX Fit Index — qualified for CRM sync.",score:96,tags:["CRM Fit","Growth Fit","Tech Sector"],status:"New",fitBreakdown:{industry:25,geo:20,budget:15,orgType:15,sourceQuality:8,urgency:3},assignedAgent:"Simone",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.31*24*60*60*1000).toISOString()},{id:"L007",name:"IDB Lab - Caribbean Startup Accelerator",org:"Inter-American Development Bank",source:"Donor Portal",sourceType:"donor",country:"\u{1F1EC}\u{1F1FE} Guyana",type:"Donor Project",deadline:"2026-09-01",budget:"USD 2.5M",contact:"idblab@iadb.org",description:"IDB Lab accelerator for Caribbean startups. Seeking CRM, growth tools, and digital infrastructure vendors to onboard 30 participating startups.",score:91,tags:["CRM Fit","Growth Fit","High Budget","Tech Sector"],status:"Pushed",fitBreakdown:{industry:25,geo:16,budget:18,orgType:15,sourceQuality:10,urgency:7},assignedAgent:"Marcus",pushedToCRM:true,whatsappSent:true,foundAt:new Date(Date.now()-0.32*24*60*60*1000).toISOString()},{id:"L008",name:"ReliefWeb: M&E Officer (Digital)",org:"Caribbean Disaster Emergency Management Agency",source:"Job Board",sourceType:"jobboard",country:"\u{1F1E7}\u{1F1E7} Barbados",type:"Nonprofit",deadline:"2026-08-20",budget:"TBD",contact:"hr@cdema.org",description:"CDEMA seeking M&E officer to implement digital reporting tools, dashboards, and stakeholder CRM for disaster response programs.",score:72,tags:["CRM Fit","NGO"],status:"New",fitBreakdown:{industry:20,geo:18,budget:8,orgType:13,sourceQuality:8,urgency:5},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.33*24*60*60*1000).toISOString()},{id:"L009",name:"USAID Caribbean Youth Empowerment Grant",org:"USAID / Caribbean Youth Network",source:"Donor Portal",sourceType:"donor",country:"\u{1F1EF}\u{1F1F2} Jamaica",type:"Donor Project",deadline:"2026-08-30",budget:"USD 1.2M",contact:"caribbeangrants@usaid.gov",description:"USAID grant program for youth empowerment in Caribbean. Partner organizations need CRM for participant tracking, reporting, and digital engagement.",score:80,tags:["Growth Fit","NGO","Urgent"],status:"New",fitBreakdown:{industry:20,geo:18,budget:12,orgType:15,sourceQuality:10,urgency:5},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.34*24*60*60*1000).toISOString()},{id:"L010",name:"Jamaica Business Development Corp - SME Directory",org:"JBDC",source:"Directory",sourceType:"directory",country:"\u{1F1EF}\u{1F1F2} Jamaica",type:"SME",deadline:null,budget:"USD 3-8K/yr",contact:"info@jbdc.net",description:"JBDC registers and supports 500+ Jamaican SMEs annually. Many businesses actively seeking CRM solutions. Partnership opportunity to reach their entire SME network.",score:83,tags:["CRM Fit","Growth Fit"],status:"Assigned",fitBreakdown:{industry:22,geo:20,budget:10,orgType:15,sourceQuality:7,urgency:9},assignedAgent:"Simone",pushedToCRM:true,whatsappSent:false,foundAt:new Date(Date.now()-0.35*24*60*60*1000).toISOString()},{id:"L011",name:"GIZ Digital Economy Caribbean Program",org:"GIZ / EU Delegation",source:"Donor Portal",sourceType:"donor",country:"\u{1F1F9}\u{1F1F9} Trinidad & Tobago",type:"Donor Project",deadline:"2026-09-15",budget:"EUR 4.8M",contact:"digital@giz.de",description:"GIZ program promoting digital economy in Caribbean. Seeking tools and platforms for SME digitization, CRM adoption, and e-commerce enablement.",score:88,tags:["CRM Fit","Growth Fit","High Budget","Tech Sector"],status:"New",fitBreakdown:{industry:25,geo:18,budget:18,orgType:12,sourceQuality:10,urgency:5},assignedAgent:"Marcus",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.38*24*60*60*1000).toISOString()},{id:"L012",name:"Caribbean Fintech Founders Network",org:"Fintech Caribbean",source:"Founder List",sourceType:"founder",country:"\u{1F1E7}\u{1F1E7} Barbados",type:"Startup",deadline:null,budget:"USD 10-25K/yr",contact:"network@fintechcaribbean.com",description:"Network of 120+ Caribbean fintech founders. Active WhatsApp community. Many need CRM with payment tracking, client management, and growth analytics.",score:94,tags:["CRM Fit","Growth Fit","Tech Sector"],status:"New",fitBreakdown:{industry:25,geo:20,budget:15,orgType:15,sourceQuality:9,urgency:10},assignedAgent:"Simone",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.39*24*60*60*1000).toISOString()},{id:"L013",name:"Guyana eProcure - Ministry of Agriculture Tech Tender",org:"Ministry of Agriculture, Guyana",source:"RFP Portal",sourceType:"rfp",country:"\u{1F1EC}\u{1F1FE} Guyana",type:"Government RFP",deadline:"2026-08-19",budget:"USD 200K+",contact:"eprocure@gov.gy",description:"Guyana Ministry of Agriculture seeking digital management platform for farmer registry, supply chain tracking, and government stakeholder CRM.",score:76,tags:["CRM Fit","Gov","Urgent"],status:"New",fitBreakdown:{industry:22,geo:18,budget:14,orgType:10,sourceQuality:10,urgency:2},assignedAgent:"Devon",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.4*24*60*60*1000).toISOString()},{id:"L014",name:"Idealist: Digital Transformation Manager - Trinidad NGO",org:"Caribbean Heart Foundation",source:"Job Board",sourceType:"jobboard",country:"\u{1F1F9}\u{1F1F9} Trinidad & Tobago",type:"Nonprofit",deadline:"2026-08-25",budget:"Contract: USD 35K",contact:"jobs@caribbeanheartfoundation.org",description:"Caribbean Heart Foundation hiring digital transformation manager to lead CRM implementation, patient/donor database migration, and WhatsApp communications strategy.",score:87,tags:["CRM Fit","NGO","Urgent"],status:"New",fitBreakdown:{industry:25,geo:20,budget:12,orgType:15,sourceQuality:8,urgency:7},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.41*24*60*60*1000).toISOString()},{id:"L015",name:"Caribbean Development Bank - Business Innovation Fund",org:"Caribbean Development Bank",source:"RFP Portal",sourceType:"rfp",country:"\u{1F1E7}\u{1F1E7} Barbados",type:"Donor Project",deadline:"2026-09-30",budget:"USD 8.5M",contact:"bif@caribank.org",description:"CDB fund supporting business innovation and digital adoption across Caribbean. Grants available to SMEs implementing CRM, ERP, and growth tools.",score:82,tags:["CRM Fit","Growth Fit","High Budget"],status:"New",fitBreakdown:{industry:22,geo:20,budget:18,orgType:12,sourceQuality:8,urgency:2},assignedAgent:"Devon",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.42*24*60*60*1000).toISOString()},{id:"L016",name:"T&T Business Registry - Newly Incorporated SMEs Q3 2026",org:"Companies Registry TT",source:"Directory",sourceType:"directory",country:"\u{1F1F9}\u{1F1F9} Trinidad & Tobago",type:"SME",deadline:null,budget:"USD 2-5K/yr",contact:"registry@companies.gov.tt",description:"120 new companies incorporated in Trinidad Q3 2026. High percentage in services, consulting, and tech sectors. Strong CRM prospects list.",score:71,tags:["CRM Fit"],status:"New",fitBreakdown:{industry:20,geo:20,budget:8,orgType:12,sourceQuality:7,urgency:4},assignedAgent:"Simone",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.43*24*60*60*1000).toISOString()},{id:"L017",name:"WISTLE - Women in STEM Caribbean",org:"World Bank / OECS",source:"Donor Portal",sourceType:"donor",country:"\u{1F1F1}\u{1F1E8} St. Lucia",type:"Donor Project",deadline:"2026-08-26",budget:"TBD",contact:"wistle@worldbank.org",description:"WISTLE initiative empowering women in STEM across Caribbean. Program management and participant tracking CRM needed urgently.",score:79,tags:["Growth Fit","NGO","Urgent"],status:"New",fitBreakdown:{industry:20,geo:18,budget:10,orgType:15,sourceQuality:10,urgency:6},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.44*24*60*60*1000).toISOString()},{id:"L018",name:"AngelList Caribbean - SaaS Startup Cohort",org:"AngelList / Caribbean Startup Network",source:"Founder List",sourceType:"founder",country:"\u{1F1EC}\u{1F1FE} Guyana",type:"Startup",deadline:null,budget:"USD 8-20K/yr",contact:"apply@angellist-caribbean.co",description:"15 SaaS and tech startups in Caribbean AngelList cohort. All need CRM and growth tools. Partnership with cohort sponsor opportunity.",score:90,tags:["CRM Fit","Growth Fit","Tech Sector"],status:"New",fitBreakdown:{industry:25,geo:16,budget:15,orgType:15,sourceQuality:9,urgency:10},assignedAgent:"Marcus",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.45*24*60*60*1000).toISOString()},{id:"L019",name:"Caribbean Health Information Network",org:"PAHO / WHO Caribbean",source:"Donor Portal",sourceType:"donor",country:"\u{1F1EF}\u{1F1F2} Jamaica",type:"Nonprofit",deadline:"2026-09-10",budget:"USD 1.8M",contact:"info@carhin.org",description:"PAHO-funded health information network seeking CRM for provider registry, patient referral tracking, and multi-country stakeholder management.",score:77,tags:["CRM Fit","NGO"],status:"Reviewed",fitBreakdown:{industry:22,geo:18,budget:12,orgType:15,sourceQuality:8,urgency:2},assignedAgent:"Aaliya",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.46*24*60*60*1000).toISOString()},{id:"L020",name:"Barbados Investment & Development Corp - Export Ready Program",org:"BIDC",source:"Directory",sourceType:"directory",country:"\u{1F1E7}\u{1F1E7} Barbados",type:"SME",deadline:"2026-08-31",budget:"USD 12K program",contact:"exportready@bidc.com.bb",description:"BIDC Export Ready Program supporting Barbadian SMEs with CRM, digital presence, and international market access tools. 50 SME slots available.",score:86,tags:["CRM Fit","Growth Fit","Urgent"],status:"New",fitBreakdown:{industry:24,geo:20,budget:12,orgType:15,sourceQuality:8,urgency:7},assignedAgent:"Simone",pushedToCRM:false,whatsappSent:false,foundAt:new Date(Date.now()-0.47*24*60*60*1000).toISOString()}];
+
 const SOURCES_DATA=[
   {id:"s1",name:"UNGM / Tenderal",icon:"📋",desc:"UN Global Marketplace & Caribbean RFP Tenders (World Bank, CDB)",type:"rfp",active:true,freq:"6h",lastScraped:new Date(Date.now()-6*60*60*1000).toISOString(),totalLeads:142,todayLeads:4,dailyCounts:[2,5,3,4,6,3,4]},
   {id:"s2",name:"JBDC / Directories",icon:"🏢",desc:"JBDC, BIDC, T&T Business Registry, Caribbean SME listings",type:"directory",active:true,freq:"24h",lastScraped:new Date(Date.now()-6*60*60*1000).toISOString(),totalLeads:89,todayLeads:3,dailyCounts:[1,3,2,1,4,2,3]},
@@ -1638,92 +1613,15 @@ const SOURCES_DATA=[
 const AGENTS_DATA=[{name:"Andrea M. Tanguay",specialty:"All Lead Types",region:"🌊 Caribbean",email:"tanyersinc@gmail.com"}];
 const DEFAULT_WEIGHTS={industry:25,geo:20,budget:20,orgType:15,sourceQuality:10,urgency:10};
 
-const COREX_AWARD_DATA=[
-  {name:"OECS E-Government Phase 1",org:"OECS Commission",value:"USD 12M",awarded:"2026-06-15",winner:"Accenture Caribbean",status:"Relationship Positioned",notes:"Follow-up for Phase 2 CRM component"},
-  {name:"USAID Digital Literacy TT",org:"USAID / T&T Ministry",value:"USD 800K",awarded:"2026-05-20",winner:"Local NGO Consortium",status:"Monitoring",notes:"Partner org needs CRM — outreach pending"},
-  {name:"GIZ SME Digitization Pilot",org:"GIZ / EU",value:"EUR 1.2M",awarded:"2026-04-10",winner:"TechBridge Caribbean",status:"Follow-up Opportunity",notes:"Phase 2 RFP expected Q4 2026"},
-  {name:"CDB Innovation Grant Round 3",org:"Caribbean Development Bank",value:"USD 3.5M",awarded:"2026-03-28",winner:"Multiple SMEs",status:"Relationship Positioned",notes:"10 winning SMEs need CRM tools"},
-  {name:"JBDC Digital Transformation",org:"JBDC Jamaica",value:"USD 450K",awarded:"2026-02-14",winner:"IBM Jamaica",status:"Monitoring",notes:"Sub-contract CRM opportunity identified"},
-  {name:"Guyana Digital Gov Phase 1",org:"Govt. of Guyana",value:"USD 5.2M",awarded:"2026-01-30",winner:"Deloitte",status:"Follow-up Opportunity",notes:"Phase 2 includes CRM for 12 ministries"},
-  {name:"PAHO Health Info Network",org:"PAHO / WHO",value:"USD 2.1M",awarded:"2025-12-10",winner:"Health Informatics Ltd",status:"Monitoring",notes:"CRM component not yet awarded"},
-  {name:"IDB Startup Accelerator Cohort 1",org:"IDB Lab",value:"USD 1.8M",awarded:"2025-11-05",winner:"Caribbean Ventures",status:"Relationship Positioned",notes:"Cohort 2 RFP expected Aug 2026"}
-];
 
-const COREX_TRENDS_DATA=[
-  {title:"Caribbean Digital Transformation Spend",trend:"↑ 34% YoY",detail:"Regional governments increasing digital procurement budgets. OECS, Guyana, and Jamaica leading.",color:"#8b5cf6",icon:"📈"},
-  {title:"NGO CRM Adoption Rate",trend:"↑ 28% YoY",detail:"Caribbean NGOs accelerating CRM adoption driven by donor reporting requirements.",color:"#22c55e",icon:"🌱"},
-  {title:"Startup Ecosystem Growth",trend:"↑ 41% YoY",detail:"Caribbean tech startups growing rapidly. T&T, Barbados, and Jamaica leading fintech and SaaS.",color:"#a78bfa",icon:"🚀"},
-  {title:"Donor Funding to Caribbean",trend:"↑ 19% YoY",detail:"USAID, GIZ, IDB, and World Bank increasing Caribbean digital economy investments.",color:"#f59e0b",icon:"💰"}
-];
 
-const COREX_DTI=[
-  {country:"🇹🇹 Trinidad & Tobago",score:74},{country:"🇯🇲 Jamaica",score:71},
-  {country:"🇧🇧 Barbados",score:78},{country:"🇬🇾 Guyana",score:65},
-  {country:"🇱🇨 St. Lucia",score:62},{country:"🇩🇲 Dominica",score:58}
-];
 
-const COREX_ROUTING_RULES=[
-  {type:"Government / RFP",agent:"Andrea M. Tanguay",icon:"🏛️",color:"#8b5cf6"},
-  {type:"NGO / Donor Project",agent:"Andrea M. Tanguay",icon:"🌱",color:"#22c55e"},
-  {type:"UN / Tech / International",agent:"Andrea M. Tanguay",icon:"🔬",color:"#a78bfa"},
-  {type:"Startup / Founder Ecosystem",agent:"Andrea M. Tanguay",icon:"🚀",color:"#f59e0b"}
-];
+;
 
-const COREX_AGENT_COLORS={Devon:{bg:"rgba(139,92,246,.15)",color:"#c4b5fd"},Aaliya:{bg:"rgba(16,185,129,.12)",color:"#6ee7b7"},Marcus:{bg:"rgba(167,139,250,.15)",color:"#ddd6fe"},Simone:{bg:"rgba(245,158,11,.12)",color:"#fcd34d"}};
-const COREX_SOURCE_ICON={rfp:"📋",directory:"🏢",jobboard:"💼",donor:"🌱",founder:"📣"};
-const COREX_TAG_COLORS={"CRM Fit":"background:rgba(139,92,246,.15);color:#c4b5fd;","Growth Fit":"background:rgba(16,185,129,.12);color:#6ee7b7;","High Budget":"background:rgba(245,158,11,.12);color:#fcd34d;","Urgent":"background:rgba(239,68,68,.12);color:#fca5a5;","Tech Sector":"background:rgba(167,139,250,.15);color:#ddd6fe;","NGO":"background:rgba(236,72,153,.1);color:#f9a8d4;","Gov":"background:rgba(99,102,241,.15);color:#a5b4fc;"};
 
-let corexLeads=[];
-let corexInactivityTimer=null;
 
-// Cross-tab COREX sync: if another tab adds leads, merge them in
-window.addEventListener('storage', function(e){
-  if(e.key==='corex_leads' && e.newValue){
-    try{
-      const incoming=JSON.parse(e.newValue);
-      if(!Array.isArray(incoming)) return;
-      // Merge: add any leads not already in our array (by id)
-      const existingIds=new Set(corexLeads.map(l=>l.id));
-      const newOnes=incoming.filter(l=>!existingIds.has(l.id));
-      if(newOnes.length>0){
-        corexLeads.unshift(...newOnes);
-        // Re-render if COREX is open
-        if(false){ // COREX removed — skip corex refresh
-          corexRenderStats();
-          corexRenderLeads();
-        }
-      }
-    }catch(e2){}
-  }
-});
-// ---- COREX Agent Navigation ----
-const COREX_AGENTS = {
-  cotis: {icon:'\u26A1', name:'COTIS', module:'command', desc:'Tenders & Procurement'},
-  cdsia: {icon:'\u{1F6A8}', name:'CDSIA', module:'cdsia', desc:'Distress Signals'},
-  ifin:  {icon:'\u{1F4B0}', name:'IFIN',  module:'ifin',  desc:'Funding Intelligence'}
-};
 
-function corexSetAgent(agentKey){
-  const agent = COREX_AGENTS[agentKey];
-  if(!agent) return;
-  // Update indicator
-  const icon = document.getElementById('corex-agent-icon');
-  const name = document.getElementById('corex-agent-name');
-  if(icon) icon.textContent = agent.icon;
-  if(name) name.textContent = agent.name;
-  // Highlight active sidebar nav item
-  document.querySelectorAll('#corex-nav-item, #corex-cdsia-nav, #corex-ifin-nav').forEach(el=>el.classList.remove('active'));
-  const navMap = {cotis:'corex-nav-item', cdsia:'corex-cdsia-nav', ifin:'corex-ifin-nav'};
-  const activeNav = document.getElementById(navMap[agentKey]);
-  if(activeNav) activeNav.classList.add('active');
-  // Show the agent module
-  corexShowModule(agent.module);
-}
 
-function corexShowIFINLocked(){
-  corexToast('\u{1F512} IFIN — Funding & Donor Intelligence is reserved for the next build cycle');
-  corexSetAgent('ifin');
-}
 
 
 // ================================================================
@@ -1757,181 +1655,15 @@ const IFIN_SEED = [
 
 let ifinOpps = [];
 
-function ifinInit(){
-  const stored = localStorage.getItem('ifin_opps');
-  if(stored){
-    try{
-      const parsed = JSON.parse(stored);
-      const storedIds = new Set(parsed.map(o=>o.id));
-      const missing = IFIN_SEED.filter(o=>!storedIds.has(o.id));
-      ifinOpps = [...missing, ...parsed];
-    }catch(e){ ifinOpps = [...IFIN_SEED]; }
-  } else { ifinOpps = [...IFIN_SEED]; }
-}
 
-function ifinRender(){
-  ifinInit();
-  const typeFilter = document.getElementById('ifinTypeFilter')?.value||'';
-  const statusFilter = document.getElementById('ifinStatusFilter')?.value||'';
-  let filtered = [...ifinOpps];
-  if(typeFilter) filtered = filtered.filter(o=>o.type===typeFilter);
-  if(statusFilter) filtered = filtered.filter(o=>o.status===statusFilter);
-  filtered.sort((a,b)=>b.score-a.score);
 
-  // Stats
-  const statsEl = document.getElementById('ifinStatsRow');
-  if(statsEl){
-    const open = ifinOpps.filter(o=>o.status==='Open').length;
-    const closing = ifinOpps.filter(o=>o.status==='Closing Soon').length;
-    const pushed = ifinOpps.filter(o=>o.pushedToCRM).length;
-    const cards = [
-      {icon:'\u{1F4B0}',label:'Total Windows',val:ifinOpps.length,color:'#a78bfa',bg:'rgba(167,139,250,.12)'},
-      {icon:'\u{1F7E2}',label:'Open',val:open,color:'#22c55e',bg:'rgba(34,197,94,.1)'},
-      {icon:'\u{1F7E1}',label:'Closing Soon',val:closing,color:'#f59e0b',bg:'rgba(245,158,11,.1)'},
-      {icon:'\u2705',label:'Qualified to CRM',val:pushed,color:'#6ee7b7',bg:'rgba(16,185,129,.1)'}
-    ];
-    statsEl.innerHTML = cards.map(d=>`<div style="background:#1a1035;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;border:1px solid rgba(167,139,250,0.1);">
-      <div style="width:36px;height:36px;border-radius:9px;background:${d.bg};display:flex;align-items:center;justify-content:center;font-size:16px;">${d.icon}</div>
-      <div><div style="font-size:20px;font-weight:800;color:${d.color};">${d.val}</div><div style="font-size:10px;color:var(--text3);">${d.label}</div></div>
-    </div>`).join('');
-  }
 
-  // Source grid (render once)
-  const srcEl = document.getElementById('ifinSourceGrid');
-  if(srcEl && !srcEl.dataset.rendered){
-    srcEl.innerHTML = IFIN_SOURCES.map(s=>`<div style="background:var(--bg3);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:6px;">
-      <span style="font-size:10px;font-weight:700;color:#a78bfa;background:rgba(139,92,246,.15);padding:1px 5px;border-radius:4px;">${s.code}</span>
-      <div><div style="font-size:11px;font-weight:600;color:var(--text);">${s.name}</div><div style="font-size:10px;color:var(--text3);">${s.country}</div></div>
-      <span style="margin-left:auto;width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0;"></span>
-    </div>`).join('');
-    srcEl.dataset.rendered = '1';
-  }
 
-  // Count
-  const countEl = document.getElementById('ifinCount');
-  if(countEl) countEl.textContent = '('+filtered.length+' of '+ifinOpps.length+')';
 
-  // Table
-  const tbody = document.getElementById('ifinTbody');
-  if(!tbody) return;
-  if(!filtered.length){
-    tbody.innerHTML = '<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--text3);">No funding windows match the current filter.</td></tr>';
-    return;
-  }
-  const statusColor = {'Open':'#22c55e','Closing Soon':'#f59e0b','Closed':'#ef4444'};
-  const tagColors = {'CRM Fit':'background:rgba(139,92,246,.15);color:#c4b5fd;','Growth Fit':'background:rgba(16,185,129,.12);color:#6ee7b7;','High Budget':'background:rgba(245,158,11,.12);color:#fcd34d;','Urgent':'background:rgba(239,68,68,.12);color:#fca5a5;','NGO':'background:rgba(236,72,153,.1);color:#f9a8d4;','Tech Sector':'background:rgba(167,139,250,.15);color:#ddd6fe;'};
-  tbody.innerHTML = filtered.map(s=>{
-    const urgencyColor = {Critical:'#ef4444',High:'#f97316',Medium:'#f59e0b',Low:'#22c55e'};
-    const svcColor = {'BluWav CRM':'background:rgba(56,189,248,.15);color:#38bdf8;','BluWav Growth':'background:rgba(34,197,94,.12);color:#6ee7b7;','Stratiix':'background:rgba(245,158,11,.12);color:#fcd34d;'};
-    return `<tr style="border-bottom:2px solid rgba(167,139,250,0.1);">
-      <td colspan="5" style="padding:0;">
-        <div style="padding:16px 20px;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
-            <div style="flex:1;">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                <span style="font-size:13px;font-weight:700;color:var(--text);">${cdsiaEsc(s.organizationName)}</span>
-                <span style="font-size:11px;color:var(--text3);">${cdsiaEsc(s.country)}</span>
-                <span style="font-size:11px;font-weight:700;color:${urgencyColor[s.urgency]||'#94a3b8'};">${s.urgency}</span>
-                <span style="background:rgba(139,92,246,.2);color:#c4b5fd;padding:1px 8px;border-radius:9999px;font-size:11px;font-weight:700;">Score: ${s.opportunityScore}</span>
-              </div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
-                ${s.distressType.map(t=>`<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;background:rgba(139,92,246,.15);color:#c4b5fd;">${CDSIA_DISTRESS_TYPES[t]?.icon||'⚠️'} ${t}</span>`).join('')}
-                ${s.recommendedServices.map(r=>`<span style="padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;${svcColor[r]||'background:rgba(255,255,255,.05);color:var(--text2);'}">${r}</span>`).join('')}
-              </div>
-            </div>
-            <button onclick="cdsiaInjectToCorex('${s.id}')" style="background:${s.pushedToCRM?'rgba(16,185,129,.15)':'rgba(139,92,246,.2)'};color:${s.pushedToCRM?'#6ee7b7':'#c4b5fd'};border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;" ${s.pushedToCRM?'disabled':''}>
-              ${s.pushedToCRM?'✓ In COREX':'→ COREX'}
-            </button>
-          </div>
-          <div style="font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:8px;">${cdsiaEsc(s.distressSummary)}</div>
-          ${s.whyItMatters?`<div style="background:rgba(139,92,246,0.06);border-left:3px solid #8b5cf6;border-radius:0 6px 6px 0;padding:8px 12px;margin-bottom:8px;font-size:11px;color:#a78bfa;line-height:1.5;"><strong style="color:#c4b5fd;">Why it matters:</strong> ${cdsiaEsc(s.whyItMatters)}</div>`:''}
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            ${s.contactName?`<span style="font-size:11px;color:var(--text2);">👤 <strong>${cdsiaEsc(s.contactName)}</strong></span>`:''}
-            ${s.contactEmail?`<a href="mailto:${cdsiaEsc(s.contactEmail)}" style="font-size:11px;color:#38bdf8;text-decoration:none;">✉️ ${cdsiaEsc(s.contactEmail)}</a>`:''}
-            ${s.contactPhone?`<span style="font-size:11px;color:var(--text3);">📞 ${cdsiaEsc(s.contactPhone)}</span>`:''}
-            ${s.articleUrl&&s.articleUrl!=='#'?`<a href="${s.articleUrl}" target="_blank" rel="noopener" style="font-size:11px;color:#a78bfa;text-decoration:none;">🔗 ${cdsiaEsc(s.sourcePublication)} ↗</a>`:`<span style="font-size:11px;color:var(--text3);">📰 ${cdsiaEsc(s.sourcePublication)}</span>`}
-            ${s.actionRequired?`<div style="width:100%;margin-top:6px;font-size:11px;color:#fcd34d;font-weight:600;">⚡ ${cdsiaEsc(s.actionRequired)}</div>`:''}
-          </div>
-        </div>
-      </td>
-    </tr>`;
-  }).join('');;
-}
 
-function ifinToggleSources(){
-  const panel = document.getElementById('ifinSourcePanel');
-  const icon = document.getElementById('ifinSourceToggleIcon');
-  if(!panel) return;
-  const open = panel.style.display==='none';
-  panel.style.display = open?'block':'none';
-  if(icon) icon.textContent = open?'\u25BC':'\u25B6';
-}
 
-function ifinQualify(id){
-  const opp = ifinOpps.find(o=>o.id===id);
-  if(!opp||opp.pushedToCRM) return;
-  // Inject into COREX leads pipeline
-  const lead = {
-    id: 'IFIN_'+Date.now(),
-    name: opp.programme,
-    org: opp.donor,
-    source: 'IFIN Portal',
-    sourceType: 'donor',
-    country: '\uD83C\uDF0A '+opp.territory,
-    type: 'Donor Project',
-    deadline: opp.deadline,
-    budget: opp.amount,
-    contact: '',
-    description: opp.description,
-    score: opp.score,
-    tags: opp.tags||[],
-    status: 'New',
-    fitBreakdown: {industry:20,geo:18,budget:20,orgType:12,sourceQuality:10,urgency:10},
-    assignedAgent: 'Andrea M. Tanguay',
-    pushedToCRM: false,
-    whatsappSent: false,
-    foundAt: new Date().toISOString(),
-    ifinSource: true
-  };
-  corexLeads.unshift(lead);
-  localStorage.setItem('corex_leads', JSON.stringify(corexLeads));
-  opp.pushedToCRM = true;
-  localStorage.setItem('ifin_opps', JSON.stringify(ifinOpps));
-  ifinRender();
-  corexRenderStats();
-  corexAddFeed('\uD83D\uDCB0 IFIN: '+opp.programme+' injected into COREX pipeline');
-  corexToast('\u2705 '+opp.programme+' added to COREX pipeline');
-}
 
-function ifinRunScan(){
-  corexToast('\uD83D\uDCB0 IFIN scanning 12 donor & funding portals...');
-  setTimeout(()=>{
-    const newOpp = {
-      id:'IF_S'+Date.now(),
-      programme:'World Bank Caribbean Digital Economy Initiative',
-      donor:'World Bank',
-      type:'Grant',
-      amount:'USD 15M',
-      deadline:'2026-10-15',
-      score:89,
-      status:'Open',
-      territory:'Caribbean',
-      description:'World Bank initiative for digital economy development across Caribbean. Seeking CRM and digital tools vendors.',
-      tags:['CRM Fit','High Budget','Growth Fit'],
-      pushedToCRM:false
-    };
-    const exists = ifinOpps.find(o=>o.programme===newOpp.programme);
-    if(!exists){
-      ifinOpps.unshift(newOpp);
-      localStorage.setItem('ifin_opps', JSON.stringify(ifinOpps));
-      ifinRender();
-      corexAddFeed('\uD83D\uDCB0 IFIN: New funding window detected \u2014 '+newOpp.programme);
-      corexToast('\u2705 IFIN scan complete \u2014 1 new funding window found');
-    } else {
-      corexToast('\u2705 IFIN scan complete \u2014 all windows up to date');
-    }
-  }, 1800);
-}
+
 
 
 // ================================================================
@@ -2025,9 +1757,7 @@ function renderBetaInvitesInTable(container){
 }
 
 </script>
-<!-- ================================================================
-         COREX INTELLIGENCE ENGINE — Super Admin Module
-         ================================================================ -->
+
 
 
 </body>
