@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-08-21 14:15 UTC -->
+<!-- BUILD: 2026-08-24 03:50 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -1668,7 +1668,7 @@ window.addEventListener('storage', function(e){
       if(newOnes.length>0){
         corexLeads.unshift(...newOnes);
         // Re-render if COREX is open
-        if(document.getElementById('corex-content')?.style.display!=='none'){
+        if(false){ // COREX removed — skip corex refresh
           corexRenderStats();
           corexRenderLeads();
         }
@@ -1714,6 +1714,7 @@ function cgIsLocked(){
 function cgShowGate(){
   const gate=document.getElementById('corex-gate-inline');
   const content=document.getElementById('corex-content');
+  if(!gate||!content) return; // COREX removed
   const autolock=document.getElementById('corex-autolock-inline');
   if(gate){gate.style.display='flex';}
   if(content){content.style.display='none';}
@@ -1724,6 +1725,7 @@ function cgShowGate(){
 function cgHideGate(){
   const gate=document.getElementById('corex-gate-inline');
   const content=document.getElementById('corex-content');
+  if(!gate||!content) return; // COREX removed
   if(gate){gate.style.display='none';}
   if(content){content.style.display='block';}
   corexInitContent();
@@ -2895,7 +2897,7 @@ function corexToggleConfig(){
     const maxWait = 30000; const interval = 1000; let waited = 0;
     const check = setInterval(()=>{
       waited += interval;
-      const content = document.getElementById('corex-content');
+      const content = document.getElementById('corex-content'); // COREX removed — element may not exist
       if(content && content.style.display !== 'none'){
         clearInterval(check);
         // Trigger intelligence cycle
