@@ -4235,21 +4235,18 @@ function setReportRange(months, btn){
 }
 
 async function loadReports(){
-  // Use _allDealsRaw (unfiltered by orphan-contact check) for accurate insights
-  // Fall back to allOpportunities if not yet populated
+  // Always fetch fresh deals from DB for reports — avoids stale cached data
+  // RLS ensures each role only sees what they're allowed to see
   let allDealsForReports = (window._allDealsRaw && window._allDealsRaw.length)
     ? window._allDealsRaw
     : allOpportunities;
   let allCustomersForReports = allCustomers;
-  // For manager/admin: try fetching ALL deals from DB (bypasses viewingUserId filter)
-  if(userRole === 'manager' || userRole === 'admin' || userRole === 'owner'){
-    try {
-      const {data:rd} = await db.from('deals').select('id,deal_name,title,deal_value,value,stage,agent_id,won_lost_reason,created_at');
-      if(rd && rd.length) allDealsForReports = rd.map(d=>({...d, deal_value:d.deal_value||d.value||0, deal_name:d.deal_name||d.title||'Untitled'}));
-      const {data:rc} = await db.from('contacts').select('id,status,created_at');
-      if(rc && rc.length) allCustomersForReports = rc;
-    } catch(e){ console.warn('loadReports fetch:', e.message); }
-  }
+  try {
+    const {data:rd} = await db.from('deals').select('id,deal_name,title,deal_value,value,stage,agent_id,won_lost_reason,created_at');
+    if(rd && rd.length) allDealsForReports = rd.map(d=>({...d, deal_value:d.deal_value||d.value||0, deal_name:d.deal_name||d.title||'Untitled'}));
+    const {data:rc} = await db.from('contacts').select('id,status,created_at');
+    if(rc && rc.length) allCustomersForReports = rc;
+  } catch(e){ console.warn('loadReports fetch:', e.message); }
 
   const now = new Date();
   const cutoff = new Date(now);
@@ -4346,7 +4343,7 @@ async function loadReports(){
   // Funnel
   const stages = ['lead','qualified','proposal','won'];
   const stageLabels = ['Lead','Qualified','Proposal','Won'];
-  // Use allDealsForReports for funnel — includes deals filtered out by orphan-contact check
+  // Funnel uses ALL deals (no period cutoff) — shows full pipeline health
   const stageCounts = stages.map(s=>allDealsForReports.filter(d=>(d.stage||'').toLowerCase()===s).length);
   const maxCount = Math.max(...stageCounts, 1);
   const stageColors = ['var(--text3)','var(--cyan)','var(--gold)','var(--success)'];
@@ -4418,7 +4415,8 @@ async function loadReports(){
   const reasonsEl = document.getElementById('reasonsBody');
   if(reasonsEl){
     const wonReasons = {}, lostReasons = {};
-    allOpportunities.forEach(d=>{
+    // Use allDealsForReports — freshly fetched, not stale allOpportunities
+    allDealsForReports.forEach(d=>{
       if(!d.won_lost_reason) return;
       const s = (d.stage||'').toLowerCase();
       if(s==='won') wonReasons[d.won_lost_reason] = (wonReasons[d.won_lost_reason]||0)+1;
