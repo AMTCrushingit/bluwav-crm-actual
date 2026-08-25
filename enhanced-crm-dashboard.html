@@ -172,7 +172,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .trial-banner-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 4px;line-height:1;}
 .trial-banner-close:hover{color:var(--text);}
 .trial-banner-close:focus-visible{outline:2px solid var(--cyan);border-radius:3px;}
-.topbar{background:rgba(10,14,26,0.98);border-bottom:1px solid var(--navy-border);padding:0 24px;height:56px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
+.topbar{background:rgba(10,14,26,0.98);border-bottom:1px solid var(--navy-border);padding:12px 24px 8px;height:auto;min-height:64px;display:flex;align-items:flex-start;gap:14px;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);}
 .topbar-left .greeting{font-size:0.78rem;color:var(--text3);margin-bottom:1px;}
 .topbar-left h1{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text);}
 .tb-actions{margin-left:auto;display:flex;align-items:center;gap:6px;}
@@ -597,9 +597,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- TOPBAR -->
 <header class="topbar">
 <div class="topbar-left">
-<div class="greeting" id="dashDate" style="margin-top:16px;"></div>
+<div class="greeting" id="dashDate"></div>
 <h1 id="dashGreeting">Loading...</h1>
-<p id="dashGreetingSub" style="display:none!important;"></p>
+
 </div>
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
@@ -1567,8 +1567,7 @@ async function initDashboard(){
 
   const name = profile.full_name||currentUser.email?.split('@')[0]||'User';
   document.getElementById('dashGreeting').textContent = window._greet+' '+name.split(' ')[0]+' 👋';
-  var greetSub=document.getElementById('dashGreetingSub');
-  if(greetSub&&(userRole==='manager'||userRole==='admin'||userRole==='owner')){greetSub.textContent='Here’s what’s happening in your business today.';greetSub.style.display='block';}
+
 
   // Set user info
   ['sidebarName','topName'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=name;});
