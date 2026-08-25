@@ -470,6 +470,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 }
 .hamburger-btn:hover{background:var(--navy-light);border-color:var(--navy-border);color:var(--text);}
 @media(max-width:768px){.hamburger-btn{display:flex!important;}} @media(min-width:769px){.hamburger-btn{display:none!important;visibility:hidden!important;}}
+/* Hide collapse-btn on tablet drawer mode too */
+@media(min-width:769px) and (max-width:1024px){.collapse-btn{display:none!important;}}
 /* ── SETTINGS NAV ── */
 .settings-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-md);cursor:pointer;font-size:0.82rem;font-weight:500;color:var(--text3);transition:var(--transition);margin:1px 0;}
 .settings-nav-item:hover{background:var(--navy-light);color:var(--text);}
@@ -602,7 +604,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="off" autocorrect="off" id="globalSearch" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -625,13 +627,16 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div aria-label="Trial status" aria-live="polite" class="trial-banner visible" id="trialExpiryBanner" role="status">
 <div style="display:flex;align-items:center;gap:8px;">
 <span id="trialBannerIcon">⏱</span>
-<span id="trialBannerText">14-day free trial · No card needed</span>
+<span id="trialBannerText"></span>
 </div>
-<div style="display:flex;align-items:center;gap:12px;">
+<div style="display:flex;align-items:center;gap:16px;">
 <div style="height:6px;width:80px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
 <div id="trialBannerBar" style="height:100%;background:var(--gold);border-radius:3px;width:100%;transition:width 0.5s;"></div>
 </div>
-<button onclick="showView('billing')" style="background:none;border:none;color:var(--gold);font-weight:700;font-size:0.75rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:0;">Upgrade →</button>
+<div style="display:flex;align-items:center;gap:10px;border-left:1px solid rgba(255,255,255,0.1);padding-left:16px;">
+<span id="trialBannerSub" style="font-size:0.7rem;color:var(--text3);white-space:nowrap;">14-day free trial · No card needed</span>
+<button onclick="showView('billing')" style="background:var(--gold);border:none;color:var(--navy-deep);font-weight:700;font-size:0.72rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:4px 12px;border-radius:6px;">Upgrade →</button>
+</div>
 <button aria-label="Dismiss trial banner" class="trial-banner-close" id="trialBannerClose" onclick="sessionStorage.setItem('trial_banner_dismissed','1');this.closest('.trial-banner').classList.remove('visible');">✕</button>
 </div>
 </div>
@@ -1176,7 +1181,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body">
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
-
 <div class="fg"><label class="fl">Phone / WhatsApp</label>
 <div style="display:flex;gap:6px;">
 <select class="fs" id="mc-phone-cc" style="width:110px;flex-shrink:0;">
@@ -1194,8 +1198,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="+44">🇬🇧 +44 UK</option>
 <option value="+52">🇲🇽 +52 MX</option>
 </select>
-<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel">
-</input></div>
+<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel"/>
+</div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
 <div class="fg-row">
@@ -1364,34 +1368,61 @@ function updateTrialWidget(signupDateStr){
   const daysEl=document.getElementById('trialDaysNum');
   const subEl=document.getElementById('trialSub');
   const fillEl=document.getElementById('trialFill');
-  if(!daysEl)return;
+  // Top banner elements
+  const bannerText=document.getElementById('trialBannerText');
+  const bannerBar=document.getElementById('trialBannerBar');
+  const bannerSub=document.getElementById('trialBannerSub');
+  const bannerIcon=document.getElementById('trialBannerIcon');
+
   const start=signupDateStr?new Date(signupDateStr):new Date();
   const elapsed=Math.floor((Date.now()-start)/(1000*60*60*24));
   const remaining=Math.max(0,TRIAL_DAYS-elapsed);
   const pct=Math.max(0,Math.min(100,(remaining/TRIAL_DAYS)*100));
-  daysEl.textContent=remaining;
+
+  // Sidebar widget
+  if(daysEl) daysEl.textContent=remaining;
+  if(fillEl) fillEl.style.width=pct+'%';
+
+  // Top banner — countdown text + sub label
+  if(bannerBar) bannerBar.style.width=pct+'%';
+
   if(remaining===0){
-    if(subEl)subEl.textContent='Trial expired - Upgrade to continue';
-    if(widget)widget.style.borderColor='rgba(239,68,68,0.5)';
-    if(daysEl)daysEl.style.color='#ef4444';
-    if(fillEl)fillEl.style.background='#ef4444';
+    if(daysEl) daysEl.style.color='#ef4444';
+    if(subEl) subEl.textContent='Trial expired — Upgrade to continue';
+    if(widget) widget.style.borderColor='rgba(239,68,68,0.5)';
+    if(fillEl) fillEl.style.background='#ef4444';
+    if(bannerBar) bannerBar.style.background='#ef4444';
+    if(bannerIcon) bannerIcon.textContent='🚨';
+    if(bannerText) bannerText.textContent='Trial expired';
+    if(bannerSub) bannerSub.textContent='Upgrade to keep your data';
   }else if(remaining<=3){
-    if(subEl)subEl.textContent='days remaining - Upgrade soon!';
-    if(widget)widget.style.borderColor='rgba(239,68,68,0.4)';
-    if(daysEl)daysEl.style.color='#ef4444';
-    if(fillEl)fillEl.style.background='linear-gradient(90deg,#ef4444,#f97316)';
+    if(daysEl) daysEl.style.color='#ef4444';
+    if(subEl) subEl.textContent='days remaining — Upgrade soon!';
+    if(widget) widget.style.borderColor='rgba(239,68,68,0.4)';
+    if(fillEl) fillEl.style.background='linear-gradient(90deg,#ef4444,#f97316)';
+    if(bannerBar) bannerBar.style.background='linear-gradient(90deg,#ef4444,#f97316)';
+    if(bannerIcon) bannerIcon.textContent='⚠️';
+    if(bannerText) bannerText.textContent=remaining+' day'+(remaining===1?'':' s')+' left';
+    if(bannerSub) bannerSub.textContent='No card needed · Upgrade soon!';
   }else if(remaining<=7){
-    if(subEl)subEl.textContent='days remaining - No card needed';
-    if(widget)widget.style.borderColor='rgba(245,158,11,0.4)';
-    if(daysEl)daysEl.style.color='var(--gold)';
-    if(fillEl)fillEl.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(daysEl) daysEl.style.color='var(--gold)';
+    if(subEl) subEl.textContent='days remaining — No card needed';
+    if(widget) widget.style.borderColor='rgba(245,158,11,0.4)';
+    if(fillEl) fillEl.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(bannerBar) bannerBar.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(bannerIcon) bannerIcon.textContent='⏱';
+    if(bannerText) bannerText.textContent=remaining+' days left on your trial';
+    if(bannerSub) bannerSub.textContent='14-day free trial · No card needed';
   }else{
-    if(subEl)subEl.textContent='days remaining - No card needed';
-    if(fillEl)fillEl.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(subEl) subEl.textContent='days remaining — No card needed';
+    if(fillEl) fillEl.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(bannerBar) bannerBar.style.background='linear-gradient(90deg,var(--orange),var(--gold))';
+    if(bannerIcon) bannerIcon.textContent='⏱';
+    if(bannerText) bannerText.textContent=remaining+' days left on your trial';
+    if(bannerSub) bannerSub.textContent='14-day free trial · No card needed';
   }
-  if(fillEl)fillEl.style.width=pct+'%';
+
   // Write-once: never overwrite an existing trial start date
-  // This prevents two tabs from setting different start times
   if(!localStorage.getItem('bw_trial_start')){
     localStorage.setItem('bw_trial_start',start.toISOString());
   }
@@ -1812,8 +1843,7 @@ function renderPipeline(){
       const el=document.getElementById(prefix+stageId);
       if(!el) return;
       el.innerHTML=deals.slice(0,5).map(d=>`
-        <div class="deal" style="cursor:pointer;position:relative;" onclick="openDeal('${d.id}')">
-          <button onclick="event.stopPropagation();openDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit">✏️</button>
+        
           <div class="deal-name">${d.deal_name||d.title||'Untitled'}</div>
           <div class="deal-co">${d.contact_name||'—'}</div>
           <div class="deal-val">${fmt(d.deal_value||d.value||0)}</div>
@@ -1857,23 +1887,7 @@ function renderRecentCustomers(){
 }
 
 // ── LEADERBOARD ───────────────────────────────────────────────────────────────
-async function loadLeaderboard(){
-  const body=document.getElementById('rightPanelBody');
-  const ranks=['gold','silver','bronze','other','other'];
-  // Load from profiles + deals (real data only)
-  let lb=[];
-  try{
-    const {data:profiles}=await db.from('profiles').select('*');
-    if(profiles&&profiles.length){
-      lb=profiles.map(p=>({
-        name:p.full_name||'Agent',
-        deals:allOpportunities.filter(d=>d.agent_id===p.id).length,
-        won:allOpportunities.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
-        val:allOpportunities.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
-        color:getColor(p.full_name||p.id)
-      })).sort((a,b)=>b.val-a.val);
-    }
-  }catch(e){}
+
 
   // No data available — show empty state
   if(!lb.length){
@@ -3639,14 +3653,7 @@ function calToday(){ calYear=new Date().getFullYear(); calMonth=new Date().getMo
 
 
 // ── OVERRIDE addTask modal button to use saveTask() ───────────────────────────
-document.addEventListener('DOMContentLoaded',()=>{
-  const addTaskBtn = document.querySelector('#modal-addTask .btn-primary');
-  if(addTaskBtn){
-    addTaskBtn.onclick = saveTask;
-  }
-  // Init calendar date pickers
-  initDatePickers();
-});
+
 
 // ── ADD EDIT BUTTON TO DEAL CARDS in renderPipeline ──────────────────────────
 // Patch renderPipeline to include edit buttons on deal cards
@@ -5044,127 +5051,4 @@ async function saveProfileSettings(){
 </div>
 </div>
 </div>
-<script>
-// ── SAVE EVENT ─────────────────────────────────────────────────
-async function saveEvent(){
-  var title = document.getElementById('ev-title') ? document.getElementById('ev-title').value.trim() : '';
-  var date  = document.getElementById('ev-date')  ? document.getElementById('ev-date').value  : '';
-  var time  = document.getElementById('ev-time')  ? document.getElementById('ev-time').value  : '09:00';
-  var type  = document.getElementById('ev-type')  ? document.getElementById('ev-type').value  : 'meeting';
-  if(!title){ showToast('Please enter an event title',''); return; }
-  if(!date){  showToast('Please select a date',''); return; }
-  if(!currentUser){ showToast('Session expired',''); return; }
-  var taskObj = { title: title+' @ '+time, due_date: date, priority: type==='deadline'?'High':'Medium', completed: false, user_id: currentUser.id };
-  try {
-    var r = await db.from('tasks').insert([taskObj]).select();
-    if(r.error){ console.warn('saveEvent insert:', r.error.message); throw r.error; }
-    allTasks.unshift(r.data&&r.data[0] ? r.data[0] : Object.assign({id:'local_'+Date.now()},taskObj));
-    showToast('✅ Event added to calendar','success');
-  } catch(e) {
-    allTasks.unshift(Object.assign({id:'local_'+Date.now()},taskObj));
-    showToast('✅ Event saved','success');
-  }
-  closeModal('addEvent');
-  ['ev-title','ev-notes'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
-  var evDate=document.getElementById('ev-date'); if(evDate)evDate.value='';
-  renderCalendar(); renderTasks();
-}
-function openAddEvent(dateStr){
-  var dateEl=document.getElementById('ev-date');
-  if(dateEl) dateEl.value=dateStr||new Date().toISOString().split('T')[0];
-  openModal('addEvent');
-}
-
-
-// ── DEAL EDIT ──────────────────────────────────────────────────
-function openDeal(dealId){
-  var d=allOpportunities.find(function(x){return x.id===dealId;});
-  if(!d)return;
-  var idEl=document.getElementById('ed-id');
-  var nameEl=document.getElementById('ed-name');
-  var valEl=document.getElementById('ed-value');
-  var stageEl=document.getElementById('ed-stage');
-  var notesEl=document.getElementById('ed-notes');
-  var contEl=document.getElementById('ed-contact');
-  if(idEl)idEl.value=d.id;
-  if(nameEl)nameEl.value=d.deal_name||d.title||'';
-  if(valEl)valEl.value=d.deal_value||d.value||0;
-  if(stageEl)stageEl.value=(d.stage||'lead').toLowerCase();
-  if(notesEl)notesEl.value=d.notes||'';
-  if(contEl&&allCustomers.length){
-    contEl.innerHTML='<option value="">No contact</option>'+
-      allCustomers.map(function(ct){return '<option value="'+ct.id+'"'+(ct.id===d.contact_id?' selected':'')+'>'+
-        (ct.full_name||'Unknown')+'</option>';}).join('');
-  }
-  openModal('editDeal');
-}
-
-// ── WHATSAPP ───────────────────────────────────────────────────
-function initWhatsAppView(){
-  var sel=document.getElementById('wa-contact-select');
-  if(sel){
-    var wac=allCustomers.filter(function(ct){return ct.phone||ct.whatsapp;});
-    sel.innerHTML='<option value="">— Select contact —</option>'+
-      wac.map(function(ct){return '<option value="'+ct.id+'">'+
-        (ct.full_name||'Unknown')+' — '+(ct.phone||ct.whatsapp||'')+'</option>';}).join('');
-  }
-  var list=document.getElementById('wa-contacts-list');
-  if(list){
-    var wac2=allCustomers.filter(function(ct){return ct.phone||ct.whatsapp;});
-    if(wac2.length){
-      var html2='';
-      wac2.forEach(function(ct){
-        html2+='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--navy-border);">';
-        html2+='<div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">'+(ct.full_name||'Unknown')+'</div>';
-        html2+='<div style="font-size:0.75rem;color:var(--text3);">'+(ct.phone||ct.whatsapp||'—')+'</div></div>';
-        html2+='<button onclick="quickWA(\''+ct.id+'\')" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.75rem;font-weight:600;cursor:pointer;">💬</button>';
-        html2+='</div>';
-      });
-      list.innerHTML=html2;
-    } else {
-      list.innerHTML='<p style="color:var(--text3);padding:20px;text-align:center;">No contacts with phone numbers yet.</p>';
-    }
-  }
-}
-function waFillPhone(id){
-  var ct=allCustomers.find(function(c){return c.id===id;});
-  if(ct){var el=document.getElementById('wa-phone-input');if(el)el.value=ct.phone||ct.whatsapp||'';}
-}
-function sendWhatsAppFromView(){
-  var phone=(document.getElementById('wa-phone-input')?document.getElementById('wa-phone-input').value:'').replace(/[^0-9+]/g,'');
-  var msg=document.getElementById('wa-message-input')?document.getElementById('wa-message-input').value.trim():'';
-  if(!phone){showToast('Please enter a phone number','');return;}
-  window.open('https://wa.me/'+phone.replace('+','')+(msg?'?text='+encodeURIComponent(msg):''),'_blank');
-  showToast('✅ WhatsApp opened in new tab — close that tab to return to CRM','success');
-}
-function quickWA(id){
-  var ct=allCustomers.find(function(c){return c.id===id;});
-  if(!ct)return;
-  var ph=(ct.phone||ct.whatsapp||'').replace(/[^0-9+]/g,'');
-  if(!ph){showToast('No phone number for this contact','');return;}
-  var sel=document.getElementById('wa-contact-select');if(sel)sel.value=id;
-  var el=document.getElementById('wa-phone-input');if(el)el.value=ct.phone||ct.whatsapp||'';
-  var msg=document.getElementById('wa-message-input');if(msg)msg.focus();
-}
-
-
-// ================================================================
-// MOBILE FORM DRAFT — sticky contact form data
-// ================================================================
-const CONTACT_DRAFT_KEY = 'bw_contact_draft';
-
-function saveContactDraft(){
-  const fields = ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes','mc-source'];
-  const draft = {};
-  fields.forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) draft[id] = el.value;
-  });
-  // Also save phone country code
-  const cc = 
-  // Manager view context subline
-  var greetSub = document.getElementById('dashGreetingSub');
-  if(greetSub && (role==='manager'||role==='admin'||role==='owner')){
-    greetSub.textContent = 'Here’s what’s happening in your business today.';
-    greetSub.style.display = 'block';
-  }
+<script></script></body></html>
