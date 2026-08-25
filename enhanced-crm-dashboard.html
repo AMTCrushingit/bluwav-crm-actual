@@ -547,7 +547,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-<a class="ni" href="automations.html"><span class="ni-icon">⚡</span><span class="nav-text">Automations</span></a>
+
 <a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
 <span class="ni-icon">📡</span>
 <span class="nav-text">Communications</span>
@@ -597,7 +597,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- TOPBAR -->
 <header class="topbar">
 <div class="topbar-left">
-<div class="greeting" id="dashDate"></div>
+<div class="greeting" id="dashDate" style="margin-top:6px;"></div>
 <h1 id="dashGreeting">Loading...</h1>
 <p id="dashGreetingSub" style="display:none!important;"></p>
 </div>
@@ -626,7 +626,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- TRIAL BANNER — always visible, updates dynamically -->
 <div aria-label="Trial status" aria-live="polite" class="trial-banner visible" id="trialExpiryBanner" role="status">
 <div style="display:flex;align-items:center;gap:8px;">
-<span id="trialBannerIcon">⏱</span>
+<span id="trialBannerIcon" style="display:none;"></span>
 <span id="trialBannerText"></span>
 </div>
 <div style="display:flex;align-items:center;gap:12px;">
@@ -1421,7 +1421,7 @@ function showToast(msg,type=''){
   const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const h=now.getHours();
-  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const greet='Hello';
   const dateStr=days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
   document.getElementById('dashDate').textContent=dateStr;
   // Greeting updated after auth with user name
@@ -5216,10 +5216,8 @@ function saveContactDraft(){
     if(el) draft[id] = el.value;
   });
   // Also save phone country code
-  const cc = 
-  // Manager view context subline
-  var greetSub = document.getElementById('dashGreetingSub');
-  if(greetSub && (role==='manager'||role==='admin'||role==='owner')){
-    greetSub.textContent = 'Here’s what’s happening in your business today.';
-    greetSub.style.display = 'block';
-  }
+  const ccEl = document.getElementById('mc-phone-cc');
+  if(ccEl) draft['mc-phone-cc'] = ccEl.value;
+  try{ localStorage.setItem('bw_contact_draft', JSON.stringify(draft)); }catch(e){}
+}
+</script>
