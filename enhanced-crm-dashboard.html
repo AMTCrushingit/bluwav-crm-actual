@@ -1606,6 +1606,11 @@ async function initDashboard(){
     // Hide billing nav for salesperson
     const billingNav=document.getElementById('nav-billing');
     if(billingNav) billingNav.style.display='none';
+    // Hide Team and Access Log settings tabs for salesperson
+    const stabTeam=document.getElementById('stab-team');
+    if(stabTeam) stabTeam.style.display='none';
+    const stabAudit=document.getElementById('stab-audit');
+    if(stabAudit) stabAudit.style.display='none';
     loadActivityFeed();
   }
 
