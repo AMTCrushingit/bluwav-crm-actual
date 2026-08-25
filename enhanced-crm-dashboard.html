@@ -604,7 +604,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" name="search_disabled" readonly onfocus="this.removeAttribute('readonly')" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -977,7 +977,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- ══ SETTINGS VIEW ══ -->
 <div class="view" id="view-settings">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Workspace</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Workspace Settings</h1></div>
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Account</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Settings</h1></div>
 </div>
 <div style="display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;">
 <!-- Settings nav -->
@@ -1603,6 +1603,9 @@ async function initDashboard(){
   } else {
     banner.className='role-banner salesperson';
     banner.innerHTML='💼 Salesperson View — You can only see your own contacts, deals & activities.';
+    // Hide billing nav for salesperson
+    const billingNav=document.getElementById('nav-billing');
+    if(billingNav) billingNav.style.display='none';
     loadActivityFeed();
   }
 
@@ -2540,7 +2543,7 @@ function showView(name){
   if(name==='deals' && dealsViewMode==='list') setTimeout(renderOpportunitiesList,100);
   if(name==='email') loadEmailLog();
   // reports, settings, billing all handled as inline views
-  if(name==='billing'){ initBillingView(); }
+  if(name==='billing'){ if(userRole==='salesperson'){showToast('Billing is only available to managers and admins',''); return;} initBillingView(); }
   if(name==='settings'){ initSettingsView(); }
 }
 
@@ -2950,10 +2953,13 @@ async function loadAuditLog(){
   const tbody = document.getElementById('auditLogBody');
   if(!tbody) return;
   try{
-    const{data,error} = await db.from('audit_logs')
+    let auditQuery = db.from('audit_logs')
       .select('*,profiles(full_name)')
       .order('created_at',{ascending:false})
       .limit(50);
+    // Salesperson only sees their own logs
+    if(userRole==='salesperson' && currentUser) auditQuery = auditQuery.eq('user_id', currentUser.id);
+    const{data,error} = await auditQuery;
     if(error||!data||!data.length){
       tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">No activity logged yet</td></tr>';
       return;
@@ -4199,14 +4205,23 @@ function setReportRange(months, btn){
 }
 
 async function loadReports(){
-  // Use already-loaded allOpportunities + allCustomers — no extra DB calls needed
+  // Always fetch ALL deals + customers for reports — never filter by viewingUserId
+  let allDealsForReports = allOpportunities;
+  let allCustomersForReports = allCustomers;
+  try {
+    const {data:rd} = await db.from('deals').select('id,deal_name,title,deal_value,value,stage,agent_id,won_lost_reason,created_at');
+    if(rd && rd.length) allDealsForReports = rd.map(d=>({...d, deal_value:d.deal_value||d.value||0, deal_name:d.deal_name||d.title||'Untitled'}));
+    const {data:rc} = await db.from('contacts').select('id,status,created_at');
+    if(rc && rc.length) allCustomersForReports = rc;
+  } catch(e){ console.warn('loadReports fetch:', e.message); }
+
   const now = new Date();
   const cutoff = new Date(now);
   cutoff.setMonth(cutoff.getMonth() - reportMonths);
 
   // Filter to period
-  const periodOpportunities = allOpportunities.filter(d=> d.created_at && new Date(d.created_at) >= cutoff);
-  const periodCustomers = allCustomers.filter(c=> c.created_at && new Date(c.created_at) >= cutoff);
+  const periodOpportunities = allDealsForReports.filter(d=> d.created_at && new Date(d.created_at) >= cutoff);
+  const periodCustomers = allCustomersForReports.filter(c=> c.created_at && new Date(c.created_at) >= cutoff);
   const wonOpportunities = periodOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
   const lostOpportunities = periodOpportunities.filter(d=>(d.stage||'').toLowerCase()==='lost');
   const openOpportunities = periodOpportunities.filter(d=>!['won','lost'].includes((d.stage||'').toLowerCase()));
@@ -4220,7 +4235,7 @@ async function loadReports(){
   // Previous period for comparison
   const prevCutoff = new Date(cutoff);
   prevCutoff.setMonth(prevCutoff.getMonth() - reportMonths);
-  const prevOpportunities = allOpportunities.filter(d=> d.created_at && new Date(d.created_at) >= prevCutoff && new Date(d.created_at) < cutoff);
+  const prevOpportunities = allDealsForReports.filter(d=> d.created_at && new Date(d.created_at) >= prevCutoff && new Date(d.created_at) < cutoff);
   const prevWon = prevOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
   const prevRevenue = prevWon.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
   const prevConv = prevOpportunities.length ? Math.round((prevWon.length/prevOpportunities.length)*100) : 0;
@@ -4254,7 +4269,7 @@ async function loadReports(){
     const mEnd = new Date(now.getFullYear(), now.getMonth()-i+1, 0);
     const mLabel = mDate.toLocaleDateString('en-US',{month:'short'});
     months.push(mLabel);
-    const mOpportunities = allOpportunities.filter(d=>{
+    const mOpportunities = allDealsForReports.filter(d=>{
       if(!d.created_at) return false;
       const cd = new Date(d.created_at);
       return cd >= mDate && cd <= mEnd;
@@ -4295,7 +4310,7 @@ async function loadReports(){
   // Funnel
   const stages = ['lead','qualified','proposal','won'];
   const stageLabels = ['Lead','Qualified','Proposal','Won'];
-  const stageCounts = stages.map(s=>allOpportunities.filter(d=>(d.stage||'').toLowerCase()===s).length);
+  const stageCounts = stages.map(s=>allDealsForReports.filter(d=>(d.stage||'').toLowerCase()===s).length);
   const maxCount = Math.max(...stageCounts, 1);
   const stageColors = ['var(--text3)','var(--cyan)','var(--gold)','var(--success)'];
   const funnelEl = document.getElementById('funnelBody');
@@ -4319,12 +4334,15 @@ async function loadReports(){
     }).join('');
   }
 
-  // Agent performance
+  // Agent performance — always fetch all profiles + use allDealsForReports
   const agentEl = document.getElementById('agentPerfBody');
-  const teamData = (allTeam && allTeam.length) ? allTeam : (allProfiles||[]);
-  if(agentEl && teamData.length){
-    const agentStats = teamData.map(p=>{
-      const agOpportunities = allOpportunities.filter(d=>d.agent_id===p.id);
+  let teamDataForReports = allTeam && allTeam.length ? allTeam : [];
+  if(!teamDataForReports.length){
+    try{ const {data:ap}=await db.from('profiles').select('id,full_name'); if(ap&&ap.length) teamDataForReports=ap; }catch(e){}
+  }
+  if(agentEl && teamDataForReports.length){
+    const agentStats = teamDataForReports.map(p=>{
+      const agOpportunities = allDealsForReports.filter(d=>d.agent_id===p.id);
       const agWon = agOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
       const agVal = agWon.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
       return {name:p.full_name||'Agent',deals:agOpportunities.length,won:agWon.length,val:agVal,color:getColor(p.full_name||p.id)};
@@ -4347,11 +4365,11 @@ async function loadReports(){
     agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">Agent data loads for managers &amp; admins</div>';
   }
 
-  // Won/Lost reasons
+  // Won/Lost reasons — use allDealsForReports (all deals, not filtered)
   const reasonsEl = document.getElementById('reasonsBody');
   if(reasonsEl){
     const wonReasons = {}, lostReasons = {};
-    allOpportunities.forEach(d=>{
+    allDealsForReports.forEach(d=>{
       if(!d.won_lost_reason) return;
       const s = (d.stage||'').toLowerCase();
       if(s==='won') wonReasons[d.won_lost_reason] = (wonReasons[d.won_lost_reason]||0)+1;
