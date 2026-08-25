@@ -470,6 +470,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 }
 .hamburger-btn:hover{background:var(--navy-light);border-color:var(--navy-border);color:var(--text);}
 @media(max-width:768px){.hamburger-btn{display:flex!important;}} @media(min-width:769px){.hamburger-btn{display:none!important;visibility:hidden!important;}}
+/* Hide collapse-btn on tablet drawer mode */
+@media(min-width:769px) and (max-width:1024px){.collapse-btn{display:none!important;}}
 /* ── SETTINGS NAV ── */
 .settings-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-md);cursor:pointer;font-size:0.82rem;font-weight:500;color:var(--text3);transition:var(--transition);margin:1px 0;}
 .settings-nav-item:hover{background:var(--navy-light);color:var(--text);}
@@ -602,7 +604,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -625,13 +627,16 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div aria-label="Trial status" aria-live="polite" class="trial-banner visible" id="trialExpiryBanner" role="status">
 <div style="display:flex;align-items:center;gap:8px;">
 <span id="trialBannerIcon">⏱</span>
-<span id="trialBannerText">14-day free trial · No card needed</span>
+<span id="trialBannerText"></span>
 </div>
 <div style="display:flex;align-items:center;gap:12px;">
 <div style="height:6px;width:80px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
 <div id="trialBannerBar" style="height:100%;background:var(--gold);border-radius:3px;width:100%;transition:width 0.5s;"></div>
 </div>
-<button onclick="showView('billing')" style="background:none;border:none;color:var(--gold);font-weight:700;font-size:0.75rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:0;">Upgrade →</button>
+<div style="display:flex;align-items:center;gap:8px;border-left:1px solid rgba(255,255,255,0.12);padding-left:12px;">
+<span id="trialBannerSub" style="font-size:0.7rem;color:var(--text3);white-space:nowrap;">No credit card needed</span>
+<button onclick="showView('billing')" style="background:var(--gold);border:none;color:var(--navy-deep);font-weight:700;font-size:0.72rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:4px 12px;border-radius:6px;">Upgrade →</button>
+</div>
 <button aria-label="Dismiss trial banner" class="trial-banner-close" id="trialBannerClose" onclick="sessionStorage.setItem('trial_banner_dismissed','1');this.closest('.trial-banner').classList.remove('visible');">✕</button>
 </div>
 </div>
@@ -1812,8 +1817,8 @@ function renderPipeline(){
       const el=document.getElementById(prefix+stageId);
       if(!el) return;
       el.innerHTML=deals.slice(0,5).map(d=>`
-        <div class="deal" style="cursor:pointer;position:relative;" onclick="openDeal('${d.id}')">
-          <button onclick="event.stopPropagation();openDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit">✏️</button>
+        <div class="deal" style="cursor:pointer;position:relative;" onclick="openEditDeal('${d.id}')">
+          <button onclick="event.stopPropagation();openEditDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit">✏️</button>
           <div class="deal-name">${d.deal_name||d.title||'Untitled'}</div>
           <div class="deal-co">${d.contact_name||'—'}</div>
           <div class="deal-val">${fmt(d.deal_value||d.value||0)}</div>
@@ -1864,12 +1869,15 @@ async function loadLeaderboard(){
   let lb=[];
   try{
     const {data:profiles}=await db.from('profiles').select('*');
+    // Always fetch ALL deals for leaderboard — never filter by viewingUserId
+    const {data:allDealsLb}=await db.from('deals').select('id,agent_id,deal_value,value,stage');
+    const dealsForLb=allDealsLb||[];
     if(profiles&&profiles.length){
       lb=profiles.map(p=>({
         name:p.full_name||'Agent',
-        deals:allOpportunities.filter(d=>d.agent_id===p.id).length,
-        won:allOpportunities.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
-        val:allOpportunities.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
+        deals:dealsForLb.filter(d=>d.agent_id===p.id).length,
+        won:dealsForLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
+        val:dealsForLb.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
         color:getColor(p.full_name||p.id)
       })).sort((a,b)=>b.val-a.val);
     }
@@ -3646,6 +3654,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   // Init calendar date pickers
   initDatePickers();
+  // Prevent browser autofill from populating search bar with saved emails
+  const gs = document.getElementById('globalSearch');
+  if(gs) gs.value = '';
+  setTimeout(()=>{ const gs2=document.getElementById('globalSearch'); if(gs2) gs2.value=''; }, 500);
 });
 
 // ── ADD EDIT BUTTON TO DEAL CARDS in renderPipeline ──────────────────────────
