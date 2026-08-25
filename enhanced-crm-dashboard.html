@@ -3374,7 +3374,7 @@ function openEditDeal(dealId){
   if(probEl) probEl.value = d.probability||'';
   const reasonEl = document.getElementById('ed-reason');
   if(reasonEl) reasonEl.value = d.won_lost_reason||'';
-  toggleWonLostReason(d.stage||'lead');
+  toggleWonLostReason(d.stage||'lead', d.won_lost_reason||'');
   _editDealUpdatedAt = d.updated_at||null;
   document.getElementById('editDealError').style.display='none';
   document.getElementById('modal-editDeal').classList.add('open');
@@ -3401,7 +3401,7 @@ async function updateDeal(){
   const probability = document.getElementById('ed-probability')?.value;
   if(probability) updates.probability = parseInt(probability);
   const reason = document.getElementById('ed-reason')?.value||null;
-  if(reason) updates.won_lost_reason = reason;
+  updates.won_lost_reason = reason; // always save, even null (allows clearing)
   try{
     let q = db.from('deals').update(updates).eq('id',id);
     if(_editDealUpdatedAt) q = q.eq('updated_at',_editDealUpdatedAt);
@@ -3986,7 +3986,7 @@ function renderEmailLog(){
 
 function filterEmailLog(){ renderEmailLog(); }
 // ── DEAL CLOSE DATE + WON/LOST REASON HELPERS ────────────────────────────────
-function toggleWonLostReason(stage){
+function toggleWonLostReason(stage, preserveValue){
   const group = document.getElementById('ed-reason-group');
   const label = document.getElementById('ed-reason-label');
   const sel   = document.getElementById('ed-reason');
@@ -3995,16 +3995,17 @@ function toggleWonLostReason(stage){
   if(s==='won'||s==='lost'){
     group.style.display='block';
     if(label) label.textContent = s==='won' ? 'Why did you win this deal?' : 'Why was this deal lost?';
-    // Update options based on won vs lost
+    // Preserve existing value before rebuilding options
+    const existingVal = (preserveValue !== undefined ? preserveValue : (sel ? sel.value : ''));
     if(sel){
       if(s==='won'){
         sel.innerHTML = '<option value="">Select reason...</option>' +
           ['Referral','Demo / Presentation','Price / Value','Relationship','Product Fit','Persistence','Other']
-          .map(r=>`<option value="${r}">${r}</option>`).join('');
+          .map(r=>'<option value="'+r+'"'+(r===existingVal?' selected':'')+'>'+r+'</option>').join('');
       } else {
         sel.innerHTML = '<option value="">Select reason...</option>' +
           ['Price Too High','Chose Competitor','Bad Timing','No Budget','No Response','Product Not a Fit','Other']
-          .map(r=>`<option value="${r}">${r}</option>`).join('');
+          .map(r=>'<option value="'+r+'"'+(r===existingVal?' selected':'')+'>'+r+'</option>').join('');
       }
     }
   } else {
