@@ -470,8 +470,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 }
 .hamburger-btn:hover{background:var(--navy-light);border-color:var(--navy-border);color:var(--text);}
 @media(max-width:768px){.hamburger-btn{display:flex!important;}} @media(min-width:769px){.hamburger-btn{display:none!important;visibility:hidden!important;}}
-/* Hide collapse-btn on tablet drawer mode */
-@media(min-width:769px) and (max-width:1024px){.collapse-btn{display:none!important;}}
+/* Hide collapse-btn on desktop — prevents accidental sidebar collapse with no way to re-expand */
+@media(min-width:1025px){.collapse-btn{display:none!important;}}
 /* ── SETTINGS NAV ── */
 .settings-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-md);cursor:pointer;font-size:0.82rem;font-weight:500;color:var(--text3);transition:var(--transition);margin:1px 0;}
 .settings-nav-item:hover{background:var(--navy-light);color:var(--text);}
@@ -547,7 +547,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-<a class="ni" href="automations.html" style="display:none;"><span class="ni-icon">⚡</span><span class="nav-text">Workflows</span></a>
+<a class="ni" href="automations.html"><span class="ni-icon">⚡</span><span class="nav-text">Automations</span></a>
 <a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
 <span class="ni-icon">📡</span>
 <span class="nav-text">Communications</span>
@@ -633,10 +633,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="height:6px;width:80px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
 <div id="trialBannerBar" style="height:100%;background:var(--gold);border-radius:3px;width:100%;transition:width 0.5s;"></div>
 </div>
-<div style="display:flex;align-items:center;gap:8px;border-left:1px solid rgba(255,255,255,0.12);padding-left:12px;">
-<span id="trialBannerSub" style="font-size:0.7rem;color:var(--text3);white-space:nowrap;">No credit card needed</span>
-<button onclick="showView('billing')" style="background:var(--gold);border:none;color:var(--navy-deep);font-weight:700;font-size:0.72rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:4px 12px;border-radius:6px;">Upgrade →</button>
-</div>
+<button onclick="showView('billing')" style="background:none;border:none;color:var(--gold);font-weight:700;font-size:0.75rem;cursor:pointer;font-family:var(--font-body);white-space:nowrap;padding:0;">Upgrade →</button>
 <button aria-label="Dismiss trial banner" class="trial-banner-close" id="trialBannerClose" onclick="sessionStorage.setItem('trial_banner_dismissed','1');this.closest('.trial-banner').classList.remove('visible');">✕</button>
 </div>
 </div>
@@ -3082,6 +3079,7 @@ async function processPayment(){
 
   // Clear previous errors
   err.textContent='';
+  err.style.display='none';
   err.style.color='var(--error)';
 
   const cardNum=(document.getElementById('payCardNumber')?.value||'').replace(/\s/g,'');
@@ -3090,9 +3088,9 @@ async function processPayment(){
   const name=document.getElementById('payName')?.value.trim()||'';
 
   // ── Validation ────────────────────────────────────────────────
-  if(!cardNum){err.textContent='Please enter your card number.';return;}
-  if(cardNum.length<16){err.textContent='Card number must be 16 digits.';return;}
-  if(!/^\d+$/.test(cardNum)){err.textContent='Card number must contain only digits.';return;}
+  if(!cardNum){err.textContent='Please enter your card number.';err.style.display='block';return;}
+  if(cardNum.length<16){err.textContent='Card number must be 16 digits.';err.style.display='block';return;}
+  if(!/^\d+$/.test(cardNum)){err.textContent='Card number must contain only digits.';err.style.display='block';return;}
 
   // Luhn algorithm check
   let sum=0,alt=false;
@@ -3101,21 +3099,21 @@ async function processPayment(){
     if(alt){n*=2;if(n>9)n-=9;}
     sum+=n;alt=!alt;
   }
-  if(sum%10!==0){err.textContent='Invalid card number. Please check and try again.';return;}
+  if(sum%10!==0){err.textContent='Invalid card number. Please check and try again.';err.style.display='block';return;}
 
-  if(!expiry.includes('/')){err.textContent='Please enter expiry as MM / YY.';return;}
+  if(!expiry.includes('/')){err.textContent='Please enter expiry as MM / YY.';err.style.display='block';return;}
   const [mm,yy]=(expiry.replace(/\s/g,'')).split('/');
   const expMonth=parseInt(mm), expYear=2000+parseInt(yy);
   const now=new Date();
-  if(expMonth<1||expMonth>12){err.textContent='Invalid expiry month.';return;}
+  if(expMonth<1||expMonth>12){err.textContent='Invalid expiry month.';err.style.display='block';return;}
   if(expYear<now.getFullYear()||(expYear===now.getFullYear()&&expMonth<now.getMonth()+1)){
-    err.textContent='Your card has expired. Please use a different card.';return;
+    err.textContent='Your card has expired. Please use a different card.';err.style.display='block';return;
   }
 
-  if(!cvc||cvc.length<3){err.textContent='CVC must be 3 or 4 digits.';return;}
-  if(!/^\d+$/.test(cvc)){err.textContent='CVC must contain only digits.';return;}
-  if(!name){err.textContent='Please enter the name as it appears on your card.';return;}
-  if(name.length<2){err.textContent='Please enter your full name.';return;}
+  if(!cvc||cvc.length<3){err.textContent='CVC must be 3 or 4 digits.';err.style.display='block';return;}
+  if(!/^\d+$/.test(cvc)){err.textContent='CVC must contain only digits.';err.style.display='block';return;}
+  if(!name){err.textContent='Please enter the name as it appears on your card.';err.style.display='block';return;}
+  if(name.length<2){err.textContent='Please enter your full name.';err.style.display='block';return;}
 
   // ── Submit ────────────────────────────────────────────────────
   btn.disabled=true;
@@ -3554,6 +3552,7 @@ async function deleteTask(id){
   try { await db.from('tasks').delete().eq('id',id); } catch(e){ console.warn('deleteTask:',e.message); }
   allTasks = allTasks.filter(x=>x.id!==id);
   renderTasks();
+  renderCalendar();
 }
 
 // Save or update task — handles both new and edit
@@ -5028,6 +5027,48 @@ async function saveProfileSettings(){
 </div>
 </div>
 </div>
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
+<div style="background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-xl);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0;">
+<h3 id="payModalTitle" style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">Activate Plan</h3>
+<button onclick="closePaymentModal()" style="background:none;border:none;color:var(--text3);font-size:1.2rem;cursor:pointer;padding:4px;">✕</button>
+</div>
+<div style="padding:16px 24px;border-bottom:1px solid var(--navy-border);margin-top:12px;">
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div>
+<div id="payModalPlanName" style="font-weight:700;color:var(--text);font-size:0.95rem;"></div>
+<div id="payModalSub" style="font-size:0.72rem;color:var(--text3);margin-top:2px;"></div>
+</div>
+<div id="payModalPrice" style="font-size:1.4rem;font-weight:800;color:var(--gold);"></div>
+</div>
+<div id="payModalFirstCharge" style="font-size:0.72rem;color:var(--text3);margin-top:8px;"></div>
+</div>
+<div style="padding:20px 24px;display:grid;gap:14px;">
+<div>
+<label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Full Name on Card</label>
+<input id="payName" class="fi" placeholder="Andrea M. Tanguay" style="width:100%;"/>
+</div>
+<div>
+<label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Card Number</label>
+<input id="payCardNumber" class="fi" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNum(this)" inputmode="numeric"/>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+<div>
+<label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Expiry</label>
+<input id="payExpiry" class="fi" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)" inputmode="numeric"/>
+</div>
+<div>
+<label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">CVV</label>
+<input id="payCVC" class="fi" placeholder="123" maxlength="4" inputmode="numeric"/>
+</div>
+</div>
+<div id="payError" style="color:#ef4444;font-size:0.78rem;font-weight:600;display:none;"></div>
+<button id="payBtn" onclick="processPayment()" style="width:100%;background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:12px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:var(--font-body);">🔒 Activate Plan</button>
+<div style="text-align:center;font-size:0.68rem;color:var(--text3);">No charge today · Cancel anytime · Secure payment via Stripe</div>
+</div>
+</div>
+</div>
 <!-- ADD EVENT MODAL -->
 <div class="drawer-overlay" id="addEventBackdrop" onclick="closeDrawer('modal-addEvent')"></div>
 <div class="modal-overlay drawer" id="modal-addEvent">
@@ -5079,7 +5120,9 @@ async function saveEvent(){
   closeModal('addEvent');
   ['ev-title','ev-notes'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
   var evDate=document.getElementById('ev-date'); if(evDate)evDate.value='';
-  renderCalendar(); renderTasks();
+  // Reload tasks from DB so calendar reflects the new event
+  await loadTasks();
+  renderCalendar();
 }
 function openAddEvent(dateStr){
   var dateEl=document.getElementById('ev-date');
