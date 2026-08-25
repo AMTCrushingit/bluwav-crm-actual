@@ -597,7 +597,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- TOPBAR -->
 <header class="topbar">
 <div class="topbar-left">
-<div class="greeting" id="dashDate" style="margin-top:6px;"></div>
+<div class="greeting" id="dashDate" style="margin-top:16px;"></div>
 <h1 id="dashGreeting">Loading...</h1>
 <p id="dashGreetingSub" style="display:none!important;"></p>
 </div>
@@ -1566,7 +1566,7 @@ async function initDashboard(){
   viewingUserId = (userRole==='manager'||userRole==='admin') ? null : currentUser.id;
 
   const name = profile.full_name||currentUser.email?.split('@')[0]||'User';
-  document.getElementById('dashGreeting').textContent = window._greet+', '+name.split(' ')[0]+' 👋';
+  document.getElementById('dashGreeting').textContent = window._greet+' '+name.split(' ')[0]+' 👋';
   var greetSub=document.getElementById('dashGreetingSub');
   if(greetSub&&(userRole==='manager'||userRole==='admin'||userRole==='owner')){greetSub.textContent='Here’s what’s happening in your business today.';greetSub.style.display='block';}
 
