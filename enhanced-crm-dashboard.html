@@ -547,7 +547,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-
 <a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
 <span class="ni-icon">📡</span>
 <span class="nav-text">Communications</span>
@@ -559,15 +558,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a aria-disabled="true" aria-label="Employee/Sales Performance — coming soon" class="ni ni-locked" role="button" tabindex="0">
+<a class="ni" data-tooltip="Employee/Sales Performance" href="reports.html">
 <span class="ni-icon">📊</span>
 <span class="nav-text">Employee/Sales Performance</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">📊 Employee / Sales Performance</div>
-<div class="ni-tooltip-desc">Agent dashboards, commission tracking, leaderboards, and onboarding — all in one place.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
 </a>
 <div class="ns" data-tooltip="Insights">Insights</div>
 <a class="ni" data-tooltip="Business Insights" id="nav-reports" onclick="showView('reports')" style="cursor:pointer;"><span class="ni-icon">📈</span><span class="nav-text">Business Insights</span></a>
@@ -599,12 +592,11 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="topbar-left">
 <div class="greeting" id="dashDate"></div>
 <h1 id="dashGreeting">Loading...</h1>
-
 </div>
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input id="globalSearch" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" name="search_disabled" readonly onfocus="this.removeAttribute('readonly')" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="new-password" autocorrect="off" id="globalSearch" name="search_disabled" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." readonly="" spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -612,7 +604,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <button class="ib" onclick="toggleNotif()" title="Notifications">🔔<span class="ndot"></span></button>
 <button class="ib" onclick="showView('settings')" title="Workspace Settings">⚙️</button>
 <button class="ib" id="themeToggleBtn" onclick="toggleTheme()" style="font-size:15px;" title="Toggle light/dark mode">🌙</button>
-
 <div class="user-chip" onclick="showView('settings')">
 <div class="avatar" id="topAvatar" style="width:26px;height:26px;font-size:0.65rem;">—</div>
 <div>
@@ -1194,7 +1185,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body">
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
-
 <div class="fg"><label class="fl">Phone / WhatsApp</label>
 <div style="display:flex;gap:6px;">
 <select class="fs" id="mc-phone-cc" style="width:110px;flex-shrink:0;">
@@ -1212,8 +1202,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="+44">🇬🇧 +44 UK</option>
 <option value="+52">🇲🇽 +52 MX</option>
 </select>
-<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel">
-</input></div>
+<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel"/>
+</div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
 <div class="fg-row">
@@ -5111,20 +5101,20 @@ async function saveProfileSettings(){
 <div style="padding:20px 24px;display:grid;gap:14px;">
 <div>
 <label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Full Name on Card</label>
-<input id="payName" class="fi" placeholder="Andrea M. Tanguay" style="width:100%;"/>
+<input class="fi" id="payName" placeholder="Andrea M. Tanguay" style="width:100%;"/>
 </div>
 <div>
 <label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Card Number</label>
-<input id="payCardNumber" class="fi" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNum(this)" inputmode="numeric"/>
+<input class="fi" id="payCardNumber" inputmode="numeric" maxlength="19" oninput="formatCardNum(this)" placeholder="1234 5678 9012 3456"/>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
 <div>
 <label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">Expiry</label>
-<input id="payExpiry" class="fi" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)" inputmode="numeric"/>
+<input class="fi" id="payExpiry" inputmode="numeric" maxlength="7" oninput="formatExpiry(this)" placeholder="MM / YY"/>
 </div>
 <div>
 <label style="font-size:0.75rem;font-weight:600;color:var(--text3);display:block;margin-bottom:6px;">CVV</label>
-<input id="payCVC" class="fi" placeholder="123" maxlength="4" inputmode="numeric"/>
+<input class="fi" id="payCVC" inputmode="numeric" maxlength="4" placeholder="123"/>
 </div>
 </div>
 <div id="payError" style="color:#ef4444;font-size:0.78rem;font-weight:600;display:none;"></div>
@@ -5285,3 +5275,4 @@ function saveContactDraft(){
   try{ localStorage.setItem('bw_contact_draft', JSON.stringify(draft)); }catch(e){}
 }
 </script>
+</body></html>
