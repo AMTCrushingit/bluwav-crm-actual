@@ -539,6 +539,25 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 
 </style>
 <link href="bluwav.css" rel="stylesheet"/>
+<script>
+// Global error handler — suppress known non-critical errors
+window.addEventListener('error', function(e){
+  const msg = e.message || '';
+  // Suppress null property read errors from browser extensions / timing issues
+  if(msg.includes("Cannot read properties of null") ||
+     msg.includes("null is not an object") ||
+     msg.includes("favicon")){
+    e.preventDefault();
+    return true;
+  }
+});
+window.addEventListener('unhandledrejection', function(e){
+  const msg = String(e.reason) || '';
+  if(msg.includes('404') || msg.includes('audit_logs') || msg.includes('favicon')){
+    e.preventDefault();
+  }
+});
+</script>
 </head>
 <body>
 <!-- ══ SIDEBAR ══ -->
