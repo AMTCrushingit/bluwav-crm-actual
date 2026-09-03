@@ -153,7 +153,7 @@
     :root{--sidebar-w:220px;}
     .sidebar{width:var(--sidebar-w);background:#0f1623;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;transition:width 0.3s;}
     .sidebar.collapsed{width:60px;}
-    .sidebar.collapsed .nav-text,.sidebar.collapsed .logo-sub,.sidebar.collapsed .user-info,.sidebar.collapsed .nb,.sidebar.collapsed .ns,.sidebar.collapsed .ni-sub-text,.sidebar.collapsed .ni-lock-badge{display:none;}
+    .sidebar.collapsed .nav-text,.sidebar.collapsed .logo-sub,.sidebar.collapsed .user-info,.sidebar.collapsed .nb,.sidebar.collapsed .ns,.sidebar.collapsed
     .sidebar-logo{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
     .logo{text-decoration:none;display:flex;flex-direction:column;gap:2px;}
     .logo-wm{font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;}
@@ -172,10 +172,6 @@
     .ni-locked{cursor:default;}
     .ni-locked:hover{background:rgba(255,255,255,0.03)!important;color:#b0bec5!important;}
     .ni-lock-badge{font-size:0.58rem;font-weight:700;background:rgba(201,168,76,0.12);color:#D4AF37;border:1px solid rgba(201,168,76,0.25);border-radius:9999px;padding:1px 6px;margin-left:auto;white-space:nowrap;}
-    .ni-sub{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 28px;border-radius:8px;color:#b0bec5;text-decoration:none;font-size:0.78rem;font-weight:500;transition:all 0.15s;margin:1px 0;}
-    .ni-sub:hover{background:rgba(255,255,255,0.05);color:#00C2D1;}
-    .ni-sub.active{color:#00C2D1;background:rgba(0,194,209,0.08);}
-    .ni-sub-icon{font-size:0.85rem;width:18px;text-align:center;flex-shrink:0;}
     .sb-bottom{padding:12px;border-top:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
     .user-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background 0.15s;}
     .user-card:hover{background:rgba(255,255,255,0.04);}
@@ -187,18 +183,9 @@
 
     
 /* ── NAV SUB-ITEMS ── */
-.ni-sub{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 32px;border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);color:var(--text3);font-size:0.82rem;font-weight:500;text-decoration:none;position:relative;border:1px solid transparent;margin:1px 8px;}
-.ni-sub:visited,.ni-sub:link{color:var(--text3)!important;text-decoration:none!important;}
-.ni-sub:hover{background:var(--navy-light);color:var(--text);}
-.ni-sub.active{background:var(--cyan-glow);color:var(--cyan);font-weight:600;border-color:rgba(0,200,224,0.15);}
-.ni-sub::before{content:'';position:absolute;left:18px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--navy-border);transition:background 0.2s;}
-.ni-sub:hover::before{background:var(--text3);}
-.ni-sub.active::before{background:var(--cyan);}
-.ni-sub-icon{font-size:0.82rem;width:16px;text-align:center;flex-shrink:0;}
-.ni-sub-text{flex:1;}
-body.light .ni-sub{color:#94a3b8;}
-body.light .ni-sub:hover{background:rgba(255,255,255,0.06);color:#e2e8f0;}
-body.light .ni-sub.active{background:rgba(0,200,224,0.15);color:#00C8E0;}
+body.light
+body.light
+body.light
 </style>
 </head>
 <body>
@@ -226,9 +213,6 @@ body.light .ni-sub.active{background:rgba(0,200,224,0.15);color:#00C8E0;}
 </a>
 <div class="ns">Performance</div>
 <a class="ni active" href="reports.html"><span class="ni-icon">📊</span><span class="nav-text">Employee/Sales Performance</span></a>
-<a class="ni-sub " href="agent-dashboard.html"><span class="ni-sub-icon">🖥️</span><span class="ni-sub-text">Agent Dashboard</span></a>
-<a class="ni-sub active" href="agent-onboarding.html"><span class="ni-sub-icon">🚀</span><span class="ni-sub-text">Agent Onboarding</span></a>
-<a class="ni-sub " href="commission-calculator.html"><span class="ni-sub-icon">💰</span><span class="ni-sub-text">Commission Calculator</span></a>
 <div class="ns">Insights</div>
 <a class="ni" href="reports.html"><span class="ni-icon">📈</span><span class="nav-text">Business Insights</span></a>
 <div class="ns">Workspace</div>
