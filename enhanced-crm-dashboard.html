@@ -525,6 +525,18 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .dp-clear{margin-top:8px;text-align:right;}
 .dp-clear button{background:none;border:none;color:var(--text3);font-size:0.75rem;cursor:pointer;font-family:var(--font-body);}
 .dp-clear button:hover{color:var(--error);}
+
+/* ── NAV SUB-ITEMS FIX ── */
+.ni-sub{display:flex!important;align-items:center!important;gap:9px!important;padding:7px 12px 7px 32px!important;border-radius:var(--radius-md)!important;cursor:pointer!important;transition:var(--transition)!important;color:var(--text3)!important;font-size:0.82rem!important;font-weight:500!important;text-decoration:none!important;position:relative!important;border:1px solid transparent!important;margin:1px 8px!important;}
+.ni-sub:visited,.ni-sub:link{color:var(--text3)!important;text-decoration:none!important;}
+.ni-sub:hover{background:var(--navy-light)!important;color:var(--text)!important;}
+.ni-sub.active{background:var(--cyan-glow)!important;color:var(--cyan)!important;font-weight:600!important;border-color:rgba(0,200,224,0.15)!important;}
+.ni-sub::before{content:''!important;position:absolute!important;left:18px!important;top:50%!important;transform:translateY(-50%)!important;width:5px!important;height:5px!important;border-radius:50%!important;background:var(--navy-border)!important;transition:background 0.2s!important;}
+.ni-sub:hover::before{background:var(--text3)!important;}
+.ni-sub.active::before{background:var(--cyan)!important;}
+.ni-sub-icon{font-size:0.82rem!important;width:16px!important;text-align:center!important;flex-shrink:0!important;}
+.ni-sub-text{flex:1!important;}
+
 </style>
 <link href="bluwav.css" rel="stylesheet"/>
 </head>
