@@ -3,28 +3,13 @@
 
 <html lang="en">
 <head>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
-
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>BluWav CRM — Commission Calculator</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
     *{margin:0;padding:0;box-sizing:border-box;}
-    :root{
-  --navy-deep:#0A0E1A;--navy-mid:#0F1628;--navy-light:#1A2340;--navy-border:#253352;
-  --cyan:#00C8E0;--cyan-glow:rgba(0,200,224,0.12);
-  --orange:#FF6B2B;--orange-glow:rgba(255,107,43,0.12);
-  --gold:#C9A84C;--gold-light:#E8C96A;--gold-glow:rgba(201,168,76,0.12);
-  --success:#22C55E;--error:#EF4444;--warning:#F59E0B;--purple:#a78bfa;
-  --text:#FFFFFF;--text2:#D4DCF0;--text3:#9BAAC8;
-  --font-display:'Segoe UI',system-ui,sans-serif;
-  --font-body:system-ui,-apple-system,'Segoe UI',sans-serif;
-  --radius-sm:6px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;
-  --transition:all 0.2s cubic-bezier(0.4,0,0.2,1);
-  --shadow-card:0 4px 24px rgba(0,0,0,0.4);
-  --sidebar:220px;
-}
+    :root{--bg:#0a0e1a;--bg2:#0f1623;--bg3:#1a2235;--bg4:#222d42;--border:rgba(255,255,255,0.06);--cyan:#00C2D1;--gold:#D4AF37;--orange:#ff8c42;--green:#22c55e;--red:#ef4444;--purple:#a78bfa;--text:#fff;--text2:#b0bec5;--text3:#4a5568;--sidebar:220px;}
     body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
     .sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;transition:width 0.3s;}
     .sidebar.collapsed{width:60px;}
@@ -163,106 +148,41 @@
     .toast.error{border-color:rgba(239,68,68,0.3);}
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:5px;}
     @media(max-width:900px){.calc-layout{grid-template-columns:1fr;}.scenarios-grid{grid-template-columns:1fr;}.sidebar{display:none;}.main{margin-left:0!important;}}
-  
-    /* ── SHARED SIDEBAR STYLES ── */
-    :root{--sidebar-w:220px;}
-    .sidebar{width:var(--sidebar-w);background:#0f1623;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;transition:width 0.3s;}
-    .sidebar.collapsed{width:60px;}
-    .sidebar.collapsed .nav-text,.sidebar.collapsed .logo-sub,.sidebar.collapsed .user-info,.sidebar.collapsed .nb,.sidebar.collapsed .ns,.sidebar.collapsed
-    .sidebar-logo{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-    .logo{text-decoration:none;display:flex;flex-direction:column;gap:2px;}
-    .logo-wm{font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;}
-    .blu{color:#00C2D1;}.wav{color:#fff;}
-    .logo-sub{font-size:0.62rem;color:#4a5568;font-weight:500;letter-spacing:0.04em;}
-    .collapse-btn{background:none;border:none;color:#4a5568;font-size:1.1rem;cursor:pointer;padding:4px;border-radius:6px;transition:color 0.2s;}
-    .collapse-btn:hover{color:#fff;}
-    .sidebar-nav{flex:1;padding:10px 8px;overflow-y:auto;}
-    .ns{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#4a5568;padding:10px 8px 4px;margin-top:4px;}
-    .ni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:#b0bec5;text-decoration:none;font-size:0.82rem;font-weight:500;transition:all 0.15s;cursor:pointer;position:relative;margin:1px 0;}
-    .ni:hover{background:rgba(255,255,255,0.05);color:#fff;}
-    .ni.active{background:rgba(0,194,209,0.12);color:#00C2D1;}
-    .ni.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:#00C2D1;border-radius:0 3px 3px 0;}
-    .ni-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
-    .nb{font-size:0.65rem;font-weight:700;background:rgba(0,194,209,0.15);color:#00C2D1;border-radius:9999px;padding:1px 7px;margin-left:auto;}
-    .ni-locked{cursor:default;}
-    .ni-locked:hover{background:rgba(255,255,255,0.03)!important;color:#b0bec5!important;}
-    .ni-lock-badge{font-size:0.58rem;font-weight:700;background:rgba(201,168,76,0.12);color:#D4AF37;border:1px solid rgba(201,168,76,0.25);border-radius:9999px;padding:1px 6px;margin-left:auto;white-space:nowrap;}
-    .sb-bottom{padding:12px;border-top:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
-    .user-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background 0.15s;}
-    .user-card:hover{background:rgba(255,255,255,0.04);}
-    .avatar{width:34px;height:34px;border-radius:50%;background:rgba(0,194,209,0.2);color:#00C2D1;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;}
-    .user-name{font-size:0.78rem;font-weight:600;color:#fff;}
-    .user-role-txt{font-size:0.68rem;color:#4a5568;}
-    .role-badge{font-size:0.62rem;font-weight:700;color:#D4AF37;margin-top:2px;}
-    .main-content{margin-left:var(--sidebar-w);transition:margin-left 0.3s;}
-
-    
-/* ── NAV SUB-ITEMS ── */
-body.light
-body.light
-body.light
-</style>
+  </style>
 </head>
 <body>
-<!-- ══ SIDEBAR ══ -->
 <aside class="sidebar" id="sidebar">
 <div class="sidebar-logo">
-<a class="logo" href="#">
-<span class="logo-wm"><span class="blu">Blu</span><span class="wav">Wav</span></span>
-<span class="logo-sub">One Platform. Better Business.</span>
-</a>
+<span style="font-size:1.3rem;font-weight:800;letter-spacing:-0.5px;line-height:1;"><span style="color:#fff;">Blu</span><span style="color:#00C8E0;">Wav</span></span>
 <button class="collapse-btn" onclick="toggleSidebar()">☰</button>
 </div>
-<nav aria-label="Main navigation" class="sidebar-nav" role="navigation">
-<div class="ns" data-tooltip="Operations">Operations</div>
-<a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" onclick="showView('dashboard')"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
-<a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
-<a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
-<a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
-<a class="ni" data-tooltip="Calendar" id="nav-calendar" onclick="showView('calendar')"><span class="ni-icon">📅</span><span class="nav-text">Calendar</span></a>
-<div class="ns" data-tooltip="Growth">Growth</div>
-<a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
-<a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-<a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
-<span class="ni-icon">📡</span>
-<span class="nav-text">Communications</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">📡 Communications</div>
-<div class="ni-tooltip-desc">Email campaigns, WhatsApp messaging, and automated follow-up sequences — all in one place.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
-</a>
-<div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Employee/Sales Performance" href="reports.html">
-<span class="ni-icon">📊</span>
-<span class="nav-text">Employee/Sales Performance</span>
-</a>
-<div class="ns" data-tooltip="Insights">Insights</div>
-<a class="ni" data-tooltip="Business Insights" id="nav-reports" onclick="showView('reports')" style="cursor:pointer;"><span class="ni-icon">📈</span><span class="nav-text">Business Insights</span></a>
-<div class="ns" data-tooltip="Workspace">Workspace</div>
-<a class="ni" data-tooltip="Settings" id="nav-settings" onclick="showView('settings')" style="cursor:pointer;"><span class="ni-icon">⚙️</span><span class="nav-text">Settings</span></a>
-<a class="ni" id="nav-billing" onclick="showView('billing')"><span class="ni-icon">💳</span><span class="nav-text">Billing</span></a>
-<a class="ni" id="nav-team" onclick="showView('contacts')" style="display:none;"><span class="ni-icon">👤</span><span class="nav-text">Team</span></a>
-<!-- Admin section — visible to manager/admin/owner only -->
-<div class="ns" data-tooltip="Admin" id="adminNav" style="display:none;">Admin</div>
-<a class="ni" data-tooltip="Super Admin" href="superadmin.html" id="adminLink" style="display:none;"><span class="ni-icon">🛡</span><span class="nav-text">Super Admin</span></a>
+<nav class="sidebar-nav">
+<div class="ns">Operations</div>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📊</span><span class="nav-text"> Dashboard</span></a>
+<a class="nav-item" href="contacts.html"><span class="nav-icon">👥</span><span class="nav-text"> Customers</span></a>
+<a class="nav-item" href="deals.html"><span class="nav-icon">💼</span><span class="nav-text"> Opportunities</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">✅</span><span class="nav-text"> Tasks</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📅</span><span class="nav-text"> Calendar</span></a>
+<div class="ns">Growth</div>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📧</span><span class="nav-text"> Email</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">💬</span><span class="nav-text"> WhatsApp</span></a>
+<a class="nav-item" href="automations.html"><span class="nav-icon">⚡</span><span class="nav-text"> Automations</span></a>
+<div class="ns">Performance</div>
+<a class="nav-item" href="agent-dashboard.html"><span class="nav-icon">📈</span><span class="nav-text"> Agent Dashboard</span></a>
+<a class="active" href="commission-calculator.html"><span class="nav-icon">💰</span><span class="nav-text"> Commission Calc</span></a>
+<a class="nav-item" href="agent-onboarding.html"><span class="nav-icon">🚀</span><span class="nav-text"> Onboarding</span></a>
+<div class="ns">Insights</div>
+<a class="nav-item" href="reports.html"><span class="nav-icon">📊</span><span class="nav-text"> Business Insights</span></a>
+<a class="nav-item" href="settings.html"><span class="nav-icon">⚙️</span><span class="nav-text"> Workspace Settings</span></a>
+<a class="nav-item" href="billing.html"><span class="nav-icon">💳</span><span class="nav-text"> Billing</span></a>
 </nav>
-<div class="sb-bottom">
-<!-- Trial widget moved to top banner — sidebar space freed for navigation -->
-<div class="user-card" onclick="showView('settings')">
-<div class="avatar" id="sidebarAvatar">—</div>
-<div class="user-info">
-<div class="user-name" id="sidebarName">Loading...</div>
-<div class="user-role-txt" id="sidebarRole">—</div>
-<div class="role-badge" id="roleBadge"></div>
-</div>
-</div>
-<button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-md);color:var(--error);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🚪 Sign Out</button>
+<div class="sidebar-bottom">
+<div class="trial-pill"><div class="tp-label">⏱ 14-Day Free Trial</div><div class="tp-sub">No card needed · Full access</div><button class="btn-upgrade" onclick="window.location.href='billing.html'">Upgrade Plan</button></div>
+<div class="user-card"><div class="avatar" id="sidebarAvatar">AM</div><div class="user-info"><div class="user-name" id="sidebarName">Loading...</div><div class="user-role" id="sidebarRole">—</div></div></div>
+<button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:8px;color:var(--red);font-size:12px;font-weight:600;cursor:pointer;">🚪 Sign Out</button>
 </div>
 </aside>
-
-<div class="main" id="mainContent" style="margin-left:220px;">
+<div class="main" id="mainContent">
 <header class="topbar">
 <div class="topbar-left"><h1>💰 Commission Calculator</h1><div class="breadcrumb"><a href="enhanced-crm-dashboard.html">Dashboard</a> / Commission Calculator</div></div>
 <div class="topbar-right">
@@ -1013,40 +933,5 @@ function switchTab(tab){
 }
 
 </script>
-
-<script>
-(function(){
-  try {
-    const sb = window.supabase || (typeof createClient !== 'undefined' ? createClient : null);
-    // Try to get user from localStorage session
-    const keys = Object.keys(localStorage);
-    const sessionKey = keys.find(k => k.includes('auth-token') || k.includes('supabase'));
-    if (sessionKey) {
-      const session = JSON.parse(localStorage.getItem(sessionKey) || '{}');
-      const user = session?.user || session?.currentSession?.user;
-      if (user) {
-        const meta = user.user_metadata || {};
-        const name = meta.full_name || meta.name || user.email || 'User';
-        const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
-        const el = document.getElementById('sidebarName');
-        const av = document.getElementById('sidebarAvatar');
-        if (el) el.textContent = name;
-        if (av) av.textContent = initials;
-      }
-    }
-  } catch(e) {}
-  // Show admin link if needed
-  try {
-    const role = localStorage.getItem('userRole') || '';
-    if (['admin','manager','owner','super_admin'].includes(role)) {
-      const an = document.getElementById('adminNav');
-      const al = document.getElementById('adminLink');
-      if (an) an.style.display = '';
-      if (al) al.style.display = '';
-    }
-  } catch(e) {}
-})();
-</script>
-
 </body>
 </html>

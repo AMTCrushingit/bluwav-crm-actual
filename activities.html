@@ -3,8 +3,6 @@
 
 <html lang="en">
 <head>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
-
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>BluWav CRM — Activities</title>
@@ -66,58 +64,33 @@
 <body>
 <aside class="sidebar" id="sidebar">
 <div class="sidebar-logo">
-<a class="logo" href="#">
-<span class="logo-wm"><span class="blu">Blu</span><span class="wav">Wav</span></span>
-<span class="logo-sub">One Platform. Better Business.</span>
-</a>
+<span style="font-size:1.3rem;font-weight:800;letter-spacing:-0.5px;line-height:1;"><span style="color:#fff;">Blu</span><span style="color:#00C8E0;">Wav</span></span>
 <button class="collapse-btn" onclick="toggleSidebar()">☰</button>
 </div>
-<nav aria-label="Main navigation" class="sidebar-nav" role="navigation">
-<div class="ns" data-tooltip="Operations">Operations</div>
-<a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" onclick="showView('dashboard')"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
-<a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
-<a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
-<a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
-<a class="ni" data-tooltip="Calendar" id="nav-calendar" onclick="showView('calendar')"><span class="ni-icon">📅</span><span class="nav-text">Calendar</span></a>
-<div class="ns" data-tooltip="Growth">Growth</div>
-<a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
-<a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-<a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
-<span class="ni-icon">📡</span>
-<span class="nav-text">Communications</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">📡 Communications</div>
-<div class="ni-tooltip-desc">Email campaigns, WhatsApp messaging, and automated follow-up sequences — all in one place.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
-</a>
-<div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Employee/Sales Performance" href="reports.html">
-<span class="ni-icon">📊</span>
-<span class="nav-text">Employee/Sales Performance</span>
-</a>
-<div class="ns" data-tooltip="Insights">Insights</div>
-<a class="ni" data-tooltip="Business Insights" id="nav-reports" onclick="showView('reports')" style="cursor:pointer;"><span class="ni-icon">📈</span><span class="nav-text">Business Insights</span></a>
-<div class="ns" data-tooltip="Workspace">Workspace</div>
-<a class="ni" data-tooltip="Settings" id="nav-settings" onclick="showView('settings')" style="cursor:pointer;"><span class="ni-icon">⚙️</span><span class="nav-text">Settings</span></a>
-<a class="ni" id="nav-billing" onclick="showView('billing')"><span class="ni-icon">💳</span><span class="nav-text">Billing</span></a>
-<a class="ni" id="nav-team" onclick="showView('contacts')" style="display:none;"><span class="ni-icon">👤</span><span class="nav-text">Team</span></a>
-<!-- Admin section — visible to manager/admin/owner only -->
-<div class="ns" data-tooltip="Admin" id="adminNav" style="display:none;">Admin</div>
-<a class="ni" data-tooltip="Super Admin" href="superadmin.html" id="adminLink" style="display:none;"><span class="ni-icon">🛡</span><span class="nav-text">Super Admin</span></a>
+<nav class="sidebar-nav">
+<div class="ns">Operations</div>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📊</span><span class="nav-text"> Dashboard</span></a>
+<a class="nav-item" href="contacts.html"><span class="nav-icon">👥</span><span class="nav-text"> Customers</span></a>
+<a class="nav-item" href="deals.html"><span class="nav-icon">💼</span><span class="nav-text"> Opportunities</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">✅</span><span class="nav-text"> Tasks</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📅</span><span class="nav-text"> Calendar</span></a>
+<div class="ns">Growth</div>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">📧</span><span class="nav-text"> Email</span></a>
+<a class="nav-item" href="enhanced-crm-dashboard.html"><span class="nav-icon">💬</span><span class="nav-text"> WhatsApp</span></a>
+<a class="nav-item" href="automations.html"><span class="nav-icon">⚡</span><span class="nav-text"> Automations</span></a>
+<div class="ns">Performance</div>
+<a class="nav-item" href="agent-dashboard.html"><span class="nav-icon">📈</span><span class="nav-text"> Agent Dashboard</span></a>
+<a class="nav-item" href="commission-calculator.html"><span class="nav-icon">💰</span><span class="nav-text"> Commission Calc</span></a>
+<a class="nav-item" href="agent-onboarding.html"><span class="nav-icon">🚀</span><span class="nav-text"> Onboarding</span></a>
+<div class="ns">Insights</div>
+<a class="nav-item" href="reports.html"><span class="nav-icon">📊</span><span class="nav-text"> Business Insights</span></a>
+<a class="nav-item" href="settings.html"><span class="nav-icon">⚙️</span><span class="nav-text"> Workspace Settings</span></a>
+<a class="nav-item" href="billing.html"><span class="nav-icon">💳</span><span class="nav-text"> Billing</span></a>
 </nav>
-<div class="sb-bottom">
-<!-- Trial widget moved to top banner — sidebar space freed for navigation -->
-<div class="user-card" onclick="showView('settings')">
-<div class="avatar" id="sidebarAvatar">—</div>
-<div class="user-info">
-<div class="user-name" id="sidebarName">Loading...</div>
-<div class="user-role-txt" id="sidebarRole">—</div>
-<div class="role-badge" id="roleBadge"></div>
-</div>
-</div>
-<button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-md);color:var(--error);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🚪 Sign Out</button>
+<div class="sidebar-bottom">
+<div class="trial-pill"><div class="tp-label">⏱ 14-Day Free Trial</div><div class="tp-sub">No card needed · Full access</div><button class="btn-upgrade">Upgrade Plan</button></div>
+<div class="user-card"><div class="avatar" id="sidebarAvatar">AM</div><div class="user-info"><div class="user-name" id="sidebarName">Loading...</div><div class="user-role" id="sidebarRole">—</div></div></div>
+<button class="signout-btn" onclick="signOut()">🚪 Sign Out</button>
 </div>
 </aside>
 <div class="main" id="mainContent">

@@ -1,4 +1,4 @@
-<!-- BUILD: 2026-09-04 02:41 UTC -->
+<!-- BUILD: 2026-08-24 06:22 UTC -->
 <!DOCTYPE html>
 
 <html lang="en">
@@ -477,7 +477,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .settings-nav-item:hover{background:var(--navy-light);color:var(--text);}
 .settings-nav-item.active{background:var(--cyan-glow);color:var(--cyan);font-weight:600;}
 
-
+/* ── LOCKED NAV ITEM (Coming Soon) ── */
 .ni-locked{position:relative;cursor:default;}
 .ni-locked:hover{background:rgba(255,255,255,0.03)!important;color:var(--text3)!important;}
 .ni-locked .ni-lock-badge{
@@ -525,29 +525,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .dp-clear{margin-top:8px;text-align:right;}
 .dp-clear button{background:none;border:none;color:var(--text3);font-size:0.75rem;cursor:pointer;font-family:var(--font-body);}
 .dp-clear button:hover{color:var(--error);}
-
-
 </style>
-<link href="bluwav.css" rel="stylesheet"/>
-<script>
-// Global error handler — suppress known non-critical errors
-window.addEventListener('error', function(e){
-  const msg = e.message || '';
-  // Suppress null property read errors from browser extensions / timing issues
-  if(msg.includes("Cannot read properties of null") ||
-     msg.includes("null is not an object") ||
-     msg.includes("favicon")){
-    e.preventDefault();
-    return true;
-  }
-});
-window.addEventListener('unhandledrejection', function(e){
-  const msg = String(e.reason) || '';
-  if(msg.includes('404') || msg.includes('audit_logs') || msg.includes('favicon')){
-    e.preventDefault();
-  }
-});
-</script>
 </head>
 <body>
 <!-- ══ SIDEBAR ══ -->
@@ -2966,14 +2944,11 @@ function initSettingsView(){
 }
 
 // ── AUDIT LOGGING ────────────────────────────────────────────────
-// Track whether audit_logs table exists to avoid repeated 404s
-let _auditTableExists = null;
-
 async function logAudit(action, details=''){
   if(!currentUser) return;
-  if(_auditTableExists === false) return; // table confirmed missing — skip silently
+  // Fire-and-forget — never throws, never blocks UI, never logs to console
   try{
-    const res = await db.from('audit_logs').insert({
+    await db.from('audit_logs').insert({
       user_id: currentUser.id,
       action: action,
       entity_type: 'session',
@@ -2981,15 +2956,7 @@ async function logAudit(action, details=''){
       after: {details, url: window.location.pathname, timestamp: new Date().toISOString()},
       created_at: new Date().toISOString()
     });
-    if(res.error){
-      // Table doesn't exist or RLS blocked — mark and stop trying
-      if(res.error.code === '42P01' || res.status === 404 || res.status === 400){
-        _auditTableExists = false;
-      }
-      return; // never throw, never log to console
-    }
-    _auditTableExists = true;
-  }catch(e){ /* silent — never block UI */ }
+  }catch(e){ /* silent — table may not exist, never block UI */ }
 }
 
 // Log page/view access
