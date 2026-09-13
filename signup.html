@@ -211,7 +211,12 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
   });
 
   if(error){
-    showAlert(error.message);
+    const msg = error.message.toLowerCase();
+    if(msg.includes('already registered') || msg.includes('already exists') || msg.includes('user already')){
+      showAlert('An account with this email already exists. <a href="login.html" style="color:#00C8E0;font-weight:700;">Sign in instead →</a>');
+    } else {
+      showAlert(error.message);
+    }
     btn.disabled=false;
     btn.innerHTML='Create Account →';
     return;
