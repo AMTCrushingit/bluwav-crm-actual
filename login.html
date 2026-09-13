@@ -107,7 +107,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0e1
 <div class="gate-error" id="gateError">⚠ Incorrect access code. Please try again.</div>
 <button class="gate-btn" onclick="checkGate()">Continue →</button>
 <p class="gate-contact" style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:20px;position:relative;z-index:100000;">Don't have an access code? Contact
-      <a href="#" style="color:#00C8E0;text-decoration:underline;font-weight:700;cursor:pointer;position:relative;z-index:100000;" onclick="event.stopPropagation();event.preventDefault();window.open('mailto:hello@bluwavgrowth.com','_self');return false;">hello@bluwavgrowth.com</a>
+      <span style="color:#00C8E0;font-weight:700;">hello@bluwavgrowth.com</span>
 </p>
 </div>
 </div>
@@ -391,7 +391,7 @@ function checkGate() {
     var gate = document.getElementById('accessGate');
     gate.style.transition = 'opacity 0.4s ease';
     gate.style.opacity = '0';
-    setTimeout(function () { gate.style.display = 'none'; }, 400);
+    setTimeout(function () { gate.style.display = 'none'; var fe=document.getElementById('floatingEmail'); if(fe)fe.style.display='none'; }, 400);
     document.body.style.overflow = '';
   } else {
     // Wrong code
@@ -480,6 +480,12 @@ function checkGate() {
   }
 })();
 </script>
+
+<!-- Email link floating above gate overlay -->
+<div id="floatingEmail" style="position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:999999;text-align:center;pointer-events:auto;">
+  <span style="font-size:13px;color:rgba(255,255,255,0.6);">Don't have an access code? Contact </span>
+  <a href="mailto:hello@bluwavgrowth.com" style="color:#00C8E0;text-decoration:underline;font-weight:700;font-size:13px;">hello@bluwavgrowth.com</a>
+</div>
 </body>
 </html><!-- deploy Fri Aug  7 06:27:13 UTC 2026 -->
 <!-- staging test Sun Sep 13 06:22:44 UTC 2026 -->
