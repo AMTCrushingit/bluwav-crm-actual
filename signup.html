@@ -242,10 +242,6 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
   }
 });
 
-// Check if already logged in
-(async()=>{
-  const{data:{session}}=await db.auth.getSession();
-  if(session)window.location.href='enhanced-crm-dashboard.html';
 })();
 </script>
 </body>
