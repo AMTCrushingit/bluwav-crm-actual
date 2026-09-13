@@ -126,7 +126,33 @@
 <button class="log-type-btn" onclick="setType('task',this)">✅ Task</button>
 </div>
 <div class="log-fields">
-<div class="log-field"><label>Contact Name</label><input id="lf_contact" placeholder="Who did you interact with?" type="text"/></div>
+<div class="log-field full">
+  <label>Contact <span style="color:#ff8c42;font-size:11px;font-weight:600;">* Required</span></label>
+  <div style="position:relative;">
+    <input id="lf_contact_search" placeholder="Search existing contacts..." type="text" autocomplete="off"
+      style="width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text1);font-size:14px;font-family:inherit;"
+      oninput="searchContacts(this.value)" onfocus="searchContacts(this.value)"/>
+    <div id="contact_dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#1a2235;border:1px solid var(--border);border-radius:8px;z-index:1000;max-height:200px;overflow-y:auto;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
+  </div>
+  <input type="hidden" id="lf_contact_id"/>
+  <div id="lf_contact_selected" style="display:none;margin-top:8px;padding:8px 12px;background:rgba(0,194,209,0.08);border:1px solid rgba(0,194,209,0.2);border-radius:8px;align-items:center;justify-content:space-between;">
+    <span id="lf_contact_name" style="color:#00C2D1;font-weight:600;font-size:13px;"></span>
+    <button onclick="clearContactSelection()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px;">&times;</button>
+  </div>
+</div>
+<div id="new_contact_form" style="display:none;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.2);border-radius:10px;padding:14px;margin-top:8px;">
+  <div style="font-size:12px;font-weight:700;color:#D4AF37;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;">+ New Contact</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <input id="nc_name" placeholder="Full Name *" type="text" style="padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;font-family:inherit;"/>
+    <input id="nc_phone" placeholder="Phone" type="tel" style="padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;font-family:inherit;"/>
+    <input id="nc_company" placeholder="Company / Business" type="text" style="padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;font-family:inherit;"/>
+    <input id="nc_email" placeholder="Email" type="email" style="padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text1);font-size:13px;font-family:inherit;"/>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px;">
+    <button onclick="createContactAndSelect()" style="flex:1;padding:8px;background:#D4AF37;color:#0a0e1a;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;">Create &amp; Select Contact</button>
+    <button onclick="cancelNewContact()" style="padding:8px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text3);font-size:13px;cursor:pointer;">Cancel</button>
+  </div>
+</div>
 <div class="log-field"><label>Date &amp; Time</label><input id="lf_date" type="datetime-local"/></div>
 <div class="log-field full"><label>Summary</label><textarea id="lf_summary" placeholder="What happened? Key points, outcomes, next steps..." rows="3"></textarea></div>
 <div class="log-field"><label>Duration (mins)</label><input id="lf_duration" placeholder="e.g. 15" type="number"/></div>
@@ -197,6 +223,7 @@ document.getElementById('lf_date').value = new Date().toISOString().slice(0,16);
     banner.className='role-banner salesperson';
     banner.innerHTML='💼 Salesperson View — Showing your activities';
   }
+  await loadContacts();
   loadActivities();
 })();
 
@@ -308,47 +335,120 @@ function setType(type,el){
   el.classList.add('active');
 }
 
-async function logActivity(){
-  const contact=document.getElementById('lf_contact').value.trim();
-  const summary=document.getElementById('lf_summary').value.trim();
-  if(!contact||!summary){showToast('Contact and summary are required','error');return;}
-  const name=document.getElementById('sidebarName').textContent;
-  
-  // Save to real Supabase activities table
-  const activity={
-    type:logType.charAt(0).toUpperCase()+logType.slice(1),
-    description:summary,
-    agent_id:currentUser.id,
-    created_at:new Date(document.getElementById('lf_date').value||Date.now()).toISOString(),
-  };
-  
-  const{data,error}=await db.from('activities').insert([activity]).select();
-  if(error){
-    showToast('Failed to save: '+error.message,'error');
-    console.error(error);
-    return;
+// Contact search state
+let allContacts = [];
+let selectedContactId = null;
+let selectedContactName = null;
+
+async function loadContacts() {
+  const { data } = await db.from('contacts').select('id,full_name,business_name,phone').order('full_name');
+  allContacts = data || [];
+}
+
+function searchContacts(q) {
+  const dd = document.getElementById('contact_dropdown');
+  const term = q.trim().toLowerCase();
+  const matches = term
+    ? allContacts.filter(c => (c.full_name||'').toLowerCase().includes(term) || (c.business_name||'').toLowerCase().includes(term))
+    : allContacts.slice(0, 8);
+
+  let html = matches.map(c => `
+    <div onclick="selectContact('${c.id}','${(c.full_name||'').replace(/'/g,String.fromCharCode(39))}')"
+      style="padding:10px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05);"
+      onmouseover="this.style.background='rgba(0,194,209,0.08)'" onmouseout="this.style.background=''">
+      <div style="font-size:13px;font-weight:600;color:var(--text1);">${c.full_name||'—'}</div>
+      ${c.business_name ? '<div style="font-size:11px;color:var(--text3);">'+c.business_name+'</div>' : ''}
+    </div>`).join('');
+
+  const addLabel = term ? '+ Add "'+q+'" as new contact' : '+ Add new contact';
+  html += '<div onclick="showNewContactForm(''+q.replace(/'/g,String.fromCharCode(39))+'')" style="padding:10px 14px;cursor:pointer;color:#D4AF37;font-size:13px;font-weight:700;border-top:1px solid rgba(212,175,55,0.15);" onmouseover="this.style.background='rgba(212,175,55,0.06)'" onmouseout="this.style.background=''">'+addLabel+'</div>';
+
+  dd.innerHTML = html;
+  dd.style.display = (matches.length || term) ? 'block' : 'none';
+}
+
+function selectContact(id, name) {
+  selectedContactId = id;
+  selectedContactName = name;
+  document.getElementById('lf_contact_id').value = id;
+  document.getElementById('lf_contact_search').value = '';
+  document.getElementById('contact_dropdown').style.display = 'none';
+  document.getElementById('lf_contact_name').textContent = name;
+  const sel = document.getElementById('lf_contact_selected');
+  sel.style.display = 'flex';
+  document.getElementById('new_contact_form').style.display = 'none';
+}
+
+function clearContactSelection() {
+  selectedContactId = null;
+  selectedContactName = null;
+  document.getElementById('lf_contact_id').value = '';
+  document.getElementById('lf_contact_search').value = '';
+  document.getElementById('lf_contact_selected').style.display = 'none';
+}
+
+function showNewContactForm(prefill) {
+  document.getElementById('contact_dropdown').style.display = 'none';
+  document.getElementById('nc_name').value = prefill || '';
+  document.getElementById('new_contact_form').style.display = 'block';
+  document.getElementById('nc_name').focus();
+}
+
+function cancelNewContact() {
+  document.getElementById('new_contact_form').style.display = 'none';
+  document.getElementById('lf_contact_search').value = '';
+}
+
+async function createContactAndSelect() {
+  const name = document.getElementById('nc_name').value.trim();
+  if (!name) { showToast('Contact name is required', 'error'); return; }
+  const { data, error } = await db.from('contacts').insert([{
+    full_name: name,
+    phone: document.getElementById('nc_phone').value.trim() || null,
+    business_name: document.getElementById('nc_company').value.trim() || null,
+    email: document.getElementById('nc_email').value.trim() || null,
+    user_id: currentUser.id,
+    status: 'lead'
+  }]).select().single();
+  if (error) { showToast('Failed to create contact: ' + error.message, 'error'); return; }
+  allContacts.unshift(data);
+  selectContact(data.id, data.full_name);
+  document.getElementById('new_contact_form').style.display = 'none';
+  ['nc_name','nc_phone','nc_company','nc_email'].forEach(id => document.getElementById(id).value = '');
+  showToast('Contact created and selected', 'success');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#lf_contact_search') && !e.target.closest('#contact_dropdown')) {
+    document.getElementById('contact_dropdown').style.display = 'none';
   }
-  
-  // Add to local list
-  const newActivity={
-    id:data[0].id,
-    type:logType,
-    contact:contact,
-    summary:summary,
-    duration:parseInt(document.getElementById('lf_duration').value)||null,
-    status:document.getElementById('lf_status').value,
-    created_at:data[0].created_at,
-    user_id:currentUser.id,
-    user_name:name
-  };
-  allActivities.unshift(newActivity);
-  updateStats();
-  applyFilter();
-  toggleLogForm();
-  document.getElementById('lf_contact').value='';
-  document.getElementById('lf_summary').value='';
-  document.getElementById('lf_duration').value='';
-  showToast(`✅ ${logType.charAt(0).toUpperCase()+logType.slice(1)} logged successfully`,'success');
+});
+
+async function logActivity(){
+  const contactId = document.getElementById('lf_contact_id').value;
+  const summary = document.getElementById('lf_summary').value.trim();
+  if (!contactId) { showToast('Please select a contact first', 'error'); return; }
+  if (!summary) { showToast('Please add a summary', 'error'); return; }
+  const name = document.getElementById('sidebarName').textContent;
+  const { data, error } = await db.from('activities').insert([{
+    type: logType.charAt(0).toUpperCase() + logType.slice(1),
+    description: summary,
+    agent_id: currentUser.id,
+    contact_id: contactId,
+    created_at: new Date(document.getElementById('lf_date').value || Date.now()).toISOString(),
+  }]).select();
+  if (error) { showToast('Failed to save: ' + error.message, 'error'); return; }
+  allActivities.unshift({
+    id: data[0].id, type: logType, contact: selectedContactName,
+    contact_id: contactId, summary: summary,
+    duration: parseInt(document.getElementById('lf_duration').value) || null,
+    status: document.getElementById('lf_status').value,
+    created_at: data[0].created_at, user_id: currentUser.id, user_name: name
+  });
+  updateStats(); applyFilter(); toggleLogForm(); clearContactSelection();
+  document.getElementById('lf_summary').value = '';
+  document.getElementById('lf_duration').value = '';
+  showToast('✅ ' + logType.charAt(0).toUpperCase()+logType.slice(1) + ' logged for ' + selectedContactName, 'success');
 }
 
   // ── SESSION TIMEOUT (5 min inactivity) ──
