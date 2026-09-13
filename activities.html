@@ -341,7 +341,9 @@ let selectedContactId = null;
 let selectedContactName = null;
 
 async function loadContacts() {
-  const { data } = await db.from('contacts').select('id,full_name,business_name,phone').order('full_name');
+  let q = db.from('contacts').select('id,full_name,business_name,phone').order('full_name');
+  if(userRole === 'salesperson') q = q.eq('user_id', currentUser.id);
+  const { data } = await q;
   allContacts = data || [];
 }
 

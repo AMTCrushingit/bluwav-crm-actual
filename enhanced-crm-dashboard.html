@@ -729,7 +729,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
 <option value="status">Sort: Status</option>
-<option value="value">Sort: Deal Value</option>
+<option value="value">Sort: Opportunity Value</option>
 <option value="lastContact">Sort: Last Contact</option>
 </select>
 <select class="sort-select" id="contactSortDir" onchange="sortCustomers()">
@@ -754,7 +754,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <th>Phone</th>
 <th class="sortable" data-col="status" onclick="sortByCol(this)">Status <span class="sort-icon">▲</span></th>
 <th class="sortable" data-col="lastContact" onclick="sortByCol(this)">Last Contact <span class="sort-icon">▲</span></th>
-<th class="sortable" data-col="value" onclick="sortByCol(this)">Deal Value <span class="sort-icon">▲</span></th>
+<th class="sortable" data-col="value" onclick="sortByCol(this)">Opportunity Value <span class="sort-icon">▲</span></th>
 <th>Actions</th>
 </tr></thead>
 <tbody id="contactsTbody"></tbody>
@@ -784,7 +784,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="stats-grid">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Total Pipeline</span><span>💰</span></div><div class="stat-val" id="dealMetricPipeline">$0</div><div class="stat-chg nt" id="dealMetricPipelineChg"></div></div>
-<div class="stat g"><div class="stat-hd"><span class="stat-lbl">Avg Opportunity Size</span><span>📊</span></div><div class="stat-val" id="dealMetricAvg">$0</div><div class="stat-chg nt" id="dealMetricCount">0 open deals</div></div>
+<div class="stat g"><div class="stat-hd"><span class="stat-lbl">Avg Opportunity Size</span><span>📊</span></div><div class="stat-val" id="dealMetricAvg">$0</div><div class="stat-chg nt" id="dealMetricCount">0 open opportunities</div></div>
 <div class="stat s"><div class="stat-hd"><span class="stat-lbl">Won This Month</span><span>🏆</span></div><div class="stat-val" id="dealMetricWon">$0</div><div class="stat-chg nt" id="dealMetricWonChg"></div></div>
 <div class="stat o"><div class="stat-hd"><span class="stat-lbl">Win Rate</span><span>🎯</span></div><div class="stat-val" id="dealMetricRate">0%</div><div class="stat-chg up">↑ vs last mo</div></div>
 </div>
@@ -1556,8 +1556,6 @@ async function initDashboard(){
     profile = {full_name:autoName,role:autoRole};
   }
 
-  // Role logic: Leah Ryan = admin, Andrea M. Tanguay = manager
-  const email = currentUser.email||'';
   const dbRole = (profile.role||'salesperson').toLowerCase();
   if(dbRole==='owner'||dbRole==='super_admin'){
     userRole='owner';
@@ -1570,6 +1568,14 @@ async function initDashboard(){
   }
 
   viewingUserId = (userRole==='manager'||userRole==='admin') ? null : currentUser.id;
+
+  // Block salesperson from admin/superadmin pages
+  if(userRole==='salesperson'){
+    const pg=window.location.pathname;
+    if(pg.includes('superadmin')||pg.includes('admin')){
+      window.location.href='enhanced-crm-dashboard.html';return;
+    }
+  }
 
   const name = profile.full_name||currentUser.email?.split('@')[0]||'User';
   document.getElementById('dashGreeting').textContent = window._greet+' '+name.split(' ')[0]+' 👋';
@@ -3914,12 +3920,12 @@ async function deleteDeal(id){
   if(!confirm('Delete "'+name+'"? This cannot be undone.')) return;
   const {error} = await db.from('deals').delete().eq('id',id);
   if(error){ showToast('Error: '+error.message,''); return; }
-  showToast('Deal deleted','success');
+  showToast('Opportunity deleted','success');
   await loadData();
   if(dealsViewMode==='list') renderOpportunitiesList();
 }
 
-// Patch showView to render list when switching to deals in list mode
+// Patch showView to render list when switching to opportunities in list mode
 
 
 
@@ -4110,7 +4116,7 @@ async function loadNotifications(){
         });
       });
 
-      // Recent deals won by team
+      // Recent opportunities won by team
       allOpportunities.filter(d=>{
         return (d.stage||'').toLowerCase()==='won' &&
                d.created_at && new Date(d.created_at) >= lastWeek;
@@ -4395,7 +4401,7 @@ async function loadReports(){
           <div style="font-size:0.82rem;font-weight:700;color:var(--cyan);">${fmt(a.val)}</div>
         </div>`).join('');
     } else {
-      agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No deals recorded yet</div>';
+      agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No opportunities recorded yet</div>';
     }
   } else if(agentEl){
     agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No agent data available</div>';

@@ -234,17 +234,10 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
     }
   }
 
-  // Check if email confirmation is required
-  if(data.user && data.session){
-    // No email confirmation needed — log them in directly
-    showAlert(`✅ Account created! Welcome, ${firstName}. Redirecting to dashboard...`,'success');
-    setTimeout(()=>window.location.href='enhanced-crm-dashboard.html',1500);
-  } else {
-    // Email confirmation required
-    showAlert(`✅ Account created! Check your email (${email}) for a confirmation link, then sign in.`,'success');
-    btn.disabled=false;
-    btn.innerHTML='Create Account →';
-  }
+  // Always require email confirmation — never auto-login after signup
+  showAlert(`✅ Account created! We\'ve sent a confirmation link to <strong>${email}</strong>. Please check your inbox and click the link to activate your account before signing in.`,'success');
+  btn.disabled=false;
+  btn.innerHTML='Create Account →';
 });
 
 })();

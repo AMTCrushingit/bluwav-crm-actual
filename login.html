@@ -219,13 +219,28 @@ loginForm.addEventListener('submit', async (e) => {
     password: pwInput.value
   });
   if (error) {
-    showAlert(error.message || 'Sign in failed. Please check your credentials.');
+    const errMsg = error.message || '';
+    if(errMsg.toLowerCase().includes('email not confirmed') || errMsg.toLowerCase().includes('not confirmed')){
+      showAlert('Please confirm your email address before signing in. Check your inbox for the confirmation link. <a href="#" onclick="resendConfirmation(event)" style="color:#00C8E0;font-weight:700;">Resend confirmation email</a>');
+    } else {
+      showAlert(errMsg || 'Sign in failed. Please check your credentials.');
+    }
     setLoading(false);
     return;
   }
   showAlert('Signed in successfully! Redirecting...', 'success');
   setTimeout(() => { window.location.href = 'enhanced-crm-dashboard.html'; }, 800);
 });
+
+// ── Resend confirmation email ─────────────────────────────────────────────────
+async function resendConfirmation(e) {
+  e.preventDefault();
+  const email = emailInput.value.trim();
+  if(!email){ showAlert('Enter your email address above first.'); return; }
+  const { error } = await db.auth.resend({ type: 'signup', email });
+  if(error){ showAlert(error.message); }
+  else { showAlert('✅ Confirmation email resent — check your inbox.', 'success'); }
+}
 
 // ── Forgot password ─────────────────────────────────────────────
 // IMPORTANT: redirectTo must point to reset-password.html

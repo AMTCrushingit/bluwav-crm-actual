@@ -270,7 +270,7 @@
 <div id="listView" style="display:none;">
 <div class="table-wrap">
 <table class="deals-table">
-<thead><tr><th>Deal</th><th>Contact</th><th>Type</th><th>Value</th><th>Commission</th><th>Stage</th><th>Agent</th><th>Created</th><th style="width:80px;"></th></tr></thead>
+<thead><tr><th>Opportunity</th><th>Contact</th><th>Type</th><th>Value</th><th>Commission</th><th>Stage</th><th>Agent</th><th>Created</th><th style="width:80px;"></th></tr></thead>
 <tbody id="dealsTableBody"><tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3);">⏳ Loading...</td></tr></tbody>
 </table>
 </div>
@@ -280,7 +280,7 @@
 <!-- DETAIL PANEL -->
 <div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
 <div class="detail-panel" id="detailPanel">
-<div class="panel-header"><div class="panel-title" id="panelTitle">Deal Details</div><div class="panel-close" onclick="closePanel()">✕</div></div>
+<div class="panel-header"><div class="panel-title" id="panelTitle">Opportunity Details</div><div class="panel-close" onclick="closePanel()">✕</div></div>
 <div class="panel-body" id="panelBody"></div>
 <div class="panel-footer">
 <button class="btn-save" onclick="saveDeal()">Save Changes</button>
@@ -290,12 +290,12 @@
 <!-- NEW DEAL MODAL -->
 <div class="modal-overlay" id="modalOverlay">
 <div class="modal">
-<div class="modal-header"><div class="modal-title">New Deal</div><div class="modal-close" onclick="closeModal()">✕</div></div>
+<div class="modal-header"><div class="modal-title">New Opportunity</div><div class="modal-close" onclick="closeModal()">✕</div></div>
 <div class="modal-body">
 <div class="form-grid">
-<div class="form-group full"><label>Deal Name *</label><input id="f_name" placeholder="e.g. Website for Island Bites" type="text"/></div>
+<div class="form-group full"><label>Opportunity Name *</label><input id="f_name" placeholder="e.g. Website for Island Bites" type="text"/></div>
 <div class="form-group"><label>Contact</label><select id="f_contact"><option value="">Select contact...</option></select></div>
-<div class="form-group"><label>Deal Type *</label>
+<div class="form-group"><label>Opportunity Type *</label>
 <select id="f_type" onchange="autoFillValue(this.value)">
 <option value="Ripple">🌊 Ripple ($1,200)</option>
 <option value="Current">⚡ Current ($2,500)</option>
@@ -305,7 +305,7 @@
 <option value="White-Label">⚡ White-Label ($697/mo)</option>
 </select>
 </div>
-<div class="form-group"><label>Deal Value ($)</label><input id="f_value" placeholder="0" type="number"/></div>
+<div class="form-group"><label>Opportunity Value ($)</label><input id="f_value" placeholder="0" type="number"/></div>
 <div class="form-group"><label>Stage</label>
 <select id="f_stage">
 <option value="lead">Lead</option>
@@ -319,7 +319,7 @@
 <div class="form-group"><label>CRM Client Deal?</label>
 <select id="f_crm"><option value="false">No</option><option value="true">Yes — CRM subscription</option></select>
 </div>
-<div class="form-group full"><label>Notes</label><textarea id="f_notes" placeholder="Deal notes..." rows="2"></textarea></div>
+<div class="form-group full"><label>Notes</label><textarea id="f_notes" placeholder="Opportunity notes..." rows="2"></textarea></div>
 </div>
 </div>
 <div class="modal-footer">
@@ -500,7 +500,7 @@ function renderKanban(){
 
 function renderList(){
   const tbody=document.getElementById('dealsTableBody');
-  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3);">No deals — <span style="color:var(--cyan);cursor:pointer;" onclick="openModal()">Create first deal</span></td></tr>`;return;}
+  if(!filtered.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3);">No opportunities — <span style="color:var(--cyan);cursor:pointer;" onclick="openModal()">Create first deal</span></td></tr>`;return;}
   const myOpportunities=allOpportunities.filter(d=>d.agent_id===currentUser.id);
   const crmClients=myOpportunities.filter(d=>d.is_crm_client_deal&&d.stage==='Won').length;
   const unlocked=crmClients>=UNLOCK_THRESHOLD;
@@ -555,12 +555,12 @@ function openPanel(id){
       <div class="stage-step ${d.stage==='Lost'?'lost-step':'future'}" onclick="changeStage('Lost')" style="cursor:pointer;">Lost</div>
     </div>
     <div style="background:var(--bg3);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
-      <div><div style="font-size:24px;font-weight:800;color:var(--cyan);">${fmt$(d.deal_value)}</div><div style="font-size:12px;color:var(--text3);">Deal Value</div></div>
+      <div><div style="font-size:24px;font-weight:800;color:var(--cyan);">${fmt$(d.deal_value)}</div><div style="font-size:12px;color:var(--text3);">Opportunity Value</div></div>
       <div style="text-align:right;"><div style="font-size:24px;font-weight:800;color:var(--green);">${fmt$(comm)}</div><div style="font-size:12px;color:var(--text3);">Commission ${unlocked?'(25%)':'(20%)'}</div></div>
     </div>
     <div style="margin-bottom:20px;">
       <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Deal Info</div>
-      <div class="detail-row"><div class="detail-icon">💼</div><div><div class="detail-label">Deal Name</div><div class="detail-value">${d.deal_name}</div></div></div>
+      <div class="detail-row"><div class="detail-icon">💼</div><div><div class="detail-label">Opportunity Name</div><div class="detail-value">${d.deal_name}</div></div></div>
       <div class="detail-row"><div class="detail-icon">👤</div><div><div class="detail-label">Contact</div><div class="detail-value">${getContactName(d.contact_id)}</div></div></div>
       <div class="detail-row"><div class="detail-icon">📦</div><div><div class="detail-label">Type</div><div class="detail-value">${TYPE_EMOJI[d.deal_type]||'💼'} ${d.deal_type}</div></div></div>
       <div class="detail-row"><div class="detail-icon">🏆</div><div><div class="detail-label">Stage</div><div class="detail-value"><span class="stage-badge stage-${d.stage}">${d.stage}</span></div></div></div>
@@ -612,7 +612,7 @@ async function deleteDeal(){
 }
 
 async function quickDelete(id){
-  if(!confirm('Delete this deal?'))return;
+  if(!confirm('Delete this opportunity?'))return;
   const{error}=await db.from('deals').delete().eq('id',id);
   if(error){showToast('Delete failed','error');return;}
   allOpportunities=allOpportunities.filter(d=>d.id!==id);
