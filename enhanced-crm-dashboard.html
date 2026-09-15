@@ -3042,11 +3042,13 @@ async function loadTeamMembers(){
     const roleColors={manager:'badge-gold',admin:'badge-purple',salesperson:'badge-cyan',owner:'badge-red'};
     const roleLabels={manager:'👑 Manager',admin:'⚙️ Admin',salesperson:'📼 Salesperson',owner:'🏢 Owner'};
     const timeAgo=iso=>{if(!iso)return'Never';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
-    el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Last Active</th></tr></thead><tbody>'+
+    const isManager = userRole==='manager'||userRole==='admin';
+    el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Last Active</th>'+(isManager?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
       data.map(m=>`<tr>
         <td style="font-weight:600;color:var(--text);">${m.full_name||'—'}</td>
         <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
         <td style="color:var(--text3);font-size:0.75rem;">${timeAgo(m.last_seen)}</td>
+        ${isManager && m.id !== currentUser?.id ? `<td><button onclick="deleteTeamMember('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
       </tr>`).join('')+'</tbody></table>';
   }catch(e){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">Could not load team</div>';}
 }
@@ -5306,6 +5308,19 @@ function openInviteModal(){
   setTimeout(()=>document.getElementById('inviteName').focus(), 100);
 }
 
+async function deleteTeamMember(id, name){
+  if(!confirm(`Remove ${name} from the team?\n\nThis will delete their profile record. They will no longer be able to access the platform.`)) return;
+  try{
+    // Delete from profiles table
+    const{error}=await db.from('profiles').delete().eq('id',id);
+    if(error) throw error;
+    showToast(`${name} removed from team`,'success');
+    loadTeamMembers();
+  }catch(e){
+    showToast('Could not remove member: '+e.message,'');
+  }
+}
+
 // Block Escape key from closing invite modal accidentally
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
@@ -5376,7 +5391,8 @@ async function sendInvite(){
     let json;
     try { json = await res.json(); } catch(e) { json = {}; }
     
-    if(!res.ok) throw new Error(json.error || `Server error (${res.status}). Please try again.`);
+    console.error('Invite response:', res.status, JSON.stringify(json));
+    if(!res.ok) throw new Error(json.error || json.message || `Server error (${res.status}): ${JSON.stringify(json)}`);
 
     showInviteAlert(`✅ Invite sent to ${email}. They\'ll receive an email to set their password.`, 'success');
     text.textContent='Sent!';
