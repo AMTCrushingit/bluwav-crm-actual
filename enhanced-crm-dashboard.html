@@ -3065,15 +3065,19 @@ function switchSettingsTab(tab, el){
 async function loadTeamMembers(){
   const el=document.getElementById('teamMembersList');
   if(!el)return;
+  // Show invite button for managers/admins
+  const invBtn=document.getElementById('inviteTeamBtn');
+  if(invBtn && (userRole==='manager'||userRole==='admin')) invBtn.style.display='inline-flex';
   try{
     const{data}=await db.from('profiles').select('id,full_name,role,last_seen').order('full_name');
-    if(!data||!data.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">No team members yet</div>';return;}
+    if(!data||!data.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">No team members yet. Use the Invite button to add your team.</div>';return;}
     const roleColors={manager:'badge-gold',admin:'badge-purple',salesperson:'badge-cyan',owner:'badge-red'};
+    const roleLabels={manager:'👑 Manager',admin:'⚙️ Admin',salesperson:'📼 Salesperson',owner:'🏢 Owner'};
     const timeAgo=iso=>{if(!iso)return'Never';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
     el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Last Active</th></tr></thead><tbody>'+
       data.map(m=>`<tr>
         <td style="font-weight:600;color:var(--text);">${m.full_name||'—'}</td>
-        <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${m.role||'salesperson'}</span></td>
+        <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
         <td style="color:var(--text3);font-size:0.75rem;">${timeAgo(m.last_seen)}</td>
       </tr>`).join('')+'</tbody></table>';
   }catch(e){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">Could not load team</div>';}
@@ -5393,71 +5397,9 @@ async function sendInvite(){
   }
 }
 
-async function loadTeamMembers(){
-  const list = document.getElementById('teamMembersList');
-  if(!list) return;
 
-  try {
-    const { data: profiles, error } = await db
-      .from('profiles')
-      .select('id, full_name, role, invited_at')
-      .order('full_name');
 
-    if(error) throw error;
-
-    if(!profiles || profiles.length===0){
-      list.innerHTML='<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">No team members yet. Invite your first member above.</div>';
-      return;
-    }
-
-    // Get auth users to check email_confirmed_at
-    list.innerHTML = `
-    <table style="width:100%;border-collapse:collapse;">
-      <thead><tr>
-        <th style="text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:10px 14px;border-bottom:1px solid var(--navy-border);">Name</th>
-        <th style="text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:10px 14px;border-bottom:1px solid var(--navy-border);">Role</th>
-        <th style="text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:10px 14px;border-bottom:1px solid var(--navy-border);">Status</th>
-        <th style="text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:10px 14px;border-bottom:1px solid var(--navy-border);">Invited</th>
-      </tr></thead>
-      <tbody>
-        ${profiles.map(p=>`
-        <tr>
-          <td style="padding:12px 14px;font-size:0.85rem;color:var(--text);border-bottom:1px solid var(--navy-border);">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--cyan-dark,#0099B0));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#0a0e1a;flex-shrink:0;">
-                ${(p.full_name||'?').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}
-              </div>
-              <span>${p.full_name||'—'}</span>
-            </div>
-          </td>
-          <td style="padding:12px 14px;font-size:0.82rem;color:var(--text2);border-bottom:1px solid var(--navy-border);">
-            <span class="badge ${p.role==='manager'?'badge-gold':'badge-cyan'}">${p.role==='manager'?'👑 Manager':'📼 Salesperson'}</span>
-          </td>
-          <td style="padding:12px 14px;border-bottom:1px solid var(--navy-border);">
-            <span class="badge badge-green" style="font-size:0.72rem;">✓ Active</span>
-          </td>
-          <td style="padding:12px 14px;font-size:0.75rem;color:var(--text3);border-bottom:1px solid var(--navy-border);">
-            ${p.invited_at ? new Date(p.invited_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—'}
-          </td>
-        </tr>`).join('')}
-      </tbody>
-    </table>`;
-
-  } catch(err){
-    list.innerHTML=`<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Could not load team members.</div>`;
-  }
-}
-
-// Show invite button and load team when team tab is active
-// Patch: intercept clicks on team settings tab
-document.addEventListener('DOMContentLoaded', ()=>{
-  const teamTab = document.getElementById('stab-team');
-  if(teamTab){
-    teamTab.addEventListener('click', ()=>{
-      setTimeout(loadTeamMembers, 100);
-    });
-  }
-});
+// Team tab loads via switchSettingsTab → loadTeamMembers
 
 </script>
 </body></html>
