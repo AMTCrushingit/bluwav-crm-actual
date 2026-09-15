@@ -5309,11 +5309,25 @@ function openInviteModal(){
 }
 
 async function deleteTeamMember(id, name){
-  if(!confirm(`Remove ${name} from the team?\n\nThis will delete their profile record. They will no longer be able to access the platform.`)) return;
+  if(!confirm(`Remove ${name} from the team?\n\nThis will permanently delete their account. They will no longer be able to access the platform.`)) return;
   try{
-    // Delete from profiles table
-    const{error}=await db.from('profiles').delete().eq('id',id);
-    if(error) throw error;
+    const{data:{session}}=await db.auth.getSession();
+    if(!session) throw new Error('Not authenticated');
+
+    const res=await fetch(
+      'https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',
+      {
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization':`Bearer ${session.access_token}`,
+          'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'
+        },
+        body:JSON.stringify({action:'delete', userId:id})
+      }
+    );
+    const json=await res.json();
+    if(!res.ok) throw new Error(json.error||'Delete failed');
     showToast(`${name} removed from team`,'success');
     loadTeamMembers();
   }catch(e){
