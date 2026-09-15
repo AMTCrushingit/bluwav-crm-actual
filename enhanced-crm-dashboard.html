@@ -5302,14 +5302,35 @@ function openInviteModal(){
   document.getElementById('inviteAlert').style.display='none';
   document.getElementById('inviteSubmitBtn').disabled=false;
   document.getElementById('inviteSubmitText').textContent='Send Invite →';
+  // Focus first field
+  setTimeout(()=>document.getElementById('inviteName').focus(), 100);
 }
+
+// Block Escape key from closing invite modal accidentally
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    const modal = document.getElementById('inviteModal');
+    if(modal && modal.classList.contains('open')){
+      const hasData = document.getElementById('inviteName').value ||
+                      document.getElementById('inviteEmail').value;
+      if(hasData){
+        e.stopPropagation();
+        e.preventDefault();
+        showInviteAlert('Use the Cancel button or ✕ to close and discard changes.');
+        return false;
+      }
+      closeInviteModal();
+    }
+  }
+}, true);
 
 function closeInviteModal(){
   document.getElementById('inviteModal').classList.remove('open');
 }
 
 function closeInviteOutside(e){
-  if(e.target.id==='inviteModal') closeInviteModal();
+  // Intentionally disabled — require explicit Cancel or X to close
+  // This prevents accidental data loss from clicking outside
 }
 
 function showInviteAlert(msg, type='error'){
@@ -5337,7 +5358,7 @@ async function sendInvite(){
 
   try {
     const { data:{ session } } = await db.auth.getSession();
-    if(!session) throw new Error('Not authenticated');
+    if(!session) throw new Error('Not authenticated. Please refresh and try again.');
 
     const res = await fetch(
       'https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',
@@ -5345,20 +5366,24 @@ async function sendInvite(){
         method:'POST',
         headers:{
           'Content-Type':'application/json',
-          'Authorization':`Bearer ${session.access_token}`
+          'Authorization':`Bearer ${session.access_token}`,
+          'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'
         },
         body: JSON.stringify({ email, full_name: name, role })
       }
     );
 
-    const json = await res.json();
-    if(!res.ok) throw new Error(json.error || 'Invite failed');
+    let json;
+    try { json = await res.json(); } catch(e) { json = {}; }
+    
+    if(!res.ok) throw new Error(json.error || `Server error (${res.status}). Please try again.`);
 
-    showInviteAlert(`✅ Invite sent to ${email}. They'll receive an email to set their password.`, 'success');
+    showInviteAlert(`✅ Invite sent to ${email}. They\'ll receive an email to set their password.`, 'success');
     text.textContent='Sent!';
-    setTimeout(()=>{ closeInviteModal(); loadTeamMembers(); }, 2000);
+    setTimeout(()=>{ closeInviteModal(); loadTeamMembers(); }, 2500);
 
   } catch(err){
+    console.error('Invite error:', err);
     showInviteAlert(err.message || 'Failed to send invite. Please try again.');
     btn.disabled=false;
     text.textContent='Send Invite →';
