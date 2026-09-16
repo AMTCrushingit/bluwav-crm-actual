@@ -505,7 +505,7 @@ function renderManagerView(){
         <h2 style="font-size:20px;font-weight:800;">Agent Management</h2>
         <p style="font-size:13px;color:var(--text3);">Manage your team's onboarding status and activation</p>
       </div>
-      <button class="btn btn-primary" onclick="inviteAgent()">+ Invite Agent</button>
+      
     </div>
 
     <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px;">
@@ -593,12 +593,6 @@ function completeTrainingStep(total){
   const done=Object.keys(trainingDone).length;
   if(done<total){showToast(`Complete all ${total} modules first (${done}/${total} done)`,'error');return;}
   nextStep();
-}
-
-function inviteAgent(){
-  const email=prompt('Enter agent email address to invite:');
-  if(!email)return;
-  showToast(`📧 Invitation sent to ${email}`,'success');
 }
 
 (function(){
