@@ -1928,21 +1928,35 @@ async function loadLeaderboard(){
 }
 
 // ── ACTIVITY FEED ─────────────────────────────────────────────────────────────
-function loadActivityFeed(){
+async function loadActivityFeed(){
   const body=document.getElementById('rightPanelBody');
-  const activities=[
-    {icon:'🏆',cls:'s',text:'Opportunity won — <strong>E-Commerce Store</strong> $7,100',time:'2h ago'},
-    {icon:'📧',cls:'c',text:'Email sent to a customer',time:'4h ago'},
-    {icon:'💼',cls:'g',text:'New opportunity — <strong>Annual Retainer</strong> $24,000',time:'Yesterday'},
-    {icon:'👤',cls:'o',text:'<strong>3 contacts</strong> added this week',time:'2d ago'},
-    {icon:'✅',cls:'c',text:'Task completed — <strong>Send proposal</strong>',time:'2d ago'},
-    {icon:'⚡',cls:'g',text:'Automation — <strong>Welcome email</strong> sent ×2',time:'3d ago'},
-  ];
-  body.innerHTML=activities.map(a=>`
-    <div class="act-item">
-      <div class="act-dot ${a.cls}">${a.icon}</div>
-      <div><div class="act-txt">${a.text}</div><div class="act-time">${a.time}</div></div>
-    </div>`).join('');
+  if(!body) return;
+  body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">Loading...</div>';
+  try{
+    // Only load current user's own activities
+    let q = db.from('activities')
+      .select('*')
+      .order('created_at', {ascending:false})
+      .limit(10);
+    if(userRole==='salesperson') q = q.eq('user_id', currentUser.id);
+    const {data, error} = await q;
+    if(error) throw error;
+    if(!data || !data.length){
+      body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No recent activity.</div>';
+      return;
+    }
+    const iconMap={note:'📝',call:'📞',meeting:'🤝',email:'📧',deal:'💼',contact:'👤',task:'✅',default:'⚡'};
+    const timeAgo=iso=>{if(!iso)return'';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
+    body.innerHTML=data.map(a=>{
+      const icon=iconMap[a.type]||iconMap.default;
+      return `<div class="act-item">
+        <div class="act-dot c">${icon}</div>
+        <div><div class="act-txt">${a.description||a.type||'Activity'}</div><div class="act-time">${timeAgo(a.created_at)}</div></div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No recent activity.</div>';
+  }
 }
 
 // ── CONTACTS TABLE (sortable) ─────────────────────────────────────────────────
