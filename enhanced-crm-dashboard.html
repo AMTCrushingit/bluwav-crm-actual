@@ -541,7 +541,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="ns" data-tooltip="Operations">Operations</div>
 <a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" onclick="showView('dashboard')"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
 <a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
-<a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
+<a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('opportunities')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
 <a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
 <a class="ni" data-tooltip="Calendar" id="nav-calendar" onclick="showView('calendar')"><span class="ni-icon">📅</span><span class="nav-text">Calendar</span></a>
 <div class="ns" data-tooltip="Growth">Growth</div>
@@ -641,9 +641,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- Stats -->
 <div class="stats-grid">
 <div class="stat c" onclick="showView('contacts')" style="cursor:pointer;" title="View all customers"><div class="stat-hd"><span class="stat-lbl">Total Customers</span><span>👥</span></div><div class="stat-val" id="metricCustomers">—</div><div class="stat-chg up" id="contactTrend">Click to view →</div></div>
-<div class="stat g" onclick="showView('deals')" style="cursor:pointer;" title="View all opportunities"><div class="stat-hd"><span class="stat-lbl">Active Opportunities</span><span>💼</span></div><div class="stat-val" id="metricOpportunities">—</div><div class="stat-chg up">Click to view →</div></div>
-<div class="stat o" onclick="showView('deals')" style="cursor:pointer;" title="View pipeline value"><div class="stat-hd"><span class="stat-lbl">Opportunity Value</span><span>💰</span></div><div class="stat-val" id="metricValue">$0</div><div class="stat-chg up">Click to view →</div></div>
-<div class="stat s" onclick="showView('deals')" style="cursor:pointer;" title="View won deals"><div class="stat-hd"><span class="stat-lbl">Revenue Closed</span><span>🏆</span></div><div class="stat-val" id="metricWon">0</div><div class="stat-chg nt">Click to view →</div></div>
+<div class="stat g" onclick="showView('opportunities')" style="cursor:pointer;" title="View all opportunities"><div class="stat-hd"><span class="stat-lbl">Active Opportunities</span><span>💼</span></div><div class="stat-val" id="metricOpportunities">—</div><div class="stat-chg up">Click to view →</div></div>
+<div class="stat o" onclick="showView('opportunities')" style="cursor:pointer;" title="View pipeline value"><div class="stat-hd"><span class="stat-lbl">Opportunity Value</span><span>💰</span></div><div class="stat-val" id="metricValue">$0</div><div class="stat-chg up">Click to view →</div></div>
+<div class="stat s" onclick="showView('opportunities')" style="cursor:pointer;" title="View won deals"><div class="stat-hd"><span class="stat-lbl">Revenue Closed</span><span>🏆</span></div><div class="stat-val" id="metricWon">0</div><div class="stat-chg nt">Click to view →</div></div>
 </div>
 <!-- Quick Actions -->
 <div class="qa-grid">
@@ -665,7 +665,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd">
 <div class="panel-title">💼 Sales Pipeline</div>
-<button class="btn btn-ghost btn-sm" onclick="showView('deals')">View All →</button>
+<button class="btn btn-ghost btn-sm" onclick="showView('opportunities')">View All →</button>
 </div>
 <div class="panel-body">
 <div class="pipe-cols">
@@ -852,7 +852,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <!-- KPI Stats -->
 <div class="stats-grid">
-<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Revenue (Won)</span><span>💰</span></div><div class="stat-val" id="rMetricRev">$0</div><div class="stat-chg nt" id="rMetricRevChg">Won deals</div></div>
+<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Revenue (Won)</span><span>💰</span></div><div class="stat-val" id="rMetricRev">$0</div><div class="stat-chg nt" id="rMetricRevChg">Won opportunities</div></div>
 <div class="stat g"><div class="stat-hd"><span class="stat-lbl">New Leads</span><span>🎯</span></div><div class="stat-val" id="rMetricLeads">0</div><div class="stat-chg nt" id="rMetricLeadsChg">Total customers</div></div>
 <div class="stat s"><div class="stat-hd"><span class="stat-lbl">Conversion Rate</span><span>📈</span></div><div class="stat-val" id="rMetricConv">0%</div><div class="stat-chg nt" id="rMetricConvChg">Win rate</div></div>
 <div class="stat o"><div class="stat-hd"><span class="stat-lbl">Avg Opportunity Size</span><span>⚡</span></div><div class="stat-val" id="rMetricAvg">$0</div><div class="stat-chg nt" id="rMetricAvgChg">Per opportunity</div></div>
@@ -1255,7 +1255,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
     Don't see the client? <a href="#" onclick="closeModal('addDeal');openModal('addContact');return false;" style="color:var(--cyan);text-decoration:none;font-weight:600;">+ Add New Contact first</a>
 </div>
 </div>
-<div class="fg"><label class="fl">Deal Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="md-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -1748,7 +1748,7 @@ async function loadData(){
 
   // Opportunities — matches dashboard.html exactly
   let deals=[];
-  let dq = db.from('deals').select('id,title,deal_name,value,deal_value,stage,agent_id,contact_id,deal_type,created_at,close_date,probability,won_lost_reason,notes').order('created_at',{ascending:false});
+  let dq = db.from('opportunities').select('id,title,deal_name,value,deal_value,stage,agent_id,contact_id,deal_type,created_at,close_date,probability,won_lost_reason,notes').order('created_at',{ascending:false});
   if(viewingUserId && viewingUserId !== 'all' && viewingUserId !== null){
     dq = dq.eq('agent_id', viewingUserId);
   } else if(userRole==='salesperson'){
@@ -1835,7 +1835,7 @@ function renderPipeline(){
       if(el) el.textContent=deals.length;
     });
     // Update deal cards
-    ['deals','dOpportunities'].forEach(prefix=>{
+    ['opportunities','dOpportunities'].forEach(prefix=>{
       const el=document.getElementById(prefix+stageId);
       if(!el) return;
       el.innerHTML=deals.slice(0,5).map(d=>`
@@ -1892,7 +1892,7 @@ async function loadLeaderboard(){
   try{
     const {data:profiles}=await db.from('profiles').select('*');
     // Always fetch ALL deals for leaderboard — never filter by viewingUserId
-    const {data:allDealsLb}=await db.from('deals').select('id,agent_id,deal_value,value,stage');
+    const {data:allDealsLb}=await db.from('opportunities').select('id,agent_id,deal_value,value,stage');
     const dealsForLb=allDealsLb||[];
     if(profiles&&profiles.length){
       lb=profiles.map(p=>({
@@ -2176,7 +2176,7 @@ function globalSearchFn(q){
   });
 
   const dealRows = fd.slice(0,3).map(d=>`<div style="padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:0.78rem;color:var(--text2);"
-    onclick="showView('deals');document.getElementById('searchResults').style.display='none';"
+    onclick="showView('opportunities');document.getElementById('searchResults').style.display='none';"
     onmouseover="this.style.background='var(--navy-light)'" onmouseout="this.style.background=''">
     <span style="font-size:16px;">💼</span>
     <div style="flex:1;">
@@ -2292,7 +2292,7 @@ function closeContactProfile(){
 }
 
 function switchCpTab(tab, btn){
-  ['overview','deals','activity'].forEach(t=>{
+  ['overview','opportunities','activity'].forEach(t=>{
     const el = document.getElementById('cpTab-'+t);
     if(el) el.style.display = t===tab ? 'block' : 'none';
   });
@@ -2467,7 +2467,16 @@ async function saveContact(){
   const phone=phoneEl?.value.trim();
   if(phone && !validatePhone(phone)){showFieldError(phoneEl,'Please enter a valid phone (e.g. +1 868 555 0000)');return;}
   else if(phoneEl) clearFieldError(phoneEl);
-  // Build contact with only columns that exist in the contacts table
+
+  // ── Duplicate check ──
+  const {data:existing} = await db.from('contacts').select('id,full_name').eq('email',email).eq('user_id',currentUser?.id).limit(1);
+  if(existing && existing.length>0){
+    showFieldError(emailEl,`⚠️ A contact with this email already exists: ${existing[0].full_name}`);
+    showToast('Contact already saved — duplicate prevented','');
+    return;
+  }
+
+  // Build contact
   const sourceEl=document.getElementById('mc-source');
   const contact={
     full_name:(first+' '+last).trim(),
@@ -2481,10 +2490,6 @@ async function saveContact(){
     status:document.getElementById('mc-status')?.value||'Lead',
     user_id:currentUser?.id
   };
-  // Source tracking stored separately — not inserted into contacts table
-  const urlParams = new URLSearchParams(window.location.search);
-  const source = urlParams.get('utm_source')||urlParams.get('src')||'crm_manual';
-  const leadCode = source.toUpperCase().replace(/[^A-Z0-9]/g,'_')+'_'+Date.now().toString(36).toUpperCase();
   const {error} = await db.from('contacts').insert(contact);
   if(error){
     console.error('Save contact error:',error);
@@ -2492,9 +2497,7 @@ async function saveContact(){
     return;
   }
   showToast('Contact saved ✓','success');
-  // Admin notification removed per user request
   clearContactDraft(); closeModal('addContact');
-  // Clear form
   ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
@@ -2538,7 +2541,7 @@ async function saveDeal(){
   var probability = document.getElementById('md-probability')?.value;
   if(probability) dealObj.probability = parseInt(probability);
 
-  var {data:dealData, error} = await db.from('deals').insert(dealObj).select();
+  var {data:dealData, error} = await db.from('opportunities').insert(dealObj).select();
   if(error){
     console.error('Save deal error:', error);
     var errEl = document.getElementById('dealError');
@@ -2546,7 +2549,8 @@ async function saveDeal(){
     showToast('Deal error: '+error.message,'');
     return;
   }
-  showToast('Deal saved ✓','success');
+  showToast('Opportunity saved ✓','success');
+  if(_cpContactId) setTimeout(()=>openContactProfile(_cpContactId), 500);
   logAudit('deal_created', name);
   notifyAdmin('💼 New Opportunity Added — BluWav CRM (14-Day Trial)',
     'Deal: '+name+'\nValue: $'+val+'\nStage: '+stage+'\nType: '+dealType+'\nAgent: '+currentUser?.email+'\nTime: '+new Date().toLocaleString());
@@ -2577,7 +2581,7 @@ function showView(name){
   if(name==='tasks') loadTasks();
   if(name==='whatsapp') initWhatsAppView();
   if(name==='calendar') loadTasks().then(()=>renderCalendar());
-  if(name==='deals' && dealsViewMode==='list') setTimeout(renderOpportunitiesList,100);
+  if(name==='opportunities' && dealsViewMode==='list') setTimeout(renderOpportunitiesList,100);
   if(name==='email') loadEmailLog();
   // reports, settings, billing all handled as inline views
   if(name==='billing'){ if(userRole==='salesperson'){showToast('Billing is only available to managers and admins',''); return;} initBillingView(); }
@@ -2793,21 +2797,19 @@ function formatPhoneInput(input){
 function getFullPhone(){
   const cc = document.getElementById('mc-phone-cc')?.value||'+1';
   let raw = (document.getElementById('mc-phone')?.value||'').trim();
-  // Strip all non-digits
+  // Strip all non-digits from input
   let num = raw.replace(/\D/g,'');
   if(!num) return null;
-  // Strip country code prefix if user already included it
-  // e.g. cc='+1868', num='18685551234' → strip leading '1868'
-  const ccDigits = cc.replace(/\D/g,'');
-  if(ccDigits && num.startsWith(ccDigits)){
-    num = num.substring(ccDigits.length);
+  // Strip ALL possible country code prefixes to avoid duplication
+  const ccDigits = cc.replace(/\D/g,''); // e.g. '1868' from '+1868'
+  // Remove leading country code digits if present (any length match)
+  for(let len=ccDigits.length; len>0; len--){
+    if(num.startsWith(ccDigits.substring(0,len)) && num.length > len+6){
+      num = num.substring(len);
+      break;
+    }
   }
-  // Also handle if they typed the + version
-  if(num.startsWith(ccDigits.replace(/^0+/,''))){
-    // double check length — if stripping makes it too short, don't strip
-    const stripped = num.substring(ccDigits.length);
-    if(stripped.length >= 7) num = stripped;
-  }
+  // Final result: cc + remaining local number
   return cc + num;
 }
 
@@ -3402,7 +3404,7 @@ async function updateDeal(){
   const id = document.getElementById('ed-id').value;
   const name = document.getElementById('ed-name').value.trim();
   const errEl = document.getElementById('editDealError');
-  if(!name){errEl.textContent='Deal name is required.';errEl.style.display='block';return;}
+  if(!name){errEl.textContent='Opportunity name is required.';errEl.style.display='block';return;}
   const saveBtn = document.querySelector('#modal-editDeal .btn-primary');
   if(saveBtn&&saveBtn.disabled) return;
   if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Saving...';}
@@ -3420,7 +3422,7 @@ async function updateDeal(){
   const reason = document.getElementById('ed-reason')?.value||null;
   updates.won_lost_reason = reason; // always save, even null (allows clearing)
   try{
-    let q = db.from('deals').update(updates).eq('id',id);
+    let q = db.from('opportunities').update(updates).eq('id',id);
     if(_editDealUpdatedAt) q = q.eq('updated_at',_editDealUpdatedAt);
     const {data,error} = await q.select();
     if(error){errEl.textContent='Error: '+error.message;errEl.style.display='block';return;}
@@ -3432,12 +3434,14 @@ async function updateDeal(){
       await loadData();
       return;
     }
-    showToast('Deal updated ✓','success');
+    showToast('Opportunity updated ✓','success');
     _editDealUpdatedAt=null;
     closeModal('editDeal');
     await loadData();
+    // Refresh contact profile if open
+    if(_cpContactId) openContactProfile(_cpContactId);
   } finally {
-    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Update Deal';}
+    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Update Opportunity';}
   }
 }
 
@@ -3937,9 +3941,9 @@ function sortOpportunitiesList(col){
 
 async function deleteDeal(id){
   const d = allOpportunities.find(x=>x.id===id);
-  const name = d ? (d.deal_name||d.title||'this deal') : 'this deal';
+  const name = d ? (d.deal_name||d.title||'this opportunity') : 'this opportunity';
   if(!confirm('Delete "'+name+'"? This cannot be undone.')) return;
-  const {error} = await db.from('deals').delete().eq('id',id);
+  const {error} = await db.from('opportunities').delete().eq('id',id);
   if(error){ showToast('Error: '+error.message,''); return; }
   showToast('Opportunity deleted','success');
   await loadData();
@@ -4259,7 +4263,7 @@ async function loadReports(){
     : allOpportunities;
   let allCustomersForReports = allCustomers;
   try {
-    const {data:rd} = await db.from('deals').select('id,deal_name,title,deal_value,value,stage,agent_id,won_lost_reason,created_at');
+    const {data:rd} = await db.from('opportunities').select('id,deal_name,title,deal_value,value,stage,agent_id,won_lost_reason,created_at');
     if(rd && rd.length) allDealsForReports = rd.map(d=>({...d, deal_value:d.deal_value||d.value||0, deal_name:d.deal_name||d.title||'Untitled'}));
     const {data:rc} = await db.from('contacts').select('id,status,created_at');
     if(rc && rc.length) allCustomersForReports = rc;
@@ -4462,7 +4466,7 @@ async function loadReports(){
 }
 
 function exportReportsCSV(){
-  const rows = [['Deal Name','Client','Value','Stage','Type','Close Date','Probability','Won/Lost Reason','Created']];
+  const rows = [['Opportunity Name','Client','Value','Stage','Type','Close Date','Probability','Won/Lost Reason','Created']];
   allOpportunities.forEach(d=>{
     rows.push([
       d.deal_name||d.title||'',
@@ -4755,7 +4759,7 @@ function startRealtime(){
       }
     })
 
-    .on('postgres_changes',{event:'*',schema:'public',table:'deals'},function(payload){
+    .on('postgres_changes',{event:'*',schema:'public',table:'opportunities'},function(payload){
       var evt=payload.eventType, newRow=payload.new, oldRow=payload.old;
 
       if(evt==='INSERT'){
@@ -4917,7 +4921,7 @@ async function saveProfileSettings(){
 </div>
 <div style="display:flex;gap:2px;padding:12px 28px 0;border-bottom:1px solid var(--navy-border);flex-shrink:0;">
 <button class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
-<button class="cp-tab" data-tab="deals" onclick="switchCpTab('deals',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 <button class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 </div>
 <div style="padding:20px 28px;flex:1;overflow-y:auto;">
@@ -4942,7 +4946,7 @@ async function saveProfileSettings(){
 <div id="cpNotes" style="font-size:13px;color:var(--text2);line-height:1.6;">No notes</div>
 </div>
 </div>
-<div id="cpTab-deals" style="display:none;"><div id="cpOpportunities"></div></div>
+<div id="cpTab-opportunities" style="display:none;"><div id="cpOpportunities"></div></div>
 <div id="cpTab-activity" style="display:none;">
 <div id="cpActivity"><div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No activity logged yet</div></div>
 <div style="margin-top:16px;background:var(--navy-light);border-radius:10px;padding:14px;">
@@ -4979,7 +4983,7 @@ async function saveProfileSettings(){
 <option value="">-- Select existing client --</option>
 </select>
 </div>
-<div class="fg"><label class="fl">Deal Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="ed-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -5031,7 +5035,7 @@ async function saveProfileSettings(){
 <div class="modal-footer">
 <div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
 <button class="btn btn-ghost" onclick="closeModal('editDeal')">Cancel</button>
-<button class="btn btn-primary" onclick="updateDeal()">Update Deal</button>
+<button class="btn btn-primary" onclick="updateDeal()">Update Opportunity</button>
 </div>
 </div>
 </div>
