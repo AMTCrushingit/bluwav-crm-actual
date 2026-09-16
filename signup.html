@@ -58,6 +58,16 @@
     .strength-fill{height:100%;border-radius:4px;transition:all 0.3s;}
     .strength-label{font-size:11px;margin-top:4px;}
     @media(max-width:768px){.container{grid-template-columns:1fr;}.left{display:none;}.right{padding:32px 24px;}}
+    .match-indicator{font-size:11px;margin-top:5px;height:14px;}
+    .match-indicator.match{color:var(--green);}
+    .match-indicator.no-match{color:var(--red);}
+    .success-state{display:none;text-align:center;padding:32px 0;}
+    .success-icon{font-size:3rem;margin-bottom:16px;}
+    .success-state h3{font-size:1.4rem;font-weight:700;color:var(--green);margin-bottom:10px;}
+    .success-state p{font-size:0.88rem;color:var(--text2);line-height:1.6;margin-bottom:12px;}
+    .email-chip{display:inline-block;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);border-radius:8px;padding:8px 16px;font-size:0.85rem;color:#86efac;margin-bottom:20px;}
+    .btn-goto{display:block;width:100%;padding:13px;background:var(--cyan);color:#0a0e1a;font-size:0.95rem;font-weight:700;border-radius:10px;text-decoration:none;text-align:center;margin-top:8px;}
+    .btn-goto:hover{background:#00d4e4;}
   </style>
 </head>
 <body>
@@ -102,7 +112,7 @@
 <label>Password *</label>
 <div class="password-wrapper">
 <input id="password" oninput="checkStrength(this.value)" placeholder="Min. 8 characters" required="" type="password"/>
-<button class="toggle-pw" id="togglePw" type="button">👁</button>
+<button class="toggle-pw" id="togglePwBtn" onclick="togglePw()" type="button">👁️</button>
 </div>
 <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width:0%;"></div></div>
 <div class="strength-label" id="strengthLabel" style="color:var(--text3);"></div>
@@ -111,12 +121,20 @@
 <label>Confirm Password *</label>
 <div class="password-wrapper">
 <input id="confirmPassword" placeholder="Repeat your password" required="" type="password"/>
-<button class="toggle-pw" onclick="toggleConfirm()" type="button">👁</button>
+<button class="toggle-pw" id="toggleConfirmBtn" onclick="toggleConfirm()" type="button">👁️</button>
 </div>
 </div>
 <button class="btn-primary" id="signupBtn" type="submit">Create Account →</button>
 </form>
-<div class="bottom-links">
+<div id="successMsg" class="success-state">
+  <div class="success-icon">&#x2705;</div>
+  <h3>Check your email!</h3>
+  <p>We sent a confirmation link to:</p>
+  <div class="email-chip" id="confirmedEmail"></div>
+  <p style="margin-top:8px;">Click the link to verify your account. You won't be able to sign in until your email is confirmed.</p>
+  <a class="btn-goto" href="login.html">Go to Sign In &#x2192;</a>
+</div>
+<div class="bottom-links" id="bottomLinks">
         Already have an account? <a href="login.html">Sign in →</a><br/><br/>
 <a href="#">Terms of Service</a>  ·  <a href="#">Privacy Policy</a>
 </div>
@@ -127,17 +145,31 @@
 const{createClient}=supabase;
 const db=createClient('https://izyuupdmlzcphvdpigrs.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog');
 
-// Toggle password visibility
-document.getElementById('togglePw').addEventListener('click',()=>{
+/* ── Password toggles ── */
+function togglePw(){
   const pw=document.getElementById('password');
+  const btn=document.getElementById('togglePwBtn');
   pw.type=pw.type==='password'?'text':'password';
-});
+  btn.textContent=pw.type==='text'?'🙈':'👁️';
+}
 function toggleConfirm(){
   const pw=document.getElementById('confirmPassword');
+  const btn=document.getElementById('toggleConfirmBtn');
   pw.type=pw.type==='password'?'text':'password';
+  btn.textContent=pw.type==='text'?'🙈':'👁️';
 }
 
-// Password strength
+/* ── Password match indicator ── */
+function checkMatch(){
+  const pw=document.getElementById('password').value;
+  const cf=document.getElementById('confirmPassword').value;
+  const ind=document.getElementById('matchIndicator');
+  if(!cf){ind.textContent='';ind.className='match-indicator';return;}
+  if(pw===cf){ind.textContent='✓ Passwords match';ind.className='match-indicator match';}
+  else{ind.textContent='✗ Passwords do not match';ind.className='match-indicator no-match';}
+}
+
+/* ── Password strength ── */
 function checkStrength(pw){
   const fill=document.getElementById('strengthFill');
   const label=document.getElementById('strengthLabel');
@@ -156,29 +188,31 @@ function checkStrength(pw){
   const l=levels[score];
   fill.style.width=l.w;fill.style.background=l.color;
   label.textContent=l.text;label.style.color=l.color;
+  // Also re-check match when password changes
+  checkMatch();
 }
 
-// Role info
+/* ── Role info ── */
 function updateRoleInfo(){
   const role=document.getElementById('role').value;
   const info=document.getElementById('roleInfo');
   if(!role){info.style.display='none';return;}
   info.style.display='block';
   if(role==='salesperson'){
-    info.innerHTML='<strong>💼 Salesperson:</strong> You will see only your own contacts, deals, and activities. Your performance will appear on the team leaderboard.';
+    info.innerHTML='<strong>📼 Salesperson:</strong> You will see only your own contacts, deals, and activities. Your performance will appear on the team leaderboard.';
   } else {
     info.innerHTML='<strong>👑 Manager:</strong> You will see all team data, the full leaderboard, and can filter by any salesperson. You have full access to reports and admin features.';
   }
 }
 
-// Alert
+/* ── Alert ── */
 function showAlert(msg,type='error'){
   const a=document.getElementById('alert');
-  a.textContent=msg;a.className=`alert ${type}`;
+  a.innerHTML=msg;a.className=`alert ${type}`;
 }
 function clearAlert(){document.getElementById('alert').className='alert';}
 
-// Submit
+/* ── Submit ── */
 document.getElementById('signupForm').addEventListener('submit',async(e)=>{
   e.preventDefault();
   clearAlert();
@@ -192,27 +226,20 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
 
   if(!firstName||!lastName||!email||!role||!password){showAlert('Please fill in all required fields.');return;}
   if(password.length<8){showAlert('Password must be at least 8 characters.');return;}
-  if(password!==confirm){showAlert('Passwords do not match.');return;}
+  if(password!==confirm){showAlert('Passwords do not match. Please check and try again.');return;}
 
   const btn=document.getElementById('signupBtn');
   btn.disabled=true;
   btn.innerHTML='<span class="spinner"></span>Creating account...';
 
-  // Sign up with Supabase Auth
   const{data,error}=await db.auth.signUp({
-    email,
-    password,
-    options:{
-      data:{
-        full_name:`${firstName} ${lastName}`,
-        role
-      }
-    }
+    email,password,
+    options:{data:{full_name:`${firstName} ${lastName}`,role}}
   });
 
   if(error){
-    const msg = error.message.toLowerCase();
-    if(msg.includes('already registered') || msg.includes('already exists') || msg.includes('user already')){
+    const msg=error.message.toLowerCase();
+    if(msg.includes('already registered')||msg.includes('already exists')||msg.includes('user already')){
       showAlert('An account with this email already exists. <a href="login.html" style="color:#00C8E0;font-weight:700;">Sign in instead →</a>');
     } else {
       showAlert(error.message);
@@ -222,25 +249,21 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
     return;
   }
 
-  // Create profile record immediately
+  // Save profile
   if(data.user){
-    const{error:profileError}=await db.from('profiles').upsert({
+    await db.from('profiles').upsert({
       id:data.user.id,
       full_name:`${firstName} ${lastName}`,
-      role:role
+      role
     });
-    if(profileError){
-      console.log('Profile error:',profileError.message);
-    }
   }
 
-  // Always require email confirmation — never auto-login after signup
-  showAlert(`✅ Account created! We\'ve sent a confirmation link to <strong>${email}</strong>. Please check your inbox and click the link to activate your account before signing in.`,'success');
-  btn.disabled=false;
-  btn.innerHTML='Create Account →';
+  // Show success — hide form, show confirmation message
+  document.getElementById('signupForm').style.display='none';
+  document.getElementById('bottomLinks').style.display='none';
+  document.getElementById('confirmedEmail').textContent=email;
+  document.getElementById('successMsg').style.display='block';
 });
-
-})();
 </script>
 </body>
 </html>
