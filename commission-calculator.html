@@ -7,6 +7,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>BluWav CRM — Commission Calculator</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.bluwavcrm.com/sidebar.js"></script>
 <style>
     *{margin:0;padding:0;box-sizing:border-box;}
     :root{--bg:#0a0e1a;--bg2:#0f1623;--bg3:#1a2235;--bg4:#222d42;--border:rgba(255,255,255,0.06);--cyan:#00C2D1;--gold:#D4AF37;--orange:#ff8c42;--green:#22c55e;--red:#ef4444;--purple:#a78bfa;--text:#fff;--text2:#b0bec5;--text3:#4a5568;--sidebar:220px;}
@@ -149,73 +150,11 @@
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:5px;}
     @media(max-width:900px){.calc-layout{grid-template-columns:1fr;}.scenarios-grid{grid-template-columns:1fr;}.sidebar{display:none;}.main{margin-left:0!important;}}
   </style>
+<link rel="stylesheet" href="https://www.bluwavcrm.com/sidebar.css"/>
 </head>
 <body>
 <!-- ══ SIDEBAR ══ -->
-<aside class="sidebar" id="sidebar">
-<div class="sidebar-logo">
-<a class="logo" href="#">
-<span class="logo-wm"><span class="blu">Blu</span><span class="wav">Wav</span></span>
-<span class="logo-sub">One Platform. Better Business.</span>
-</a>
-<button class="collapse-btn" onclick="toggleSidebar()">☰</button>
-</div>
-<nav aria-label="Main navigation" class="sidebar-nav" role="navigation">
-<div class="ns" data-tooltip="Operations">Operations</div>
-<a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
-<a class="ni" data-tooltip="Customers" id="nav-contacts" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
-<a class="ni" data-tooltip="Opportunities" id="nav-deals" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
-<a class="ni" data-tooltip="Tasks" id="nav-tasks" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
-<a class="ni" data-tooltip="Calendar" id="nav-calendar" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">📅</span><span class="nav-text">Calendar</span></a>
-<div class="ns" data-tooltip="Growth">Growth</div>
-<a class="ni" id="nav-email" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
-<a class="ni" id="nav-whatsapp" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
-<a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
-<span class="ni-icon">📡</span>
-<span class="nav-text">Communications</span>
-<span class="ni-lock-badge">🔒 Soon</span>
-<div class="ni-tooltip" role="tooltip">
-<div class="ni-tooltip-title">📡 Communications</div>
-<div class="ni-tooltip-desc">Email campaigns, WhatsApp messaging, and automated follow-up sequences — all in one place.</div>
-<div class="ni-tooltip-date">🗓 Coming Q4 2026</div>
-</div>
-</a>
-<div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Agent Dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" target="_blank" rel="noopener" style="text-decoration:none;">
-<span class="ni-icon">🏆</span>
-<span class="nav-text">Agent Dashboard</span>
-</a>
-<a class="ni" data-tooltip="Commission Calculator" href="https://www.bluwavcrm.com/commission-calculator.html" class="ni active" target="_blank" rel="noopener" style="text-decoration:none;">
-<span class="ni-icon">💰</span>
-<span class="nav-text" style="color:var(--gold);">Commission Calc</span>
-</a>
-<a class="ni" data-tooltip="Onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" target="_blank" rel="noopener" style="text-decoration:none;">
-<span class="ni-icon">🚀</span>
-<span class="nav-text">Onboarding</span>
-</a>
-<div class="ns" data-tooltip="Insights">Insights</div>
-<a class="ni" data-tooltip="Business Insights" id="nav-reports" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">📈</span><span class="nav-text">Business Insights</span></a>
-<div class="ns" data-tooltip="Workspace">Workspace</div>
-<a class="ni" data-tooltip="Settings" id="nav-settings" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">⚙️</span><span class="nav-text">Settings</span></a>
-<a class="ni" id="nav-billing" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="ni-icon">💳</span><span class="nav-text">Billing</span></a>
-<a class="ni" id="nav-team" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html" style="display:none;"><span class="ni-icon">👤</span><span class="nav-text">Team</span></a>
-<!-- Admin section — visible to manager/admin/owner only -->
-<div class="ns" data-tooltip="Admin" id="adminNav" style="display:none;">Admin</div>
-<a class="ni" data-tooltip="Super Admin" href="https://www.bluwavcrm.com/superadmin.html" id="adminLink" style="display:none;"><span class="ni-icon">🛡</span><span class="nav-text">Super Admin</span></a>
-</nav>
-<div class="sb-bottom">
-<!-- Trial widget moved to top banner — sidebar space freed for navigation -->
-<div class="user-card" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html">
-<div class="avatar" id="sidebarAvatar">—</div>
-<div class="user-info">
-<div class="user-name" id="sidebarName">Loading...</div>
-<div class="user-role-txt" id="sidebarRole">—</div>
-<div class="role-badge" id="roleBadge"></div>
-</div>
-</div>
-<button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-md);color:var(--error);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🚪 Sign Out</button>
-</div>
-</aside>
+<div id="sidebar-mount"></div>
 <div class="main" id="mainContent">
 <header class="topbar">
 <div class="topbar-left"><h1>💰 Commission Calculator</h1><div class="breadcrumb"><a href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html">Dashboard</a> / Commission Calculator</div></div>
@@ -509,8 +448,8 @@ let growthDealCount=1,crmClientCount=1;
 function ini(n){return(n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
 function fmt$(v){return'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
-function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('expanded');}
-async function signOut(){await db.auth.sessionStorage.removeItem('bw_gate_ok');sessionStorage.removeItem('bw_gate_ok');await db.auth.signOut();window.location.href='https://www.bluwavcrm.com/login.html';}
+
+
 
 // Auth
 (async()=>{
