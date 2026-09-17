@@ -153,6 +153,23 @@
     @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0!important;}.kpi-grid{grid-template-columns:repeat(2,1fr);}.main-grid{grid-template-columns:1fr;}.pipeline-mini{grid-template-columns:repeat(3,1fr);}}
   </style>
 <link rel="stylesheet" href="https://www.bluwavcrm.com/bluwav-shared.css"/>
+
+<script>
+// Hide sidebar and topbar when loaded inside an iframe
+if(window.self !== window.top){
+  document.addEventListener('DOMContentLoaded', function(){
+    const sidebar = document.getElementById('sidebar');
+    const topbar = document.querySelector('.topbar');
+    const main = document.getElementById('mainContent');
+    if(sidebar) sidebar.style.display = 'none';
+    if(topbar) topbar.style.display = 'none';
+    if(main){ main.style.marginLeft = '0'; main.style.width = '100%'; }
+    // Also hide breadcrumb area if present
+    document.querySelectorAll('.sidebar,.topbar,.collapse-btn').forEach(el => el.style.display = 'none');
+    document.body.style.overflow = 'auto';
+  });
+}
+</script>
 </head>
 <body>
 <!-- ══ SIDEBAR ══ -->
