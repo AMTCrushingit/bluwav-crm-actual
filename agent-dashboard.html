@@ -351,7 +351,7 @@ function getColor(n){let h=0;for(let c of(n||''))h=(h*31+c.charCodeAt(0))%AGENT_
 
 (async()=>{
   const{data:{session}}=await db.auth.getSession();
-  if(!session){window.location.href='login.html';return;}
+  if(!session){window.location.href='https://www.bluwavcrm.com/login.html';return;}
   currentUser=session.user;
   let profile=null;
   try{const{data:p}=await db.from('profiles').select('*').eq('id',currentUser.id).single();profile=p;}catch(e){}

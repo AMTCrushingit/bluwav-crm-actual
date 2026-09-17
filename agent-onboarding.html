@@ -173,7 +173,7 @@
 <a class="nav-item" href="https://www.bluwavcrm.com/enhanced-crm-dashboard.html"><span class="nav-icon">⚙️</span><span class="nav-text"> Settings</span></a>
 </nav>
 <div class="sidebar-bottom">
-<div class="trial-pill"><div class="tp-label">⏱ 14-Day Free Trial</div><div class="tp-sub">No card needed &middot; Full access</div><button class="btn-upgrade" onclick="window.location.href='billing.html'">Upgrade Plan</button></div>
+
 <div class="user-card"><div class="avatar" id="sidebarAvatar">AM</div><div class="user-info"><div class="user-name" id="sidebarName">Loading...</div><div class="user-role" id="sidebarRole">—</div></div></div>
 <button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:8px;color:var(--red);font-size:12px;font-weight:600;cursor:pointer;">🚪 Sign Out</button>
 </div>
@@ -206,11 +206,11 @@ const STEP_ICONS=['👤','📋','💰','📚','🚀'];
 function ini(n){return(n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
 function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
 function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('mainContent').classList.toggle('expanded');}
-async function signOut(){await db.auth.sessionStorage.removeItem('bw_gate_ok');sessionStorage.removeItem('bw_gate_ok');await db.auth.signOut();window.location.href='login.html';}
+async function signOut(){await db.auth.sessionStorage.removeItem('bw_gate_ok');sessionStorage.removeItem('bw_gate_ok');await db.auth.signOut();window.location.href='https://www.bluwavcrm.com/login.html';}
 
 (async()=>{
   const{data:{session}}=await db.auth.getSession();
-  if(!session){window.location.href='login.html';return;}
+  if(!session){window.location.href='https://www.bluwavcrm.com/login.html';return;}
   currentUser=session.user;
   let profile=null;
   try{const{data:p}=await db.from('profiles').select('*').eq('id',currentUser.id).single();profile=p;}catch(e){}
@@ -595,7 +595,7 @@ function completeTrainingStep(total){
 
 (function(){
   const TIMEOUT_MS=10*60*1000;let timer;
-  function resetTimer(){clearTimeout(timer);timer=setTimeout(async()=>{await db.auth.sessionStorage.removeItem('bw_gate_ok');sessionStorage.removeItem('bw_gate_ok');await db.auth.signOut();window.location.href='login.html';},TIMEOUT_MS);}
+  function resetTimer(){clearTimeout(timer);timer=setTimeout(async()=>{await db.auth.sessionStorage.removeItem('bw_gate_ok');sessionStorage.removeItem('bw_gate_ok');await db.auth.signOut();window.location.href='https://www.bluwavcrm.com/login.html';},TIMEOUT_MS);}
   ['mousedown','mousemove','keydown','scroll','touchstart','click'].forEach(evt=>{document.addEventListener(evt,resetTimer,true);});
   resetTimer();
 })();
