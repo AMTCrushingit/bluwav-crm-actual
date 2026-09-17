@@ -93,6 +93,16 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0e1
 </style>
 </head>
 <body>
+<script>
+// Auto-bypass access gate on staging environment
+if(window.location.hostname.includes('staging')){
+  sessionStorage.setItem('bw_gate_ok','1');
+  document.addEventListener('DOMContentLoaded', function(){
+    const gate = document.getElementById('accessGate');
+    if(gate) gate.style.display = 'none';
+  });
+}
+</script>
 <!-- ── ACCESS GATE ─────────────────────────────────────────── -->
 <div id="accessGate">
 <div class="gate-card">
