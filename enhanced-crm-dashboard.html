@@ -1908,20 +1908,26 @@ async function loadLeaderboard(){
   let lb=[];
 
   try{
-    // Always fetch ALL profiles and ALL deals for leaderboard
-    const {data:profiles}=await db.from('profiles').select('id,full_name,role');
-    const {data:allDealsLb}=await db.from('deals').select('id,agent_id,deal_value,value,stage');
-    const dealsForLb=allDealsLb||[];
+    // Use allTeam (loaded during auth with manager access) + allOpportunities
+    const profiles = (allTeam && allTeam.length) ? allTeam : [];
+    const dealsForLb = allOpportunities || [];
 
-    if(profiles&&profiles.length){
+    // Also fetch all deals if manager (to see everyone's data)
+    let allDealsLb = dealsForLb;
+    if(userRole==='manager'||userRole==='admin'){
+      const {data:fetchedDeals}=await db.from('deals').select('id,agent_id,deal_value,value,stage');
+      if(fetchedDeals&&fetchedDeals.length) allDealsLb=fetchedDeals;
+    }
+
+    if(profiles.length){
       lb=profiles
         .filter(p=>p.role==='salesperson')
         .map(p=>({
           id:p.id,
           name:p.full_name||'Agent',
-          opps:dealsForLb.filter(d=>d.agent_id===p.id).length,
-          won:dealsForLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
-          val:dealsForLb.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
+          opps:allDealsLb.filter(d=>d.agent_id===p.id).length,
+          won:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
+          val:allDealsLb.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
           color:getColor(p.full_name||p.id),
           isMe: p.id===currentUser?.id
         })).sort((a,b)=>b.val-a.val);
@@ -1929,19 +1935,16 @@ async function loadLeaderboard(){
   }catch(e){ console.warn('Leaderboard:', e.message); }
 
   if(!lb.length){
-    // Try showing all salesperson profiles even with no deals
-    try{
-      const {data:sp}=await db.from('profiles').select('id,full_name,role').eq('role','salesperson');
-      if(sp&&sp.length){
-        lb=sp.map(p=>({
-          id:p.id, name:p.full_name||'Agent',
-          opps:0, won:0, val:0,
-          color:getColor(p.full_name||p.id),
-          isMe:p.id===currentUser?.id
-        }));
-      }
-    }catch(e){}
-    if(!lb.length){
+    // Fallback: use allTeam salespersons with $0
+    const spFromTeam = (allTeam||[]).filter(p=>p.role==='salesperson');
+    if(spFromTeam.length){
+      lb=spFromTeam.map(p=>({
+        id:p.id, name:p.full_name||'Agent',
+        opps:0, won:0, val:0,
+        color:getColor(p.full_name||p.id),
+        isMe:p.id===currentUser?.id
+      }));
+    } else {
       body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No sales agents found.</div>';
       return;
     }
