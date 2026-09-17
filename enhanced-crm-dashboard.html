@@ -237,8 +237,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .pipe-col-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .pipe-col-lbl{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}
 .pipe-cnt{font-size:0.65rem;background:var(--navy-light);color:var(--text3);padding:1px 6px;border-radius:100px;}
-.deal{background:var(--navy-deep);border:1px solid var(--navy-border);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:7px;cursor:pointer;transition:var(--transition);}
+.deal{background:var(--navy-deep);border:1px solid var(--navy-border);border-radius:var(--radius-md);padding:10px 12px;margin-bottom:7px;cursor:grab;transition:var(--transition);}
 .deal:hover{border-color:var(--cyan);transform:translateY(-1px);}
+.deal.dragging{opacity:0.4;cursor:grabbing;transform:scale(0.98);}
+.pipe-col-drop{border:2px dashed var(--cyan);background:var(--cyan-glow);border-radius:var(--radius-md);min-height:60px;transition:all 0.2s;}
 .deal-name{font-size:0.78rem;font-weight:600;color:var(--text);margin-bottom:3px;}
 .deal-co{font-size:0.68rem;color:var(--text3);margin-bottom:6px;}
 .deal-val{font-size:0.8rem;font-weight:700;color:var(--cyan);}
@@ -255,7 +257,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .lb-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:var(--navy-deep);flex-shrink:0;}
 .lb-info{flex:1;}
 .lb-name{font-size:0.8rem;font-weight:600;color:var(--text);}
-.lb-deals{font-size:0.68rem;color:var(--text3);}
+.lb-opps{font-size:0.68rem;color:var(--text3);}
 .lb-val{font-size:0.82rem;font-weight:700;color:var(--cyan);}
 .lb-bar-wrap{width:50px;height:3px;background:var(--navy-border);border-radius:3px;overflow:hidden;margin-top:3px;margin-left:auto;}
 .lb-bar{height:100%;background:var(--cyan);border-radius:3px;}
@@ -596,7 +598,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="new-password" autocorrect="off" id="globalSearch" name="search_disabled" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="🔍 Search contacts, deals..." readonly="" spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="new-password" autocorrect="off" id="globalSearch" name="search_disabled" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="Search contacts, opportunities..." readonly="" spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -669,10 +671,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="panel-body">
 <div class="pipe-cols">
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="colLead">0</span></div><div id="dealsLead"></div></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="colQualified">0</span></div><div id="dealsQualified"></div></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="colProposal">0</span></div><div id="dealsProposal"></div></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--success);">Won ✓</span><span class="pipe-cnt" id="colWon">0</span></div><div id="dealsWon"></div></div>
+<div class="pipe-col" data-stage="lead"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="colLead">0</span></div><div id="dealsLead"></div></div>
+<div class="pipe-col" data-stage="qualified"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="colQualified">0</span></div><div id="dealsQualified"></div></div>
+<div class="pipe-col" data-stage="proposal"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="colProposal">0</span></div><div id="dealsProposal"></div></div>
+<div class="pipe-col" data-stage="won"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--success);">Won ✓</span><span class="pipe-cnt" id="colWon">0</span></div><div id="dealsWon"></div></div>
 </div>
 </div>
 </div>
@@ -792,10 +794,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel-hd"><div class="panel-title">💼 All Opportunities — Kanban View</div></div>
 <div class="panel-body">
 <div class="pipe-cols" style="grid-template-columns:repeat(4,1fr);">
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="dColLead">0</span></div><div id="dOpportunitiesLead"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="dColQualified">0</span></div><div id="dOpportunitiesQualified"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="dColProposal">0</span></div><div id="dOpportunitiesProposal"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
-<div><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--success);">Won ✓</span><span class="pipe-cnt" id="dColWon">0</span></div><div id="dOpportunitiesWon"></div></div>
+<div class="pipe-col" data-stage="lead"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="dColLead">0</span></div><div id="dOpportunitiesLead"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="qualified"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="dColQualified">0</span></div><div id="dOpportunitiesQualified"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="proposal"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="dColProposal">0</span></div><div id="dOpportunitiesProposal"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="won"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--success);">Won ✓</span><span class="pipe-cnt" id="dColWon">0</span></div><div id="dOpportunitiesWon"></div></div>
 </div>
 </div>
 </div>
@@ -805,7 +807,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel-hd">
 <div class="panel-title">📋 All Opportunities — List View</div>
 <div style="display:flex;gap:8px;align-items:center;">
-<input id="dealSearch" oninput="filterOpportunitiesList()" placeholder="🔍 Search deals..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.75rem;padding:5px 10px;outline:none;font-family:inherit;width:180px;"/>
+<input id="dealSearch" oninput="filterOpportunitiesList()" placeholder="Search opportunities..." style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.75rem;padding:5px 10px;outline:none;font-family:inherit;width:180px;"/>
 <select id="dealStageFilter" onchange="filterOpportunitiesList()" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.75rem;padding:5px 10px;outline:none;font-family:inherit;">
 <option value="">All Stages</option>
 <option value="lead">Lead</option>
@@ -1255,7 +1257,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
     Don't see the client? <a href="#" onclick="closeModal('addDeal');openModal('addContact');return false;" style="color:var(--cyan);text-decoration:none;font-weight:600;">+ Add New Contact first</a>
 </div>
 </div>
-<div class="fg"><label class="fl">Deal Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="md-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -1301,7 +1303,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-footer">
 <div id="dealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
 <button class="btn btn-ghost" onclick="closeModal('addDeal')">Cancel</button>
-<button class="btn btn-primary" onclick="saveDeal()">Save Deal</button>
+<button class="btn btn-primary" onclick="saveDeal()">Save Opportunity</button>
 </div>
 </div>
 </div>
@@ -1629,7 +1631,7 @@ async function initDashboard(){
     loadTeam(name);
   } else {
     banner.className='role-banner salesperson';
-    banner.innerHTML='💼 Salesperson View — You can only see your own contacts, deals & activities.';
+    banner.innerHTML='💼 Salesperson View — You can only see your own contacts, opportunities & activities.';
     // Hide billing nav for salesperson
     const billingNav=document.getElementById('nav-billing');
     if(billingNav) billingNav.style.display='none';
@@ -1850,7 +1852,7 @@ function renderPipeline(){
       const el=document.getElementById(prefix+stageId);
       if(!el) return;
       el.innerHTML=deals.slice(0,5).map(d=>`
-        <div class="deal" style="cursor:pointer;position:relative;" onclick="openEditDeal('${d.id}')">
+        <div class="deal" data-id="${d.id}" data-stage="${(d.stage||'lead').toLowerCase()}" draggable="true" style="cursor:grab;position:relative;" onclick="openEditDeal('${d.id}')">
           <button onclick="event.stopPropagation();openEditDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit">✏️</button>
           <div class="deal-name">${d.deal_name||d.title||'Untitled'}</div>
           <div class="deal-co">${d.contact_name||'—'}</div>
@@ -1859,6 +1861,8 @@ function renderPipeline(){
         </div>`).join('')||`<div style="text-align:center;padding:12px;color:var(--text3);font-size:0.75rem;">No opportunities</div>`;
     });
   });
+
+  setTimeout(initKanbanDrag, 100);
 }
 
 // ── RECENT CONTACTS ───────────────────────────────────────────────────────────
@@ -2557,7 +2561,8 @@ async function saveDeal(){
     showToast('Deal error: '+error.message,'');
     return;
   }
-  showToast('Deal saved ✓','success');
+  showToast('Opportunity saved ✓','success');
+  setTimeout(initKanbanDrag, 300);
   logAudit('deal_created', name);
   notifyAdmin('💼 New Opportunity Added — BluWav CRM (14-Day Trial)',
     'Deal: '+name+'\nValue: $'+val+'\nStage: '+stage+'\nType: '+dealType+'\nAgent: '+currentUser?.email+'\nTime: '+new Date().toLocaleString());
@@ -3413,7 +3418,7 @@ async function updateDeal(){
   const id = document.getElementById('ed-id').value;
   const name = document.getElementById('ed-name').value.trim();
   const errEl = document.getElementById('editDealError');
-  if(!name){errEl.textContent='Deal name is required.';errEl.style.display='block';return;}
+  if(!name){errEl.textContent='Opportunity name is required.';errEl.style.display='block';return;}
   const saveBtn = document.querySelector('#modal-editDeal .btn-primary');
   if(saveBtn&&saveBtn.disabled) return;
   if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Saving...';}
@@ -3443,12 +3448,12 @@ async function updateDeal(){
       await loadData();
       return;
     }
-    showToast('Deal updated ✓','success');
+    showToast('Opportunity updated ✓','success');
     _editDealUpdatedAt=null;
     closeModal('editDeal');
     await loadData();
   } finally {
-    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Update Deal';}
+    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Update Opportunity';}
   }
 }
 
@@ -3948,7 +3953,7 @@ function sortOpportunitiesList(col){
 
 async function deleteDeal(id){
   const d = allOpportunities.find(x=>x.id===id);
-  const name = d ? (d.deal_name||d.title||'this deal') : 'this deal';
+  const name = d ? (d.deal_name||d.title||'this opportunity') : 'this opportunity';
   if(!confirm('Delete "'+name+'"? This cannot be undone.')) return;
   const {error} = await db.from('deals').delete().eq('id',id);
   if(error){ showToast('Error: '+error.message,''); return; }
@@ -4473,7 +4478,7 @@ async function loadReports(){
 }
 
 function exportReportsCSV(){
-  const rows = [['Deal Name','Client','Value','Stage','Type','Close Date','Probability','Won/Lost Reason','Created']];
+  const rows = [['Opportunity Name','Client','Value','Stage','Type','Close Date','Probability','Won/Lost Reason','Created']];
   allOpportunities.forEach(d=>{
     rows.push([
       d.deal_name||d.title||'',
@@ -4928,7 +4933,7 @@ async function saveProfileSettings(){
 </div>
 <div style="display:flex;gap:2px;padding:12px 28px 0;border-bottom:1px solid var(--navy-border);flex-shrink:0;">
 <button class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
-<button class="cp-tab" data-tab="deals" onclick="switchCpTab('deals',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 <button class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 </div>
 <div style="padding:20px 28px;flex:1;overflow-y:auto;">
@@ -4953,7 +4958,7 @@ async function saveProfileSettings(){
 <div id="cpNotes" style="font-size:13px;color:var(--text2);line-height:1.6;">No notes</div>
 </div>
 </div>
-<div id="cpTab-deals" style="display:none;"><div id="cpOpportunities"></div></div>
+<div id="cpTab-opportunities" style="display:none;"><div id="cpOpportunities"></div></div>
 <div id="cpTab-activity" style="display:none;">
 <div id="cpActivity"><div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No activity logged yet</div></div>
 <div style="margin-top:16px;background:var(--navy-light);border-radius:10px;padding:14px;">
@@ -4990,7 +4995,7 @@ async function saveProfileSettings(){
 <option value="">-- Select existing client --</option>
 </select>
 </div>
-<div class="fg"><label class="fl">Deal Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="ed-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -5053,7 +5058,7 @@ async function saveProfileSettings(){
 <div class="modal-footer">
 <div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
 <button class="btn btn-ghost" onclick="closeModal('editDeal')">Cancel</button>
-<button class="btn btn-primary" onclick="updateDeal()">Update Deal</button>
+<button class="btn btn-primary" onclick="updateDeal()">Update Opportunity</button>
 </div>
 </div>
 </div>
@@ -5330,6 +5335,73 @@ function saveContactDraft(){
 
 
 // Team tab loads via switchSettingsTab → loadTeamMembers
+
+
+// ══════════════════════════════════════════════════════════
+//  KANBAN DRAG & DROP
+// ══════════════════════════════════════════════════════════
+let _dragDealId = null;
+let _dragDealStage = null;
+
+function initKanbanDrag(){
+  // Make cards draggable — re-attach to all current cards
+  document.querySelectorAll('.deal[data-id]').forEach(card => {
+    card.setAttribute('draggable', 'true');
+    // Remove old listeners by cloning
+    const newCard = card.cloneNode(true);
+    card.parentNode.replaceChild(newCard, card);
+    newCard.addEventListener('dragstart', e => {
+      _dragDealId = newCard.dataset.id;
+      _dragDealStage = newCard.dataset.stage;
+      newCard.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.stopPropagation();
+    });
+    newCard.addEventListener('dragend', () => {
+      newCard.classList.remove('dragging');
+      document.querySelectorAll('.pipe-col-drop').forEach(c => c.classList.remove('pipe-col-drop'));
+    });
+    // Prevent click from firing after drag
+    newCard.addEventListener('click', e => {
+      if(_dragDealId) { e.stopPropagation(); return; }
+    });
+  });
+
+  // Make columns drop targets
+  document.querySelectorAll('.pipe-col').forEach(col => {
+    col.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      col.classList.add('pipe-col-drop');
+    });
+    col.addEventListener('dragleave', e => {
+      if(!col.contains(e.relatedTarget)) col.classList.remove('pipe-col-drop');
+    });
+    col.addEventListener('drop', async e => {
+      e.preventDefault();
+      col.classList.remove('pipe-col-drop');
+      const newStage = col.dataset.stage;
+      if(!_dragDealId || !newStage || newStage === _dragDealStage) return;
+
+      // Update in Supabase
+      const {error} = await db.from('deals').update({stage: newStage}).eq('id', _dragDealId);
+      if(error){ showToast('Could not move opportunity: ' + error.message, ''); return; }
+
+      showToast('Moved to ' + newStage.charAt(0).toUpperCase() + newStage.slice(1) + ' ✓', 'success');
+      _dragDealId = null;
+      _dragDealStage = null;
+
+      // Reload data and refresh all views
+      await loadData();
+      if(typeof renderPipeline === 'function'){ renderPipeline(); setTimeout(initKanbanDrag,200); }
+      if(typeof renderOpportunitiesList === 'function') renderOpportunitiesList();
+      if(_cpContactId && typeof openContactProfile === 'function') openContactProfile(_cpContactId);
+    });
+  });
+}
+
+// Re-init drag after every pipeline render
+const _origRenderPipeline = typeof renderPipeline === 'function' ? renderPipeline : null;
 
 </script>
 
