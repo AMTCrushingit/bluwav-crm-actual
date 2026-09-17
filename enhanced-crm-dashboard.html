@@ -128,8 +128,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .sidebar-nav{flex:1;padding:12px 0;}
 .ns{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);padding:10px 14px 4px;}
 .ni{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--radius-md);cursor:pointer;transition:var(--transition);color:var(--text3);font-size:0.88rem;font-weight:500;text-decoration:none;position:relative;border:1px solid transparent;margin:1px 8px;}
-.ni:visited,.ni:link{color:var(--text3)!important;}
-.ni:visited:hover{color:var(--text)!important;}
+.ni:visited,.ni:link{color:var(--text3)!important;text-decoration:none!important;}
+.ni:visited:hover{color:var(--text)!important;text-decoration:none!important;}
+.ni:focus{outline:none;text-decoration:none!important;}
 .ni:hover{background:var(--navy-light);color:var(--text);}
 .ni.active{background:var(--cyan-glow);color:var(--cyan);font-weight:600;border-color:rgba(0,200,224,0.15);}
 .ni.active::before{content:'';position:absolute;left:0;top:20%;height:60%;width:2px;background:var(--cyan);border-radius:0 2px 2px 0;}
@@ -560,15 +561,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Agent Dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" target="_blank">
+<a class="ni" data-tooltip="Agent Dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" target="_blank" rel="noopener" style="text-decoration:none;">
 <span class="ni-icon">🏆</span>
 <span class="nav-text">Agent Dashboard</span>
 </a>
-<a class="ni" data-tooltip="Commission Calculator" href="https://www.bluwavcrm.com/commission-calculator.html" target="_blank">
+<a class="ni" data-tooltip="Commission Calculator" href="https://www.bluwavcrm.com/commission-calculator.html" target="_blank" rel="noopener" style="text-decoration:none;">
 <span class="ni-icon">💰</span>
 <span class="nav-text" style="color:var(--gold);">Commission Calc</span>
 </a>
-<a class="ni" data-tooltip="Onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" target="_blank">
+<a class="ni" data-tooltip="Onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" target="_blank" rel="noopener" style="text-decoration:none;">
 <span class="ni-icon">🚀</span>
 <span class="nav-text">Onboarding</span>
 </a>
