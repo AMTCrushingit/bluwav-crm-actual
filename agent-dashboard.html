@@ -204,24 +204,24 @@
 </div>
 <!-- QUICK ADD DEALS -->
 <div class="quick-add">
-<div class="quick-add-title">⚡ Quick Log a Deal</div>
+<div class="quick-add-title">⚡ Quick Log an Opportunity</div>
 <div class="quick-add-btns">
-<button class="quick-deal-btn" onclick="quickDeal('Ripple',1200)">
+<button class="quick-deal-btn" onclick="quickDeal('Launch',397)">
 <span class="qd-emoji">🌊</span>
-<div class="qd-name">Ripple</div>
-<div class="qd-val">$1,200</div>
+<div class="qd-name">Launch</div>
+<div class="qd-val">$397</div>
 <div class="qd-comm">+$240 comm</div>
 </button>
-<button class="quick-deal-btn" onclick="quickDeal('Current',2500)">
+<button class="quick-deal-btn" onclick="quickDeal('Momentum',697)">
 <span class="qd-emoji">⚡</span>
-<div class="qd-name">Current</div>
-<div class="qd-val">$2,500</div>
+<div class="qd-name">Momentum</div>
+<div class="qd-val">$697</div>
 <div class="qd-comm">+$500 comm</div>
 </button>
-<button class="quick-deal-btn" onclick="quickDeal('Surge',4500)">
+<button class="quick-deal-btn" onclick="quickDeal('Accelerate',1497)">
 <span class="qd-emoji">🚀</span>
-<div class="qd-name">Surge</div>
-<div class="qd-val">$4,500+</div>
+<div class="qd-name">Accelerate</div>
+<div class="qd-val">$1,497+</div>
 <div class="qd-comm">+$900 comm</div>
 </button>
 <button class="quick-deal-btn" onclick="quickDeal('CRM Premium',179)">
@@ -230,9 +230,9 @@
 <div class="qd-val">$179/mo</div>
 <div class="qd-comm">+$35.80/mo</div>
 </button>
-<button class="quick-deal-btn" onclick="quickDeal('White-Label',697)">
+<button class="quick-deal-btn" onclick="quickDeal('30-Day Growth Sprint',2500)">
 <span class="qd-emoji">⚡</span>
-<div class="qd-name">White-Label</div>
+<div class="qd-name">30-Day Growth Sprint</div>
 <div class="qd-val">$697/mo</div>
 <div class="qd-comm">+$139.40/mo</div>
 </button>
@@ -561,7 +561,7 @@ function renderChart(){
 }
 
 async function quickDeal(type,value){
-  const name=prompt(`Quick log a ${type} deal — enter client name:`);
+  const name=prompt(`Quick log a ${type} opportunity — enter client name:`);
   if(!name)return;
   const deal={
     deal_name:`${type} — ${name}`,
@@ -579,7 +579,7 @@ async function quickDeal(type,value){
   if(error){showToast('Failed: '+error.message,'error');return;}
   const newDeal={...data[0],deal_name:data[0].deal_name||data[0].title,deal_value:data[0].deal_value||data[0].value||value,deal_type:data[0].deal_type||type,stage:data[0].stage||'Lead',agent_id:data[0].agent_id||data[0].created_by};
   allOpportunities.unshift(newDeal);
-  showToast(`✅ ${type} deal logged for ${name}`,'success');
+  showToast(`✅ ${type} opportunity logged for ${name}`,'success');
   notifyAdmin('💼 New Opportunity Logged — BluWav CRM Agent Command Center',
     'Agent: '+currentUser?.email+'\nContact: '+name+'\nType: '+type+'\nValue: $'+value+'\nTime: '+new Date().toLocaleString());
   loadAgentData();
