@@ -1915,7 +1915,7 @@ async function loadLeaderboard(){
 
     if(profiles&&profiles.length){
       lb=profiles
-        .filter(p=>p.role==='salesperson'||p.role==='manager')
+        .filter(p=>p.role==='salesperson')
         .map(p=>({
           id:p.id,
           name:p.full_name||'Agent',
@@ -1929,8 +1929,22 @@ async function loadLeaderboard(){
   }catch(e){ console.warn('Leaderboard:', e.message); }
 
   if(!lb.length){
-    body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No agent data yet.</div>';
-    return;
+    // Try showing all salesperson profiles even with no deals
+    try{
+      const {data:sp}=await db.from('profiles').select('id,full_name,role').eq('role','salesperson');
+      if(sp&&sp.length){
+        lb=sp.map(p=>({
+          id:p.id, name:p.full_name||'Agent',
+          opps:0, won:0, val:0,
+          color:getColor(p.full_name||p.id),
+          isMe:p.id===currentUser?.id
+        }));
+      }
+    }catch(e){}
+    if(!lb.length){
+      body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No sales agents found.</div>';
+      return;
+    }
   }
 
   const maxVal=lb[0]?.val||1;
@@ -1964,6 +1978,13 @@ async function loadLeaderboard(){
     body.innerHTML+=`<div style="text-align:center;padding:8px;font-size:0.75rem;color:var(--text3);">You are ranked #${myRank+1} of ${lb.length}</div>`;
   }
 }
+
+// Real-time leaderboard refresh every 60 seconds
+setInterval(()=>{
+  if(document.getElementById('rightPanelBody') && typeof loadLeaderboard==='function'){
+    loadLeaderboard();
+  }
+}, 60000);
 
 // ── ACTIVITY FEED ─────────────────────────────────────────────────────────────
 async function loadActivityFeed(){
