@@ -4489,35 +4489,53 @@ async function loadReports(){
       teamDataForReports=[{id:currentUser.id,full_name:(document.getElementById('sidebarName')?.textContent||'Me')}];
     }
   }
-  if(agentEl && teamDataForReports.length){
-    const agentStats = teamDataForReports.map(p=>{
-      // Match by agent_id; for current user also include deals with null agent_id (legacy)
-      const isCurrentUser = currentUser && p.id === currentUser.id;
-      const agOpportunities = allDealsForReports.filter(d=>d.agent_id===p.id||(isCurrentUser&&!d.agent_id));
+  // Use allTeam salespersons for agent performance (bypasses RLS)
+  const spTeam = (allTeam||[]).filter(p=>p.role==='salesperson');
+  const teamForPerf = spTeam.length ? spTeam : teamDataForReports.filter(p=>p.role==='salesperson'||!p.role);
+  const isMgrView = userRole==='manager'||userRole==='admin';
+
+  if(agentEl && teamForPerf.length){
+    const agentStats = teamForPerf.map(p=>{
+      const isMe = currentUser && p.id === currentUser.id;
+      const agOpportunities = allDealsForReports.filter(d=>d.agent_id===p.id||(isMe&&!d.agent_id));
       const agWon = agOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
       const agVal = agWon.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
-      return {name:p.full_name||'Agent',deals:agOpportunities.length,won:agWon.length,val:agVal,color:getColor(p.full_name||p.id)};
-    }).filter(a=>a.deals>0||a.won>0).sort((a,b)=>b.val-a.val);
+      return {
+        id:p.id, name:p.full_name||'Agent',
+        opps:agOpportunities.length, won:agWon.length, val:agVal,
+        color:getColor(p.full_name||p.id),
+        isMe
+      };
+    }).sort((a,b)=>b.val-a.val);
+
     const maxVal = agentStats[0]?.val||1;
-    if(agentStats.length){
-      agentEl.innerHTML = agentStats.map((a,i)=>`
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--navy-border);">
-          <div style="width:22px;height:22px;border-radius:50%;background:${['var(--gold)','#9ca3af','#cd7c2f','var(--navy-light)'][Math.min(i,3)]};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:var(--navy-deep);flex-shrink:0;">${i+1}</div>
-          <div style="width:28px;height:28px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:var(--navy-deep);flex-shrink:0;">${ini(a.name)}</div>
-          <div style="flex:1;">
-            <div style="font-size:0.8rem;font-weight:600;color:var(--text);">${a.name}</div>
-            <div style="font-size:0.68rem;color:var(--text3);">${a.deals} deals &middot; ${a.won} won</div>
-            <div style="height:3px;background:var(--navy-border);border-radius:3px;margin-top:4px;overflow:hidden;">
-              <div style="height:100%;width:${Math.round((a.val/maxVal)*100)}%;background:var(--cyan);border-radius:3px;"></div>
-            </div>
+    const myRank = agentStats.findIndex(a=>a.isMe);
+    const rankColors = ['var(--gold)','#9ca3af','#cd7c2f','var(--navy-light)'];
+
+    agentEl.innerHTML = agentStats.map((a,i)=>{
+      const showVal = a.isMe || isMgrView;
+      const valDisplay = showVal ? fmt(a.val) : '—';
+      const barW = showVal ? Math.round((a.val/maxVal)*100) : 0;
+      const meBg = a.isMe ? 'background:rgba(0,200,224,0.05);border-radius:8px;padding:4px 6px;margin:-4px -6px;' : '';
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--navy-border);${meBg}">
+        <div style="width:22px;height:22px;border-radius:50%;background:${rankColors[Math.min(i,3)]};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:var(--navy-deep);flex-shrink:0;">${i+1}</div>
+        <div style="width:28px;height:28px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:var(--navy-deep);flex-shrink:0;">${ini(a.name)}</div>
+        <div style="flex:1;">
+          <div style="font-size:0.8rem;font-weight:600;color:${a.isMe?'var(--cyan)':'var(--text)'};">${a.name}${a.isMe?' 👈':''}</div>
+          <div style="font-size:0.68rem;color:var(--text3);">${a.opps} opportunities &middot; ${a.won} won</div>
+          <div style="height:3px;background:var(--navy-border);border-radius:3px;margin-top:4px;overflow:hidden;">
+            <div style="height:100%;width:${barW}%;background:var(--cyan);border-radius:3px;"></div>
           </div>
-          <div style="font-size:0.82rem;font-weight:700;color:var(--cyan);">${fmt(a.val)}</div>
-        </div>`).join('');
-    } else {
-      agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No opportunities recorded yet</div>';
+        </div>
+        <div style="font-size:0.82rem;font-weight:700;color:${showVal?'var(--cyan)':'var(--text3)'};">${valDisplay}</div>
+      </div>`;
+    }).join('');
+
+    if(!isMgrView && myRank > 4){
+      agentEl.innerHTML += `<div style="text-align:center;padding:8px;font-size:0.75rem;color:var(--text3);">You are ranked #${myRank+1} of ${agentStats.length}</div>`;
     }
   } else if(agentEl){
-    agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No agent data available</div>';
+    agentEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:0.78rem;">No sales agents found.</div>';
   }
 
   // Won/Lost reasons — use allDealsForReports (all deals, not filtered)
