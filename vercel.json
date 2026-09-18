@@ -1,20 +1,9 @@
 {
-  "version": 2,
-  "headers": [
+  "redirects": [
     {
-      "source": "/(.*\\.html)",
-      "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
-        { "key": "Pragma", "value": "no-cache" },
-        { "key": "Expires", "value": "0" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
-      ]
+      "source": "/(.*)",
+      "destination": "/maintenance.html",
+      "permanent": false
     }
-  ],
-  "routes": [
-    { "src": "/", "dest": "/login.html" },
-    { "src": "/(.*)", "dest": "/$1" }
   ]
 }
