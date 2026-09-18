@@ -407,11 +407,11 @@ function checkGate() {
     // Wrong code
     inp.value = '';
     var newAttempts = state.attempts + 1;
-    var remaining = Math.max(0, 3 - newAttempts + 1);
+    var remaining = Math.max(0, 10 - newAttempts + 1);
 
-    if (newAttempts > 3) {
-      // Lock after 3 failed attempts (locks on 4th fail)
-      var lockUntil = now + (5 * 60 * 1000);
+    if (newAttempts > 10) {
+      // Lock after 10 failed attempts
+      var lockUntil = now + (2 * 60 * 1000);
       _setGateState(newAttempts, lockUntil);
       inp.disabled = true;
       if (btn) btn.disabled = true;
