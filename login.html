@@ -321,6 +321,8 @@ msBtn.addEventListener('click', async () => {
 (function () {
   // Clear gate on every load — must pass gate each time
   sessionStorage.removeItem('bw_gate_ok');
+  // Clear any lockout state so users are never permanently locked
+  localStorage.removeItem('bw_gate_state');
   document.body.style.overflow = 'hidden';
   setTimeout(function () {
     var inp = document.getElementById('gateInput');
