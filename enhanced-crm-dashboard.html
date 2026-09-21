@@ -546,7 +546,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
 <a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
 <a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
-<a class="ni" data-tooltip="Calendar" id="nav-calendar" onclick="showView('calendar')"><span class="ni-icon">📅</span><span class="nav-text">Calendar</span></a>
+<a class="ni" data-tooltip="Activities" id="nav-activities" onclick="showView('activities')"><span class="ni-icon">📝</span><span class="nav-text">Activities</span></a>
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
@@ -947,34 +947,82 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div><!-- /tasks -->
 <!-- ══ CALENDAR VIEW ══ -->
-<div class="view" id="view-calendar">
+<div class="view" id="view-activities">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
-<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Schedule</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Calendar</h1></div>
-<button class="btn btn-primary btn-sm" onclick="openAddEvent()">+ New Event</button>
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">CRM</div>
+<h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Activities</h1></div>
+<button class="btn btn-primary btn-sm" onclick="openLogActivity()">+ Log Activity</button>
 </div>
+
+<!-- Activity filters -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+  <select class="fi" id="actTypeFilter" onchange="filterActivities()" style="width:auto;padding:6px 12px;font-size:0.78rem;">
+    <option value="">All Types</option>
+    <option value="call">📞 Call</option>
+    <option value="email">📧 Email</option>
+    <option value="note">📝 Note</option>
+  </select>
+  <input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
+</div>
+
+<!-- Activities list -->
 <div class="panel">
-<div class="panel-hd">
-<div class="panel-title" id="calMonthTitle">📅 Calendar</div>
-<div style="display:flex;gap:6px;">
-<button class="btn btn-ghost btn-sm" onclick="calPrev()">← Prev</button>
-<button class="btn btn-ghost btn-sm" onclick="calToday()">Today</button>
-<button class="btn btn-ghost btn-sm" onclick="calNext()">Next →</button>
+  <div class="panel-hd">
+    <div class="panel-title">📝 Activity Log</div>
+    <div class="panel-sub" id="actCount">Loading...</div>
+  </div>
+  <div id="activitiesList" style="padding:0 20px;">
+    <div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading activities...</div>
+  </div>
+</div>
+</div><!-- /activities -->
+
+<!-- Log Activity Modal -->
+<div class="modal-overlay" id="logActivityModal" onclick="if(event.target.id==='logActivityModal')closeLogActivity()">
+<div class="modal" style="max-width:480px;">
+  <button class="modal-close" onclick="closeLogActivity()">✕</button>
+  <div class="modal-hd"><h3>📝 Log Activity</h3></div>
+  <div class="modal-body">
+    <div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
+    <div class="fg">
+      <label class="fl">Contact <span class="req">*</span></label>
+      <select class="fi" id="actContact">
+        <option value="">Select contact...</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Activity Type <span class="req">*</span></label>
+      <select class="fi" id="actType">
+        <option value="">Select type...</option>
+        <option value="call">📞 Call</option>
+        <option value="email">📧 Email</option>
+        <option value="note">📝 Note</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Description <span class="req">*</span></label>
+      <textarea class="fi fta" id="actDescription" placeholder="What happened? What was discussed? What's the outcome?" rows="3" style="resize:vertical;"></textarea>
+    </div>
+    <div class="fg">
+      <label class="fl">Outcome</label>
+      <select class="fi" id="actOutcome">
+        <option value="">Select outcome...</option>
+        <option value="positive">✅ Positive — Moving forward</option>
+        <option value="neutral">➡️ Neutral — Follow-up needed</option>
+        <option value="negative">❌ Negative — Not interested</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Next Action</label>
+      <input class="fi" id="actNextAction" placeholder="e.g. Send proposal by Friday" type="text"/>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
+  </div>
 </div>
 </div>
-<div class="panel-body" style="padding:0;">
-<div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--navy-border);">
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Sun</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Mon</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Tue</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Wed</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Thu</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Fri</div>
-<div style="padding:8px;text-align:center;font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--navy-border);">Sat</div>
-</div>
-<div id="calDays" style="display:grid;grid-template-columns:repeat(7,1fr);min-height:400px;"></div>
-</div>
-</div>
-</div><!-- /calendar -->
 <!-- ══ SETTINGS VIEW ══ -->
 <div class="view" id="view-settings">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
@@ -1033,7 +1081,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd">
   <div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
-  <button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
 </div>
 <div class="panel-body">
   <div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
@@ -1079,25 +1126,37 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div><!-- /settings -->
 <!-- AGENT DASHBOARD VIEW -->
-<div class="view" id="view-agent-dashboard" style="padding:0;margin:0;height:calc(100vh - 64px);">
+<div class="view" id="view-agent-dashboard">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;">
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Performance</div>
+<h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Agent Dashboard</h1></div>
+</div>
 <iframe src="https://www.bluwavcrm.com/agent-dashboard.html" 
-  style="width:100%;height:calc(100vh - 100px);border:none;background:transparent;display:block;"
+  style="width:100%;height:calc(100vh - 140px);border:none;border-radius:var(--radius-lg);background:var(--navy-mid);"
   id="agentDashboardFrame" title="Agent Dashboard">
 </iframe>
 </div>
 
 <!-- COMMISSION CALCULATOR VIEW -->
-<div class="view" id="view-commission" style="padding:0;margin:0;height:calc(100vh - 64px);">
+<div class="view" id="view-commission">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;">
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Performance</div>
+<h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Commission Calculator</h1></div>
+</div>
 <iframe src="https://www.bluwavcrm.com/commission-calculator.html"
-  style="width:100%;height:calc(100vh - 100px);border:none;background:transparent;display:block;"
+  style="width:100%;height:calc(100vh - 140px);border:none;border-radius:var(--radius-lg);background:var(--navy-mid);"
   id="commissionFrame" title="Commission Calculator">
 </iframe>
 </div>
 
 <!-- ONBOARDING VIEW -->
-<div class="view" id="view-onboarding" style="padding:0;margin:0;height:calc(100vh - 64px);">
+<div class="view" id="view-onboarding">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;">
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Performance</div>
+<h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Agent Onboarding</h1></div>
+</div>
 <iframe src="https://www.bluwavcrm.com/agent-onboarding.html"
-  style="width:100%;height:calc(100vh - 100px);border:none;background:transparent;display:block;"
+  style="width:100%;height:calc(100vh - 140px);border:none;border-radius:var(--radius-lg);background:var(--navy-mid);"
   id="onboardingFrame" title="Agent Onboarding">
 </iframe>
 </div>
@@ -2029,9 +2088,9 @@ async function loadActivityFeed(){
   if(!body) return;
   body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">Loading...</div>';
   try{
-    // Only load current user's own activities
+    // Only load current user's own activities — no join needed
     let q = db.from('activities')
-      .select('*')
+      .select('id,contact_id,type,title,description,created_at,user_id')
       .order('created_at', {ascending:false})
       .limit(10);
     if(userRole==='salesperson') q = q.eq('user_id', currentUser.id);
@@ -2092,6 +2151,7 @@ function renderCustomersTable(){
         <button class="btn btn-ghost btn-sm" onclick="emailContact('${c.id}')" title="Email">📧</button>
         <button class="btn btn-ghost btn-sm" onclick="whatsappContact('${c.id}')" title="${(c.phone||c.whatsapp)?'WhatsApp':'No phone number'}" style="color:#25D366;opacity:${(c.phone||c.whatsapp)?'1':'0.3'};cursor:${(c.phone||c.whatsapp)?'pointer':'not-allowed'};">📱</button>
         <button class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
+        <button class="btn btn-ghost btn-sm" onclick="openLogActivity('${c.id}')" title="Log Activity" style="color:var(--cyan);">📝</button>
         <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
       </div></td>
     </tr>`;
@@ -2702,7 +2762,7 @@ function showView(name){
   }
   if(name==='tasks') loadTasks();
   if(name==='whatsapp') initWhatsAppView();
-  if(name==='calendar') loadTasks().then(()=>renderCalendar());
+  if(name==='activities') loadActivitiesView();
   if(name==='deals' && dealsViewMode==='list') setTimeout(renderOpportunitiesList,100);
   if(name==='email') loadEmailLog();
   // reports, settings, billing all handled as inline views
@@ -3113,7 +3173,7 @@ async function logAudit(action, details=''){
 const _origShowView = showView;
 showView = function(name){
   _origShowView(name);
-  const viewNames={dashboard:'Dashboard',contacts:'Customers',deals:'Opportunities',tasks:'Tasks',calendar:'Calendar',reports:'Business Insights',settings:'Settings',billing:'Billing',email:'Email',whatsapp:'WhatsApp','agent-dashboard':'Agent Dashboard',commission:'Commission Calc',onboarding:'Onboarding'};
+  const viewNames={dashboard:'Dashboard',contacts:'Customers',deals:'Opportunities',tasks:'Tasks',activities:'Activities',reports:'Business Insights',settings:'Settings',billing:'Billing',email:'Email',whatsapp:'WhatsApp','agent-dashboard':'Agent Dashboard',commission:'Commission Calc',onboarding:'Onboarding'};
   if(viewNames[name]) logAudit('view_accessed', viewNames[name]);
 };
 
@@ -3172,8 +3232,6 @@ function switchSettingsTab(tab, el){
 async function loadTeamMembers(){
   const el=document.getElementById('teamMembersList');
   if(!el)return;
-  const invBtn=document.getElementById('inviteTeamBtn');
-  if(invBtn&&(userRole==='manager'||userRole==='admin')) invBtn.style.display='inline-flex';
   try{
     const{data}=await db.from('profiles').select('id,full_name,role,last_seen').order('full_name');
     if(!data||!data.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">No team members yet. Use the Invite button to add your team.</div>';return;}
@@ -5167,6 +5225,7 @@ async function saveProfileSettings(){
 <div class="modal-footer">
 <div id="editContactError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
 <button class="btn btn-ghost" onclick="closeModal('editContact')">Cancel</button>
+<button class="btn btn-ghost btn-sm" onclick="closeModal('editContact');openLogActivity(document.getElementById('ec-id')?.value||'')" style="color:var(--cyan);">📝 Log Activity</button>
 <button class="btn btn-primary" onclick="saveEditContact()">Save Changes</button>
 </div>
 </div>
@@ -5489,127 +5548,184 @@ function initKanbanDrag(){
 const _origRenderPipeline = typeof renderPipeline === 'function' ? renderPipeline : null;
 
 
-// ── TEAM INVITE ──────────────────────────────────────────────
-function openInviteModal(){
-  document.getElementById('inviteModal').classList.add('open');
-  document.getElementById('inviteName').value='';
-  document.getElementById('inviteEmail').value='';
-  document.getElementById('inviteRole').value='';
-  document.getElementById('inviteAlert').style.display='none';
-  document.getElementById('inviteSubmitBtn').disabled=false;
-  document.getElementById('inviteSubmitText').textContent='Send Invite →';
-  setTimeout(()=>document.getElementById('inviteName').focus(),100);
-}
-function closeInviteModal(){
-  document.getElementById('inviteModal').classList.remove('open');
-}
-function closeInviteOutside(e){
-  const hasData = document.getElementById('inviteName').value || document.getElementById('inviteEmail').value;
-  if(e.target.id==='inviteModal' && !hasData) closeInviteModal();
-}
-function showInviteAlert(msg,type='error'){
-  const a=document.getElementById('inviteAlert');
-  a.innerHTML=msg;a.style.display='block';
-  a.style.background=type==='error'?'rgba(239,68,68,0.1)':'rgba(34,197,94,0.1)';
-  a.style.border=type==='error'?'1px solid rgba(239,68,68,0.25)':'1px solid rgba(34,197,94,0.25)';
-  a.style.color=type==='error'?'#fca5a5':'#86efac';
-}
+// ══════════════════════════════════════════════════════════
+//  ACTIVITIES
+// ══════════════════════════════════════════════════════════
+let allActivities = [];
+let filteredActivities = [];
 
-// Block Escape when data entered
-document.addEventListener('keydown', function(e){
-  if(e.key==='Escape'){
-    const modal=document.getElementById('inviteModal');
-    if(modal&&modal.classList.contains('open')){
-      const hasData=document.getElementById('inviteName').value||document.getElementById('inviteEmail').value;
-      if(hasData){ e.stopPropagation(); e.preventDefault(); return false; }
-      closeInviteModal();
+async function loadActivitiesView(){
+  const listEl = document.getElementById('activitiesList');
+  const countEl = document.getElementById('actCount');
+  if(!listEl) return;
+  listEl.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading...</div>';
+
+  try{
+    let q = db.from('activities')
+      .select('id,contact_id,type,title,description,created_at,user_id')
+      .order('created_at',{ascending:false})
+      .limit(100);
+    // Salesperson sees only their own activities
+    if(userRole==='salesperson') q = q.eq('user_id', currentUser.id);
+    const {data,error} = await q;
+    if(error){
+      console.error('Activities load error:', error);
+      listEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Could not load activities: ${error.message}</div>`;
+      return;
     }
-  }
-}, true);
-
-async function sendInvite(){
-  const name=document.getElementById('inviteName').value.trim();
-  const email=document.getElementById('inviteEmail').value.trim();
-  const role=document.getElementById('inviteRole').value;
-  if(!name) return showInviteAlert('Please enter the team member\'s full name.');
-  if(!email) return showInviteAlert('Please enter an email address.');
-  if(!role) return showInviteAlert('Please select a role.');
-
-  const btn=document.getElementById('inviteSubmitBtn');
-  const text=document.getElementById('inviteSubmitText');
-  btn.disabled=true; text.textContent='Sending...';
-
-  try{
-    const{data:{session}}=await db.auth.getSession();
-    if(!session) throw new Error('Not authenticated');
-    const res=await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`,'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'},
-      body:JSON.stringify({email,full_name:name,role})
+    // Enrich with contact names and agent names
+    allActivities = (data||[]).map(a=>{
+      const contact = allCustomers.find(c=>c.id===a.contact_id);
+      const agent = allTeam.find(t=>t.id===a.user_id);
+      return {
+        ...a,
+        contactName: contact?.full_name||'Unknown',
+        contactBiz: contact?.business_name||'',
+        agentName: agent?.full_name||null
+      };
     });
-    let json; try{json=await res.json();}catch(e){json={};}
-    if(!res.ok) throw new Error(json.error||`Error ${res.status}`);
-    showInviteAlert(`✅ Invite sent to ${email}. They'll receive an email to set their password.`,'success');
-    text.textContent='Sent!';
-    setTimeout(()=>{closeInviteModal();loadTeamMembers();},2500);
-  }catch(err){
-    showInviteAlert(err.message||'Failed to send invite. Please try again.');
-    btn.disabled=false; text.textContent='Send Invite →';
+    filteredActivities = [...allActivities];
+    renderActivitiesList();
+  }catch(e){
+    console.error('Activities exception:', e);
+    listEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Error: ${e.message}</div>`;
   }
 }
 
-async function deleteTeamMember(id,name){
-  if(!confirm(`Remove ${name} from the team?\n\nThis will permanently delete their account.`)) return;
-  try{
-    const{data:{session}}=await db.auth.getSession();
-    if(!session) throw new Error('Not authenticated');
-    const res=await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`,'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'},
-      body:JSON.stringify({action:'delete',userId:id})
-    });
-    const json=await res.json();
-    if(!res.ok) throw new Error(json.error||'Delete failed');
-    showToast(`${name} removed`,'success');
-    loadTeamMembers();
-  }catch(e){ showToast('Could not remove: '+e.message,''); }
+function filterActivities(){
+  const type = document.getElementById('actTypeFilter')?.value||'';
+  const q = (document.getElementById('actSearch')?.value||'').toLowerCase();
+  filteredActivities = allActivities.filter(a=>{
+    const matchType = !type || a.type===type;
+    const matchQ = !q || (a.description||'').toLowerCase().includes(q) ||
+      (a.contacts?.full_name||'').toLowerCase().includes(q) ||
+      (a.contacts?.business_name||'').toLowerCase().includes(q);
+    return matchType && matchQ;
+  });
+  renderActivitiesList();
 }
+
+function renderActivitiesList(){
+  const listEl = document.getElementById('activitiesList');
+  const countEl = document.getElementById('actCount');
+  if(!listEl) return;
+  if(countEl) countEl.textContent = filteredActivities.length + ' activities';
+
+  const typeIcons = {call:'📞',email:'📧',note:'📝',stage_change:'🔀'};
+  const outcomeColors = {positive:'var(--success)',neutral:'var(--text3)',negative:'var(--error)'};
+  const timeAgo = iso=>{if(!iso)return'';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<604800)return Math.floor(s/86400)+'d ago';return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+
+  if(!filteredActivities.length){
+    listEl.innerHTML='<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">No activities yet. Log your first activity above.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filteredActivities.map(a=>`
+    <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--navy-border);">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--cyan-glow);border:1px solid rgba(0,200,224,0.2);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">${typeIcons[a.type]||'📝'}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+          <span style="font-size:0.82rem;font-weight:600;color:var(--text);">${a.contactName||'Unknown Contact'}</span>
+          <span style="font-size:0.7rem;background:var(--navy-light);color:var(--text3);padding:1px 7px;border-radius:100px;">${(a.type||'').replace('_',' ')}</span>
+          ${(userRole==='manager'||userRole==='admin')&&a.agentName?`<span style="font-size:0.7rem;color:var(--gold);font-weight:600;">by ${a.agentName}</span>`:''}
+          ${a.outcome?`<span style="font-size:0.7rem;color:${outcomeColors[a.outcome]||'var(--text3)'};">${a.outcome==='positive'?'✅':a.outcome==='negative'?'❌':'➡️'} ${a.outcome}</span>`:''}
+        </div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">${a.title||a.description||''}</div>
+        ${a.next_action?`<div style="font-size:0.75rem;color:var(--cyan);">→ ${a.next_action}</div>`:''}
+      </div>
+      <div style="font-size:0.72rem;color:var(--text3);white-space:nowrap;flex-shrink:0;">${timeAgo(a.created_at)}</div>
+    </div>`).join('');
+}
+
+function openLogActivity(contactId=''){
+  // Populate contact dropdown
+  const sel = document.getElementById('actContact');
+  if(sel){
+    // allCustomers is already filtered by RLS for salespersons
+    const contacts = allCustomers.length ? allCustomers : [];
+    sel.innerHTML = '<option value="">Select contact...</option>' +
+      contacts.map(ct=>`<option value="${ct.id}" ${ct.id===contactId?'selected':''}>${ct.full_name||'—'}${ct.business_name?' — '+ct.business_name:''}</option>`).join('');
+  }
+  document.getElementById('actType').value='';
+  document.getElementById('actDescription').value='';
+  document.getElementById('actOutcome').value='';
+  document.getElementById('actNextAction').value='';
+  document.getElementById('activityAlert').style.display='none';
+  document.getElementById('logActivityModal').classList.add('open');
+}
+
+function closeLogActivity(){
+  document.getElementById('logActivityModal').classList.remove('open');
+}
+
+async function saveActivity(){
+  const modal = document.getElementById('logActivityModal');
+  const isStageChange = modal?.dataset.mode==='stageChange' && _pendingStageChange;
+  const contactId = document.getElementById('actContact').value;
+  const type = document.getElementById('actType').value;
+  const description = document.getElementById('actDescription').value.trim();
+  const outcome = document.getElementById('actOutcome').value||'';
+  const nextAction = document.getElementById('actNextAction').value.trim()||'';
+  const alertEl = document.getElementById('activityAlert');
+
+  if(!contactId){ alertEl.textContent='Please select a contact.'; alertEl.style.display='block'; return; }
+  if(!type){ alertEl.textContent='Please select an activity type.'; alertEl.style.display='block'; return; }
+  if(!description){ alertEl.textContent=isStageChange?'Please describe why the stage changed.':'Please enter a description.'; alertEl.style.display='block'; return; }
+
+  const typeLabel = type.replace('_',' ').replace(/\b\w/g,l=>l.toUpperCase());
+  const {error} = await db.from('activities').insert({
+    contact_id: contactId,
+    user_id: currentUser?.id,
+    created_by: currentUser?.id,
+    type,
+    title: typeLabel+': '+description.substring(0,80),
+    description: description+(outcome?' | Outcome: '+outcome:'')+(nextAction?' | Next: '+nextAction:''),
+    completed: true,
+    created_at: new Date().toISOString()
+  });
+  if(error){ alertEl.textContent='Error: '+error.message; alertEl.style.display='block'; return; }
+
+  if(isStageChange){
+    const {error:dealErr} = await db.from('deals').update({stage:_pendingStageChange.newStage}).eq('id',_pendingStageChange.dealId);
+    if(dealErr){ alertEl.textContent='Stage update error: '+dealErr.message; alertEl.style.display='block'; return; }
+    showToast('Stage updated & activity logged ✓','success');
+    _pendingStageChange=null;
+    if(modal) modal.dataset.mode='';
+    closeLogActivity();
+    await loadData();
+    if(typeof renderPipeline==='function') renderPipeline();
+  } else {
+    showToast('Activity logged ✓','success');
+    if(modal) modal.dataset.mode='';
+    closeLogActivity();
+  }
+  if(document.getElementById('view-activities')?.classList.contains('active')) loadActivitiesView();
+  if(typeof loadActivityFeed==='function') loadActivityFeed();
+  if(_cpContactId) loadContactActivities(_cpContactId);
+}
+
+// ── MANDATORY ACTIVITY LOG ON STAGE CHANGE ────────────────────
+let _pendingStageChange = null;
+
+async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage){
+  _pendingStageChange = {dealId, dealName, oldStage, newStage};
+  // Pre-fill the activity modal for this stage change
+  const sel = document.getElementById('actContact');
+  // Find contact for this deal
+  const deal = allOpportunities.find(d=>d.id===dealId);
+  const contactId = deal?.contact_id||'';
+  openLogActivity(contactId);
+  // Pre-set type and description
+  setTimeout(()=>{
+    document.getElementById('actType').value='note';
+    document.getElementById('actDescription').value=`Stage changed: ${oldStage} → ${newStage} for "${dealName}"`;
+  },100);
+  // Override save to also update deal stage
+  document.getElementById('logActivityModal').dataset.mode='stageChange';
+}
+
+// Stage change handled inside saveActivity directly
 
 </script>
-
-
-<!-- ── INVITE MEMBER MODAL ── -->
-<div class="modal-overlay" id="inviteModal" onclick="closeInviteOutside(event)">
-<div class="modal" style="max-width:460px;">
-  <button class="modal-close" onclick="closeInviteModal()">✕</button>
-  <div style="margin-bottom:20px;">
-    <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">Invite Team Member</div>
-    <div style="font-size:0.8rem;color:var(--text3);">They'll receive an email with a link to set their password and access the platform.</div>
-  </div>
-  <div class="alert" id="inviteAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;"></div>
-  <div class="fg">
-    <label class="fl">Full Name <span class="req">*</span></label>
-    <input class="fi" id="inviteName" placeholder="e.g. Sarah Chen" type="text"/>
-  </div>
-  <div class="fg">
-    <label class="fl">Email Address <span class="req">*</span></label>
-    <input class="fi" id="inviteEmail" placeholder="sarah@company.com" type="email"/>
-  </div>
-  <div class="fg">
-    <label class="fl">Role <span class="req">*</span></label>
-    <select class="fi" id="inviteRole">
-      <option value="">Select role...</option>
-      <option value="salesperson">📼 Salesperson</option>
-      <option value="manager">👑 Manager</option>
-    </select>
-  </div>
-  <div style="display:flex;gap:10px;margin-top:8px;">
-    <button class="btn btn-ghost btn-sm" onclick="closeInviteModal()" style="flex:1;">Cancel</button>
-    <button class="btn btn-primary btn-sm" id="inviteSubmitBtn" onclick="sendInvite()" style="flex:2;">
-      <span id="inviteSubmitText">Send Invite →</span>
-    </button>
-  </div>
-</div>
-</div>
 
 </body></html>
