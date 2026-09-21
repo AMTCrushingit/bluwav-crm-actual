@@ -66,10 +66,18 @@ serve(async (req) => {
     if (linkError) return new Response(JSON.stringify({ error: linkError.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
     const actionLink = linkData.properties?.action_link || ''
-    const actionUrl = new URL(actionLink)
-    const tokenHash = actionUrl.searchParams.get('token_hash')
-    const linkType = actionUrl.searchParams.get('type') || 'recovery'
-    const inviteLink = `${origin}/reset-password.html?token_hash=${tokenHash}&type=${linkType}`
+    let inviteLink = actionLink // fallback to full action link
+    try {
+      const actionUrl = new URL(actionLink)
+      const tokenHash = actionUrl.searchParams.get('token_hash')
+      const linkType = actionUrl.searchParams.get('type') || 'recovery'
+      if (tokenHash && tokenHash !== 'null') {
+        inviteLink = `${origin}/reset-password.html?token_hash=${tokenHash}&type=${linkType}`
+      }
+      // If token_hash is null, use the action_link directly (Supabase handles redirect)
+    } catch(e) {
+      inviteLink = actionLink
+    }
 
     // Send via Resend
     const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
