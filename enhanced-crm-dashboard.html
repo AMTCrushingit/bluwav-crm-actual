@@ -960,10 +960,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
     <option value="">All Types</option>
     <option value="call">📞 Call</option>
     <option value="email">📧 Email</option>
-    <option value="meeting">🤝 Meeting</option>
     <option value="note">📝 Note</option>
-    <option value="demo">💻 Demo</option>
-    <option value="follow_up">🔄 Follow-up</option>
   </select>
   <input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
 </div>
@@ -999,10 +996,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
         <option value="">Select type...</option>
         <option value="call">📞 Call</option>
         <option value="email">📧 Email</option>
-        <option value="meeting">🤝 Meeting</option>
         <option value="note">📝 Note</option>
-        <option value="demo">💻 Demo</option>
-        <option value="follow_up">🔄 Follow-up</option>
       </select>
     </div>
     <div class="fg">
@@ -5574,12 +5568,17 @@ async function loadActivitiesView(){
     // Salesperson sees only their own activities
     if(userRole==='salesperson') q = q.eq('user_id', currentUser.id);
     const {data,error} = await q;
-    if(error) throw error;
+    if(error){
+      console.error('Activities load error:', error);
+      listEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Could not load activities: ${error.message}</div>`;
+      return;
+    }
     allActivities = data||[];
     filteredActivities = [...allActivities];
     renderActivitiesList();
   }catch(e){
-    listEl.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Could not load activities.</div>';
+    console.error('Activities exception:', e);
+    listEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Error: ${e.message}</div>`;
   }
 }
 
@@ -5602,7 +5601,7 @@ function renderActivitiesList(){
   if(!listEl) return;
   if(countEl) countEl.textContent = filteredActivities.length + ' activities';
 
-  const typeIcons = {call:'📞',email:'📧',meeting:'🤝',note:'📝',demo:'💻',follow_up:'🔄',stage_change:'🔀'};
+  const typeIcons = {call:'📞',email:'📧',note:'📝',stage_change:'🔀'};
   const outcomeColors = {positive:'var(--success)',neutral:'var(--text3)',negative:'var(--error)'};
   const timeAgo = iso=>{if(!iso)return'';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<604800)return Math.floor(s/86400)+'d ago';return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 
