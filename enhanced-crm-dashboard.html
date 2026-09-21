@@ -5573,10 +5573,16 @@ async function loadActivitiesView(){
       listEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Could not load activities: ${error.message}</div>`;
       return;
     }
-    // Enrich with contact names from allCustomers (already loaded)
+    // Enrich with contact names and agent names
     allActivities = (data||[]).map(a=>{
       const contact = allCustomers.find(c=>c.id===a.contact_id);
-      return {...a, contactName: contact?.full_name||'Unknown', contactBiz: contact?.business_name||''};
+      const agent = allTeam.find(t=>t.id===a.user_id);
+      return {
+        ...a,
+        contactName: contact?.full_name||'Unknown',
+        contactBiz: contact?.business_name||'',
+        agentName: agent?.full_name||null
+      };
     });
     filteredActivities = [...allActivities];
     renderActivitiesList();
@@ -5621,6 +5627,7 @@ function renderActivitiesList(){
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
           <span style="font-size:0.82rem;font-weight:600;color:var(--text);">${a.contactName||'Unknown Contact'}</span>
           <span style="font-size:0.7rem;background:var(--navy-light);color:var(--text3);padding:1px 7px;border-radius:100px;">${(a.type||'').replace('_',' ')}</span>
+          ${(userRole==='manager'||userRole==='admin')&&a.agentName?`<span style="font-size:0.7rem;color:var(--gold);font-weight:600;">by ${a.agentName}</span>`:''}
           ${a.outcome?`<span style="font-size:0.7rem;color:${outcomeColors[a.outcome]||'var(--text3)'};">${a.outcome==='positive'?'✅':a.outcome==='negative'?'❌':'➡️'} ${a.outcome}</span>`:''}
         </div>
         <div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">${a.title||a.description||''}</div>
