@@ -2021,10 +2021,11 @@ async function loadLeaderboard(){
           name:p.full_name||'Agent',
           opps:allDealsLb.filter(d=>d.agent_id===p.id).length,
           won:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
-          val:allDealsLb.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
+          val:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').reduce((s,d)=>s+(d.deal_value||d.value||0),0),
+          pipeline:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()!=='won'&&(d.stage||'').toLowerCase()!=='lost').reduce((s,d)=>s+(d.deal_value||d.value||0),0),
           color:getColor(p.full_name||p.id),
           isMe: p.id===currentUser?.id
-        })).sort((a,b)=>b.val-a.val);
+        })).sort((a,b)=>b.val-a.val||b.pipeline-a.pipeline);
     }
   }catch(e){ console.warn('Leaderboard:', e.message); }
 
