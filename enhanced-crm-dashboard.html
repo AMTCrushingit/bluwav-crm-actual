@@ -5629,9 +5629,10 @@ function openLogActivity(contactId=''){
   // Populate contact dropdown
   const sel = document.getElementById('actContact');
   if(sel){
+    // allCustomers is already filtered by RLS for salespersons
+    const contacts = allCustomers.length ? allCustomers : [];
     sel.innerHTML = '<option value="">Select contact...</option>' +
-      allCustomers.filter(c=>userRole!=='salesperson'||c.user_id===currentUser?.id)
-        .map(c=>`<option value="${c.id}" ${c.id===contactId?'selected':''}>${c.full_name||'—'}${c.business_name?' — '+c.business_name:''}</option>`).join('');
+      contacts.map(ct=>`<option value="${ct.id}" ${ct.id===contactId?'selected':''}>${ct.full_name||'—'}${ct.business_name?' — '+ct.business_name:''}</option>`).join('');
   }
   document.getElementById('actType').value='';
   document.getElementById('actDescription').value='';
@@ -5646,40 +5647,48 @@ function closeLogActivity(){
 }
 
 async function saveActivity(){
+  const modal = document.getElementById('logActivityModal');
+  const isStageChange = modal?.dataset.mode==='stageChange' && _pendingStageChange;
   const contactId = document.getElementById('actContact').value;
   const type = document.getElementById('actType').value;
   const description = document.getElementById('actDescription').value.trim();
-  const outcome = document.getElementById('actOutcome').value;
-  const nextAction = document.getElementById('actNextAction').value.trim();
+  const outcome = document.getElementById('actOutcome').value||'';
+  const nextAction = document.getElementById('actNextAction').value.trim()||'';
   const alertEl = document.getElementById('activityAlert');
 
   if(!contactId){ alertEl.textContent='Please select a contact.'; alertEl.style.display='block'; return; }
   if(!type){ alertEl.textContent='Please select an activity type.'; alertEl.style.display='block'; return; }
-  if(!description){ alertEl.textContent='Please enter a description.'; alertEl.style.display='block'; return; }
+  if(!description){ alertEl.textContent=isStageChange?'Please describe why the stage changed.':'Please enter a description.'; alertEl.style.display='block'; return; }
 
-  // Build title from type + description
   const typeLabel = type.replace('_',' ').replace(/\b\w/g,l=>l.toUpperCase());
-  const activity = {
+  const {error} = await db.from('activities').insert({
     contact_id: contactId,
     user_id: currentUser?.id,
     created_by: currentUser?.id,
     type,
-    title: typeLabel + ': ' + description.substring(0,80),
-    description: description + (outcome ? ' | Outcome: '+outcome : '') + (nextAction ? ' | Next: '+nextAction : ''),
+    title: typeLabel+': '+description.substring(0,80),
+    description: description+(outcome?' | Outcome: '+outcome:'')+(nextAction?' | Next: '+nextAction:''),
     completed: true,
     created_at: new Date().toISOString()
-  };
-
-  const {error} = await db.from('activities').insert(activity);
+  });
   if(error){ alertEl.textContent='Error: '+error.message; alertEl.style.display='block'; return; }
 
-  showToast('Activity logged ✓','success');
-  closeLogActivity();
-  // Refresh activities view if open
+  if(isStageChange){
+    const {error:dealErr} = await db.from('deals').update({stage:_pendingStageChange.newStage}).eq('id',_pendingStageChange.dealId);
+    if(dealErr){ alertEl.textContent='Stage update error: '+dealErr.message; alertEl.style.display='block'; return; }
+    showToast('Stage updated & activity logged ✓','success');
+    _pendingStageChange=null;
+    if(modal) modal.dataset.mode='';
+    closeLogActivity();
+    await loadData();
+    if(typeof renderPipeline==='function') renderPipeline();
+  } else {
+    showToast('Activity logged ✓','success');
+    if(modal) modal.dataset.mode='';
+    closeLogActivity();
+  }
   if(document.getElementById('view-activities')?.classList.contains('active')) loadActivitiesView();
-  // Refresh activity feed on dashboard
   if(typeof loadActivityFeed==='function') loadActivityFeed();
-  // Refresh contact profile if open
   if(_cpContactId) loadContactActivities(_cpContactId);
 }
 
@@ -5703,48 +5712,7 @@ async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage
   document.getElementById('logActivityModal').dataset.mode='stageChange';
 }
 
-// Override saveActivity to handle stage change mode
-const _origSaveActivity = saveActivity;
-async function saveActivity(){
-  const modal = document.getElementById('logActivityModal');
-  if(modal?.dataset.mode==='stageChange' && _pendingStageChange){
-    const contactId = document.getElementById('actContact').value;
-    const type = document.getElementById('actType').value;
-    const description = document.getElementById('actDescription').value.trim();
-    const alertEl = document.getElementById('activityAlert');
-    if(!contactId){ alertEl.textContent='Please select a contact.'; alertEl.style.display='block'; return; }
-    if(!type){ alertEl.textContent='Please select an activity type.'; alertEl.style.display='block'; return; }
-    if(!description){ alertEl.textContent='Please describe why the stage changed.'; alertEl.style.display='block'; return; }
-
-    // Save activity
-    const typeLabel2 = type.replace('_',' ').replace(/\b\w/g,l=>l.toUpperCase());
-    const outcome2 = document.getElementById('actOutcome').value||'';
-    const nextAction2 = document.getElementById('actNextAction').value.trim()||'';
-    const {error:actErr} = await db.from('activities').insert({
-      contact_id:contactId, user_id:currentUser?.id, created_by:currentUser?.id,
-      type, title: typeLabel2+': '+description.substring(0,80),
-      description: description+(outcome2?' | Outcome: '+outcome2:'')+(nextAction2?' | Next: '+nextAction2:''),
-      completed:true, created_at:new Date().toISOString()
-    });
-    if(actErr){ alertEl.textContent='Error: '+actErr.message; alertEl.style.display='block'; return; }
-
-    // Now update deal stage
-    const {error:dealErr} = await db.from('deals').update({stage:_pendingStageChange.newStage}).eq('id',_pendingStageChange.dealId);
-    if(dealErr){ alertEl.textContent='Stage update error: '+dealErr.message; alertEl.style.display='block'; return; }
-
-    showToast('Stage updated & activity logged ✓','success');
-    modal.dataset.mode='';
-    _pendingStageChange=null;
-    closeLogActivity();
-    await loadData();
-    if(typeof renderPipeline==='function') renderPipeline();
-    if(_cpContactId) loadContactActivities(_cpContactId);
-    if(typeof loadActivityFeed==='function') loadActivityFeed();
-  } else {
-    modal.dataset.mode='';
-    await _origSaveActivity();
-  }
-}
+// Stage change handled inside saveActivity directly
 
 </script>
 
