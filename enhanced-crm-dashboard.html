@@ -1303,6 +1303,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </select>
 <input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel"/>
 </div>
+<div id="phoneAreaWarn" style="display:none;font-size:0.75rem;color:#F59E0B;margin-top:4px;padding:4px 8px;background:rgba(245,158,11,0.08);border-radius:6px;border:1px solid rgba(245,158,11,0.2);"></div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
 <div class="fg-row">
@@ -2974,6 +2975,43 @@ function formatPhoneInput(input){
   if(v.length>=6) v='('+v.substring(0,3)+') '+v.substring(3,6)+'-'+v.substring(6);
   else if(v.length>=3) v='('+v.substring(0,3)+') '+v.substring(3);
   input.value=v;
+  // Soft area code validation
+  validateAreaCode(v.replace(/\D/g,''));
+}
+
+// Area code map — first 3 digits → expected country code
+const _areaCodeMap = {
+  '868':'+1868','876':'876','246':'+1246','758':'+1758','767':'+1767',
+  '784':'+1784','473':'+1473','268':'+1268','721':'+1721','869':'+1869',
+  '664':'+1664','441':'+1441','345':'+1345','284':'+1284','340':'+1340',
+  // Canada area codes
+  '416':'+1','647':'+1','437':'+1','905':'+1','289':'+1','365':'+1',
+  '519':'+1','613':'+1','343':'+1','705':'+1','249':'+1','807':'+1',
+  '226':'+1','548':'+1','604':'+1','778':'+1','250':'+1','236':'+1',
+  '587':'+1','403':'+1','780':'+1','306':'+1','639':'+1','204':'+1',
+  '431':'+1','902':'+1','782':'+1','506':'+1','709':'+1','867':'+1',
+};
+
+function validateAreaCode(digits){
+  const warn = document.getElementById('phoneAreaWarn');
+  if(!warn || digits.length < 3) { if(warn) warn.style.display='none'; return; }
+  const area = digits.substring(0,3);
+  const cc = document.getElementById('mc-phone-cc')?.value||'+1';
+  const expected = _areaCodeMap[area];
+  if(expected && expected !== cc){
+    const countryNames = {
+      '+1868':'Trinidad & Tobago','+1876':'Jamaica','+1246':'Barbados',
+      '+1758':'St. Lucia','+1':'Canada / USA','+1767':'Dominica',
+      '+1784':'St. Vincent','+1473':'Grenada','+1268':'Antigua',
+      '+1721':'Sint Maarten','+1869':'St. Kitts','+1664':'Montserrat',
+      '+1441':'Bermuda','+1345':'Cayman Islands','+1284':'BVI','+1340':'USVI'
+    };
+    const expectedName = countryNames[expected]||expected;
+    warn.textContent = '⚠️ Area code '+area+' is typically '+expectedName+'. Please verify the country code.';
+    warn.style.display='block';
+  } else {
+    warn.style.display='none';
+  }
 }
 
 function getFullPhone(){
