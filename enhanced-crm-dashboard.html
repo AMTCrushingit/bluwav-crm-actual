@@ -5566,10 +5566,10 @@ async function loadActivitiesView(){
 
   try{
     let q = db.from('activities')
-      .select('*,contacts(full_name,business_name)')
+      .select('id,contact_id,type,title,description,created_at,user_id,contacts(full_name,business_name)')
       .order('created_at',{ascending:false})
       .limit(100);
-    // Salesperson sees only their own contacts' activities
+    // Salesperson sees only their own activities
     if(userRole==='salesperson') q = q.eq('user_id', currentUser.id);
     const {data,error} = await q;
     if(error) throw error;
@@ -5618,7 +5618,7 @@ function renderActivitiesList(){
           <span style="font-size:0.7rem;background:var(--navy-light);color:var(--text3);padding:1px 7px;border-radius:100px;">${(a.type||'').replace('_',' ')}</span>
           ${a.outcome?`<span style="font-size:0.7rem;color:${outcomeColors[a.outcome]||'var(--text3)'};">${a.outcome==='positive'?'✅':a.outcome==='negative'?'❌':'➡️'} ${a.outcome}</span>`:''}
         </div>
-        <div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">${a.description||''}</div>
+        <div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">${a.title||a.description||''}</div>
         ${a.next_action?`<div style="font-size:0.75rem;color:var(--cyan);">→ ${a.next_action}</div>`:''}
       </div>
       <div style="font-size:0.72rem;color:var(--text3);white-space:nowrap;flex-shrink:0;">${timeAgo(a.created_at)}</div>
@@ -5657,13 +5657,16 @@ async function saveActivity(){
   if(!type){ alertEl.textContent='Please select an activity type.'; alertEl.style.display='block'; return; }
   if(!description){ alertEl.textContent='Please enter a description.'; alertEl.style.display='block'; return; }
 
+  // Build title from type + description
+  const typeLabel = type.replace('_',' ').replace(/\b\w/g,l=>l.toUpperCase());
   const activity = {
     contact_id: contactId,
     user_id: currentUser?.id,
+    created_by: currentUser?.id,
     type,
-    description,
-    outcome: outcome||null,
-    next_action: nextAction||null,
+    title: typeLabel + ': ' + description.substring(0,80),
+    description: description + (outcome ? ' | Outcome: '+outcome : '') + (nextAction ? ' | Next: '+nextAction : ''),
+    completed: true,
     created_at: new Date().toISOString()
   };
 
@@ -5714,11 +5717,14 @@ async function saveActivity(){
     if(!description){ alertEl.textContent='Please describe why the stage changed.'; alertEl.style.display='block'; return; }
 
     // Save activity
+    const typeLabel2 = type.replace('_',' ').replace(/\b\w/g,l=>l.toUpperCase());
+    const outcome2 = document.getElementById('actOutcome').value||'';
+    const nextAction2 = document.getElementById('actNextAction').value.trim()||'';
     const {error:actErr} = await db.from('activities').insert({
-      contact_id:contactId, user_id:currentUser?.id, type, description,
-      outcome:document.getElementById('actOutcome').value||null,
-      next_action:document.getElementById('actNextAction').value.trim()||null,
-      created_at:new Date().toISOString()
+      contact_id:contactId, user_id:currentUser?.id, created_by:currentUser?.id,
+      type, title: typeLabel2+': '+description.substring(0,80),
+      description: description+(outcome2?' | Outcome: '+outcome2:'')+(nextAction2?' | Next: '+nextAction2:''),
+      completed:true, created_at:new Date().toISOString()
     });
     if(actErr){ alertEl.textContent='Error: '+actErr.message; alertEl.style.display='block'; return; }
 
