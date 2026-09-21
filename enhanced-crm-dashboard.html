@@ -3919,31 +3919,22 @@ async function sendEmailFromModal(){
   const senderName = (document.getElementById('sidebarName')?.textContent||'BluWav Team').trim();
 
   try {
-    // Send via Resend API
-    const res = await fetch('https://api.resend.com/emails', {
+    // Send via Supabase Edge Function (avoids CORS)
+    const { data:{ session } } = await db.auth.getSession();
+    if(!session) throw new Error('Not authenticated');
+
+    const res = await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/send-email', {
       method: 'POST',
       headers: {
-        'Authorization': 'Bearer re_K7sfDh1A_GenAcFT2vUDfU2Ey68ckh77w',
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'
       },
-      body: JSON.stringify({
-        from: `${senderName} <info@bluwavgrowth.com>`,
-        to: [to],
-        reply_to: 'info@bluwavgrowth.com',
-        subject: subject,
-        html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1a1a1a;">
-          ${message.replace(/\n/g,'<br/>')}
-          <hr style="border:none;border-top:1px solid #eee;margin:24px 0;"/>
-          <p style="font-size:12px;color:#999;">Sent via BluWav CRM — <a href="https://www.bluwavgrowth.com" style="color:#00C8E0;">bluwavgrowth.com</a></p>
-        </div>`,
-        text: message
-      })
+      body: JSON.stringify({ to, subject, message, sender_name: senderName })
     });
 
-    if(!res.ok){
-      const err = await res.json();
-      throw new Error(err.message||'Email failed');
-    }
+    let json; try{ json=await res.json(); }catch(e){ json={}; }
+    if(!res.ok) throw new Error(json.error||`Send failed (${res.status})`);
 
     // Log to email_log
     try {
