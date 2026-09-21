@@ -2157,6 +2157,7 @@ function renderCustomersTable(){
         <button class="btn btn-ghost btn-sm" onclick="emailContact('${c.id}')" title="Email">📧</button>
         <button class="btn btn-ghost btn-sm" onclick="whatsappContact('${c.id}')" title="${(c.phone||c.whatsapp)?'WhatsApp':'No phone number'}" style="color:#25D366;opacity:${(c.phone||c.whatsapp)?'1':'0.3'};cursor:${(c.phone||c.whatsapp)?'pointer':'not-allowed'};">📱</button>
         <button class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
+        <button class="btn btn-ghost btn-sm" onclick="openLogActivity('${c.id}')" title="Log Activity" style="color:var(--cyan);">📝</button>
         <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
       </div></td>
     </tr>`;
@@ -5230,6 +5231,7 @@ async function saveProfileSettings(){
 <div class="modal-footer">
 <div id="editContactError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
 <button class="btn btn-ghost" onclick="closeModal('editContact')">Cancel</button>
+<button class="btn btn-ghost btn-sm" onclick="closeModal('editContact');openLogActivity(document.getElementById('ec-id')?.value||'')" style="color:var(--cyan);">📝 Log Activity</button>
 <button class="btn btn-primary" onclick="saveEditContact()">Save Changes</button>
 </div>
 </div>
