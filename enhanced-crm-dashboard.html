@@ -2129,8 +2129,11 @@ function renderCustomersTable(){
     const status=c.pipeline_status||c.status||'Lead';
     const badge=statusBadge[status]||'badge-muted';
     const date=c.created_at?new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
-    const val=c.deal_value||0;
-    const valColor=status==='Won'?'var(--success)':val>=10000?'var(--cyan)':'var(--text3)';
+    // Calculate live opportunity value from allOpportunities (not stale contact.deal_value)
+    const contactOpps = allOpportunities.filter(d=>d.contact_id===c.id);
+    const val = contactOpps.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
+    const wonVal = contactOpps.filter(d=>(d.stage||'').toLowerCase()==='won').reduce((s,d)=>s+(d.deal_value||d.value||0),0);
+    const valColor = wonVal>0?'var(--success)':val>=10000?'var(--cyan)':val>0?'var(--text2)':'var(--text3)';
     return `<tr>
       <td><input type="checkbox"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
@@ -2148,7 +2151,7 @@ function renderCustomersTable(){
         </select>
       </td>
       <td style="color:var(--text3);font-size:0.75rem;">${date}</td>
-      <td style="color:${valColor};font-weight:600;">${val?fmt(val):'—'}</td>
+      <td style="color:${valColor};font-weight:600;" title="${wonVal>0?'Won: '+fmt(wonVal)+(val-wonVal>0?' | Pipeline: '+fmt(val-wonVal):''):'Pipeline: '+fmt(val)}">${val?fmt(val):'—'}${wonVal>0?'<span style="font-size:0.65rem;color:var(--success);margin-left:4px;">✓</span>':''}</td>
       <td><div style="display:flex;gap:4px;">
         <button class="btn btn-ghost btn-sm" onclick="emailContact('${c.id}')" title="Email">📧</button>
         <button class="btn btn-ghost btn-sm" onclick="whatsappContact('${c.id}')" title="${(c.phone||c.whatsapp)?'WhatsApp':'No phone number'}" style="color:#25D366;opacity:${(c.phone||c.whatsapp)?'1':'0.3'};cursor:${(c.phone||c.whatsapp)?'pointer':'not-allowed'};">📱</button>
