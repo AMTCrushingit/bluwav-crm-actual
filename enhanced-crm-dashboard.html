@@ -2979,20 +2979,21 @@ function formatPhoneInput(input){
 function getFullPhone(){
   const cc = document.getElementById('mc-phone-cc')?.value||'+1';
   let raw = (document.getElementById('mc-phone')?.value||'').trim();
-  // Strip all non-digits
+  // Strip all non-digits from what user typed
   let num = raw.replace(/\D/g,'');
   if(!num) return null;
-  // Strip country code prefix if user already included it
-  // e.g. cc='+1868', num='18685551234' → strip leading '1868'
+  // Get country code digits only (e.g. '+1868' → '1868')
   const ccDigits = cc.replace(/\D/g,'');
-  if(ccDigits && num.startsWith(ccDigits)){
-    num = num.substring(ccDigits.length);
-  }
-  // Also handle if they typed the + version
-  if(num.startsWith(ccDigits.replace(/^0+/,''))){
-    // double check length — if stripping makes it too short, don't strip
-    const stripped = num.substring(ccDigits.length);
-    if(stripped.length >= 7) num = stripped;
+  // Remove country code prefix if user already typed it
+  // Try longest match first, then progressively shorter
+  if(ccDigits) {
+    for(let len = ccDigits.length; len >= 1; len--) {
+      const prefix = ccDigits.substring(0, len);
+      if(num.startsWith(prefix) && (num.length - len) >= 7) {
+        num = num.substring(len);
+        break;
+      }
+    }
   }
   return cc + num;
 }
