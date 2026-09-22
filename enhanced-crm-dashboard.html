@@ -1092,20 +1092,37 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <!-- Security tab -->
 <div id="stab-content-security" style="display:none;">
+<!-- Change Password -->
+<div class="panel" style="margin-bottom:16px;">
+<div class="panel-hd"><div class="panel-title">🔑 Change Password</div><div class="panel-sub">Update your account password</div></div>
+<div class="panel-body" style="display:flex;flex-direction:column;gap:14px;max-width:480px;">
+<div class="fg"><label class="fl">Current Password</label><input class="fi" id="settingsCurrentPw" placeholder="Enter current password" type="password"/></div>
+<div class="fg"><label class="fl">New Password</label><input class="fi" id="settingsNewPw" placeholder="Min 8 characters" type="password" oninput="checkSecurityPwMatch()"/></div>
+<div class="fg"><label class="fl">Confirm New Password</label><input class="fi" id="settingsConfirmPw" placeholder="Repeat new password" type="password" oninput="checkSecurityPwMatch()"/>
+<div id="securityPwMatch" style="font-size:0.75rem;margin-top:4px;height:16px;"></div>
+</div>
+<button class="btn btn-primary btn-sm" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
+</div>
+</div>
+<!-- Security Settings -->
 <div class="panel">
-<div class="panel-hd"><div class="panel-title">Security Settings</div></div>
-<div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+<div class="panel-hd"><div class="panel-title">🛡️ Security Settings</div></div>
+<div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Two-Factor Authentication</div><div style="font-size:0.72rem;color:var(--text3);">Add an extra layer of security to your account</div></div>
-<span class="badge badge-muted">Not configured</span>
+<span class="badge badge-muted">Coming soon</span>
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Session Timeout</div><div style="font-size:0.72rem;color:var(--text3);">Auto-logout after 10 minutes of inactivity</div></div>
-<span class="badge badge-green">Active</span>
+<span class="badge badge-cyan">Active</span>
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Login Notifications</div><div style="font-size:0.72rem;color:var(--text3);">Email alert on new login</div></div>
 <span class="badge badge-muted">Coming soon</span>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
+<div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Current Session</div><div style="font-size:0.72rem;color:var(--text3);" id="sessionInfo">Loading...</div></div>
+<button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
 </div>
 </div>
 </div>
@@ -1113,13 +1130,22 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- Audit/Access Log tab -->
 <div id="stab-content-audit" style="display:none;">
 <div class="panel">
-<div class="panel-hd"><div class="panel-title">📋 Access &amp; Activity Log</div><div class="panel-sub">Who accessed the system and when</div></div>
+<div class="panel-hd">
+  <div><div class="panel-title">📋 Access &amp; Activity Log</div><div class="panel-sub">Login history and system activity</div></div>
+  <button class="btn btn-ghost btn-sm" onclick="loadAuditLog()">↻ Refresh</button>
+</div>
 <div style="overflow-x:auto;">
-<table><thead><tr>
-<th>User</th><th>Action</th><th>Details</th><th>Time</th>
-</tr></thead><tbody id="auditLogBody">
-<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading audit log...</td></tr>
-</tbody></table>
+<table style="width:100%;">
+<thead><tr>
+<th style="width:25%;">User</th>
+<th style="width:20%;">Action</th>
+<th style="width:35%;">Details</th>
+<th style="width:20%;">Time</th>
+</tr></thead>
+<tbody id="auditLogBody">
+<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading...</td></tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -3239,6 +3265,8 @@ showView = function(name){
 async function loadAuditLog(){
   const tbody = document.getElementById('auditLogBody');
   if(!tbody) return;
+  tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading...</td></tr>';
+  if(!tbody) return;
   try{
     let auditQuery = db.from('audit_logs')
       .select('*,profiles(full_name)')
@@ -3290,6 +3318,7 @@ function switchSettingsTab(tab, el){
     loadTeamMembers();
   }
   if(tab==='audit') try{loadAuditLog();}catch(e){}
+  if(tab==='security') try{loadSessionInfo();}catch(e){}
 }
 
 async function loadTeamMembers(){
@@ -5877,6 +5906,20 @@ async function deleteTeamMember(id,name){
     showToast(`${name} removed`,'success');
     loadTeamMembers();
   }catch(e){showToast('Could not remove: '+e.message,'');}
+}
+
+
+// Load session info when security tab opens
+async function loadSessionInfo(){
+  const el = document.getElementById('sessionInfo');
+  if(!el) return;
+  try{
+    const {data:{session}} = await db.auth.getSession();
+    if(session){
+      const loginTime = new Date(session.user.last_sign_in_at||Date.now());
+      el.textContent = 'Logged in since ' + loginTime.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    }
+  }catch(e){}
 }
 
 </script>
