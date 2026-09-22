@@ -1732,6 +1732,9 @@ async function initDashboard(){
     const billingNav=document.getElementById('nav-billing');
     if(billingNav) billingNav.style.display='none';
     // Hide Team and Access Log settings tabs for salesperson
+    // Show invite button for managers when settings loads
+    const invBtnS=document.getElementById('inviteTeamBtn');
+    if(invBtnS&&(userRole==='manager'||userRole==='admin')) invBtnS.style.display='inline-flex';
     const stabTeam=document.getElementById('stab-team');
     if(stabTeam) stabTeam.style.display='none';
     const stabAudit=document.getElementById('stab-audit');
@@ -3270,7 +3273,12 @@ function switchSettingsTab(tab, el){
   if(selected)selected.style.display='block';
   if(el)el.classList.add('active');
   // Load data for tab
-  if(tab==='team') loadTeamMembers();
+  if(tab==='team'){
+    // Show invite button immediately for managers
+    const invBtn=document.getElementById('inviteTeamBtn');
+    if(invBtn&&(userRole==='manager'||userRole==='admin')) invBtn.style.display='inline-flex';
+    loadTeamMembers();
+  }
   if(tab==='audit') try{loadAuditLog();}catch(e){}
 }
 
