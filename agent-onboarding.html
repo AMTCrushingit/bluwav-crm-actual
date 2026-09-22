@@ -151,28 +151,37 @@
 <link rel="stylesheet" href="https://www.bluwavcrm.com/bluwav-shared.css"/>
 
 
+
 <script>
 if(window.self !== window.top){
   document.addEventListener('DOMContentLoaded', function(){
     // Hide sidebar and topbar
-    document.querySelectorAll('.sidebar, .topbar, #sidebar, .collapse-btn').forEach(el => {
+    document.querySelectorAll('.sidebar, .topbar, #sidebar, .collapse-btn, .sidebar-logo').forEach(el => {
       if(el) el.style.display = 'none';
     });
-    // Expand main content to full width
+    // Remove sidebar margin from main content
     const main = document.getElementById('mainContent');
     if(main){
       main.style.marginLeft = '0';
       main.style.width = '100%';
-      main.style.height = '100vh';
-      main.style.overflow = 'auto';
+      main.style.maxWidth = '100%';
     }
+    // Also target .main class directly
+    document.querySelectorAll('.main').forEach(el => {
+      el.style.marginLeft = '0';
+      el.style.width = '100%';
+    });
     // Fix body
     document.body.style.overflow = 'auto';
-    document.body.style.height = 'auto';
     document.body.style.minHeight = '100vh';
+    // Add padding to content since topbar is hidden
+    document.querySelectorAll('.content').forEach(el => {
+      el.style.paddingTop = '24px';
+    });
   });
 }
 </script>
+
 
 </head>
 <body>
