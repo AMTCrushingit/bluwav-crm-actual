@@ -1669,6 +1669,16 @@ async function initDashboard(){
     profile = {full_name:autoName,role:autoRole};
   }
 
+  // Update last_seen immediately on login
+  try{
+    await db.from('profiles').update({
+      last_seen: new Date().toISOString()
+    }).eq('id', currentUser.id);
+  }catch(e){ console.warn('last_seen update:', e.message); }
+  // Start presence heartbeat
+  if(typeof startPresence==='function') startPresence();
+
+
   const dbRole = (profile.role||'salesperson').toLowerCase();
   if(dbRole==='owner'||dbRole==='super_admin'){
     userRole='owner';
