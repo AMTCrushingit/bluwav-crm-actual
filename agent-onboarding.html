@@ -3,6 +3,15 @@
 
 <html lang="en">
 <head>
+
+<script>
+// Bypass client access gate when loaded inside iframe from main dashboard
+if(window.self !== window.top){
+  // Set gate flag immediately before any other scripts run
+  try{ sessionStorage.setItem('bw_gate_ok','1'); }catch(e){}
+}
+</script>
+
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>BluWav CRM — Agent Onboarding</title>
@@ -39,7 +48,7 @@
     .user-info{flex:1;min-width:0;}.user-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.user-role{font-size:11px;color:var(--text3);}
     .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;transition:margin-left 0.3s;}
     .main.expanded{margin-left:60px;}
-    .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;width:100%;}
+    .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
     .topbar-left h1{font-size:18px;font-weight:700;}.topbar-left .breadcrumb{font-size:12px;color:var(--text3);}
     .breadcrumb a{color:var(--cyan);text-decoration:none;}
     .topbar-right{display:flex;align-items:center;gap:10px;}
@@ -149,40 +158,6 @@
     @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0!important;}.type-grid{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}}
   </style>
 <link rel="stylesheet" href="https://www.bluwavcrm.com/bluwav-shared.css"/>
-
-
-
-<script>
-if(window.self !== window.top){
-  document.addEventListener('DOMContentLoaded', function(){
-    // Hide sidebar and topbar
-    document.querySelectorAll('.sidebar, .topbar, #sidebar, .collapse-btn, .sidebar-logo').forEach(el => {
-      if(el) el.style.display = 'none';
-    });
-    // Remove sidebar margin from main content
-    const main = document.getElementById('mainContent');
-    if(main){
-      main.style.marginLeft = '0';
-      main.style.width = '100%';
-      main.style.maxWidth = '100%';
-    }
-    // Also target .main class directly
-    document.querySelectorAll('.main').forEach(el => {
-      el.style.marginLeft = '0';
-      el.style.width = '100%';
-    });
-    // Fix body
-    document.body.style.overflow = 'auto';
-    document.body.style.minHeight = '100vh';
-    // Add padding to content since topbar is hidden
-    document.querySelectorAll('.content').forEach(el => {
-      el.style.paddingTop = '24px';
-    });
-  });
-}
-</script>
-
-
 </head>
 <body>
 <!-- ══ SIDEBAR ══ -->
@@ -429,7 +404,7 @@ function renderStepAgreement(){
         <h4>BluWav Growth — Business Development Partner Agreement</h4>
         <p>This Business Development Partner Agreement ("Agreement") is entered into between BluWav Growth ("Company") and the individual identified above ("Business Development Partner").</p>
         <h4>1. Commission Structure</h4>
-        <p>All partners earn 20% commission on Growth package setup fees (Launch $1,200, Momentum $2,500, Accelerate $4,500+) and 20% on CRM monthly recurring revenue for the first 3 months per client. CRM setup fees are not commissionable. Partners who secure 3 active CRM clients unlock a 25% commission rate.</p>
+        <p>All partners earn 20% commission on Growth package setup fees (Ripple $1,200, Current $2,500, Surge $4,500+) and 20% on CRM monthly recurring revenue for the first 3 months per client. CRM setup fees are not commissionable. Partners who secure 3 active CRM clients unlock a 25% commission rate.</p>
         <h4>2. Partner Responsibilities</h4>
         <p>The Business Development Partner agrees to: represent BluWav Growth honestly and professionally at all times; use only approved pitch materials, pricing, and service descriptions; submit all leads through the agreed tracking method; not make promises or guarantees beyond what is stated in official materials; maintain confidentiality of all BluWav Growth business information.</p>
         <h4>3. Payment Terms</h4>
@@ -470,9 +445,9 @@ function renderStepCompensation(){
       <table class="comm-table">
         <thead><tr><th>Product</th><th>Price</th><th>Your Commission (20%)</th><th>Unlocked (25%)</th></tr></thead>
         <tbody>
-          <tr><td>🌊 BluWav Launch</td><td>$1,200 setup</td><td style="color:var(--green);font-weight:600;">$240</td><td style="color:var(--gold);font-weight:600;">$300</td></tr>
-          <tr><td>⚡ BluWav Momentum</td><td>$2,500 setup</td><td style="color:var(--green);font-weight:600;">$500</td><td style="color:var(--gold);font-weight:600;">$625</td></tr>
-          <tr><td>🚀 BluWav Accelerate</td><td>$4,500+ setup</td><td style="color:var(--green);font-weight:600;">$900+</td><td style="color:var(--gold);font-weight:600;">$1,125+</td></tr>
+          <tr><td>🌊 BluWav Ripple</td><td>$1,200 setup</td><td style="color:var(--green);font-weight:600;">$240</td><td style="color:var(--gold);font-weight:600;">$300</td></tr>
+          <tr><td>⚡ BluWav Current</td><td>$2,500 setup</td><td style="color:var(--green);font-weight:600;">$500</td><td style="color:var(--gold);font-weight:600;">$625</td></tr>
+          <tr><td>🚀 BluWav Surge</td><td>$4,500+ setup</td><td style="color:var(--green);font-weight:600;">$900+</td><td style="color:var(--gold);font-weight:600;">$1,125+</td></tr>
           <tr><td>🔧 Maintenance</td><td>$59/mo</td><td style="color:var(--green);font-weight:600;">$9.80/mo ×3</td><td style="color:var(--gold);font-weight:600;">$12.25/mo ×3</td></tr>
           <tr><td>💼 CRM Lite</td><td>$99/mo</td><td style="color:var(--green);font-weight:600;">$19.80/mo ×3</td><td style="color:var(--gold);font-weight:600;">$24.75/mo ×3</td></tr>
           <tr><td>🖤 CRM Premium</td><td>$179/mo</td><td style="color:var(--green);font-weight:600;">$35.80/mo ×3</td><td style="color:var(--gold);font-weight:600;">$44.75/mo ×3</td></tr>
@@ -504,7 +479,7 @@ function renderStepCompensation(){
 
 function renderStepTraining(){
   const modules=[
-    {id:'t1',icon:'🌊',title:'BluWav Growth Products & Pricing',sub:'Learn Launch, Momentum, Accelerate + CRM packages',time:'15 mins'},
+    {id:'t1',icon:'🌊',title:'BluWav Growth Products & Pricing',sub:'Learn Ripple, Current, Surge + CRM packages',time:'15 mins'},
     {id:'t2',icon:'💬',title:'Sales Script & Pitch Techniques',sub:'Opening, discovery, pitch, objection handling',time:'20 mins'},
     {id:'t3',icon:'📋',title:'Using BluWav CRM',sub:'Customers, deals, pipeline, activities',time:'15 mins'},
     {id:'t4',icon:'🎯',title:'Lead Submission Process',sub:'How to submit leads and track commissions',time:'10 mins'},
@@ -558,7 +533,7 @@ function renderStepActivation(){
 
       <div style="background:rgba(0,194,209,0.06);border:1px solid rgba(0,194,209,0.15);border-radius:12px;padding:20px;margin-bottom:24px;">
         <div style="font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:8px;">Your First Deal Target</div>
-        <div style="font-size:13px;color:var(--text2);">Close your first Launch deal ($1,200) and earn <strong style="color:var(--green);">$240</strong> commission. Then aim for Momentum ($2,500) for <strong style="color:var(--green);">$500</strong>.</div>
+        <div style="font-size:13px;color:var(--text2);">Close your first Ripple deal ($1,200) and earn <strong style="color:var(--green);">$240</strong> commission. Then aim for Current ($2,500) for <strong style="color:var(--green);">$500</strong>.</div>
       </div>
 
       <div style="display:flex;gap:12px;justify-content:center;">

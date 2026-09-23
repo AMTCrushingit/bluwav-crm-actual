@@ -561,15 +561,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Agent Dashboard" id="nav-agent-dashboard" onclick="showView('agent-dashboard')" style="cursor:pointer;">
+<a class="ni" data-tooltip="Agent Dashboard" id="nav-agent-dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" style="text-decoration:none;">
 <span class="ni-icon">🏆</span>
 <span class="nav-text">Agent Dashboard</span>
 </a>
-<a class="ni" data-tooltip="Commission Calculator" id="nav-commission" onclick="showView('commission')" style="cursor:pointer;">
+<a class="ni" data-tooltip="Commission Calculator" id="nav-commission" href="https://www.bluwavcrm.com/commission-calculator.html" style="text-decoration:none;">
 <span class="ni-icon">💰</span>
 <span class="nav-text" style="color:var(--gold);">Commission Calc</span>
 </a>
-<a class="ni" data-tooltip="Onboarding" id="nav-onboarding" onclick="showView('onboarding')" style="cursor:pointer;">
+<a class="ni" data-tooltip="Onboarding" id="nav-onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" style="text-decoration:none;">
 <span class="ni-icon">🚀</span>
 <span class="nav-text">Onboarding</span>
 </a>
@@ -589,7 +589,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="avatar" id="sidebarAvatar">—</div>
 <div class="user-info">
 <div class="user-name" id="sidebarName">Loading...</div>
-<div class="user-role-txt" id="sidebarRole" style="display:none;">—</div>
+<div class="user-role-txt" id="sidebarRole">—</div>
 <div class="role-badge" id="roleBadge"></div>
 </div>
 </div>
@@ -1092,37 +1092,20 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <!-- Security tab -->
 <div id="stab-content-security" style="display:none;">
-<!-- Change Password -->
-<div class="panel" style="margin-bottom:16px;">
-<div class="panel-hd"><div class="panel-title">🔑 Change Password</div><div class="panel-sub">Update your account password</div></div>
-<div class="panel-body" style="display:flex;flex-direction:column;gap:14px;max-width:480px;">
-<div class="fg"><label class="fl">Current Password</label><input class="fi" id="settingsCurrentPw" placeholder="Enter current password" type="password"/></div>
-<div class="fg"><label class="fl">New Password</label><input class="fi" id="settingsNewPw" placeholder="Min 8 characters" type="password" oninput="checkSecurityPwMatch()"/></div>
-<div class="fg"><label class="fl">Confirm New Password</label><input class="fi" id="settingsConfirmPw" placeholder="Repeat new password" type="password" oninput="checkSecurityPwMatch()"/>
-<div id="securityPwMatch" style="font-size:0.75rem;margin-top:4px;height:16px;"></div>
-</div>
-<button class="btn btn-primary btn-sm" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
-</div>
-</div>
-<!-- Security Settings -->
 <div class="panel">
-<div class="panel-hd"><div class="panel-title">🛡️ Security Settings</div></div>
-<div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+<div class="panel-hd"><div class="panel-title">Security Settings</div></div>
+<div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Two-Factor Authentication</div><div style="font-size:0.72rem;color:var(--text3);">Add an extra layer of security to your account</div></div>
-<span class="badge badge-muted">Coming soon</span>
+<span class="badge badge-muted">Not configured</span>
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Session Timeout</div><div style="font-size:0.72rem;color:var(--text3);">Auto-logout after 10 minutes of inactivity</div></div>
-<span class="badge badge-cyan">Active</span>
+<span class="badge badge-green">Active</span>
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
 <div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Login Notifications</div><div style="font-size:0.72rem;color:var(--text3);">Email alert on new login</div></div>
 <span class="badge badge-muted">Coming soon</span>
-</div>
-<div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--navy-light);border-radius:var(--radius-md);">
-<div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">Current Session</div><div style="font-size:0.72rem;color:var(--text3);" id="sessionInfo">Loading...</div></div>
-<button class="btn btn-danger btn-sm" onclick="signOut()">Sign Out</button>
 </div>
 </div>
 </div>
@@ -1130,22 +1113,13 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- Audit/Access Log tab -->
 <div id="stab-content-audit" style="display:none;">
 <div class="panel">
-<div class="panel-hd">
-  <div><div class="panel-title">📋 Access &amp; Activity Log</div><div class="panel-sub">Login history and system activity</div></div>
-  <button class="btn btn-ghost btn-sm" onclick="loadAuditLog()">↻ Refresh</button>
-</div>
+<div class="panel-hd"><div class="panel-title">📋 Access &amp; Activity Log</div><div class="panel-sub">Who accessed the system and when</div></div>
 <div style="overflow-x:auto;">
-<table style="width:100%;">
-<thead><tr>
-<th style="width:25%;">User</th>
-<th style="width:20%;">Action</th>
-<th style="width:35%;">Details</th>
-<th style="width:20%;">Time</th>
-</tr></thead>
-<tbody id="auditLogBody">
-<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading...</td></tr>
-</tbody>
-</table>
+<table><thead><tr>
+<th>User</th><th>Action</th><th>Details</th><th>Time</th>
+</tr></thead><tbody id="auditLogBody">
+<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading audit log...</td></tr>
+</tbody></table>
 </div>
 </div>
 </div>
@@ -1153,34 +1127,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div><!-- /settings -->
 <!-- AGENT DASHBOARD VIEW -->
-<div class="view" id="view-agent-dashboard" style="padding:0;margin:0;height:calc(100vh - 64px);overflow:hidden;">
-<iframe src="https://www.bluwavcrm.com/agent-dashboard.html" 
-  style="width:100%;height:100%;border:none;display:block;"
-  id="agentDashboardFrame" title="Agent Dashboard">
-</iframe>
-</div>
-
-<!-- COMMISSION CALCULATOR VIEW -->
-<div class="view" id="view-commission" style="padding:0;margin:0;height:calc(100vh - 64px);overflow:hidden;">
-<iframe src="https://www.bluwavcrm.com/commission-calculator.html"
-  style="width:100%;height:100%;border:none;display:block;"
-  id="commissionFrame" title="Commission Calculator">
-</iframe>
-</div>
-
-<!-- ONBOARDING VIEW -->
-<div class="view" id="view-onboarding" style="padding:0;margin:0;height:calc(100vh - 64px);overflow:hidden;">
-<iframe src="https://www.bluwavcrm.com/agent-onboarding.html"
-  style="width:100%;height:100%;border:none;display:block;"
-  id="onboardingFrame" title="Agent Onboarding">
-</iframe>
-</div>
-<iframe src="https://www.bluwavcrm.com/agent-onboarding.html"
-  style="width:100%;height:calc(100vh - 140px);border:none;border-radius:var(--radius-lg);background:var(--navy-mid);"
-  id="onboardingFrame" title="Agent Onboarding">
-</iframe>
-</div>
-
 <!-- EMAIL VIEW -->
 <div class="view" id="view-email">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
@@ -1323,7 +1269,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </select>
 <input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel"/>
 </div>
-<div id="phoneAreaWarn" style="display:none;font-size:0.75rem;color:#F59E0B;margin-top:4px;padding:4px 8px;background:rgba(245,158,11,0.08);border-radius:6px;border:1px solid rgba(245,158,11,0.2);"></div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
 <div class="fg-row">
@@ -1688,16 +1633,6 @@ async function initDashboard(){
     profile = {full_name:autoName,role:autoRole};
   }
 
-  // Update last_seen immediately on login
-  try{
-    await db.from('profiles').update({
-      last_seen: new Date().toISOString()
-    }).eq('id', currentUser.id);
-  }catch(e){ console.warn('last_seen update:', e.message); }
-  // Start presence heartbeat
-  if(typeof startPresence==='function') startPresence();
-
-
   const dbRole = (profile.role||'salesperson').toLowerCase();
   if(dbRole==='owner'||dbRole==='super_admin'){
     userRole='owner';
@@ -1761,9 +1696,6 @@ async function initDashboard(){
     const billingNav=document.getElementById('nav-billing');
     if(billingNav) billingNav.style.display='none';
     // Hide Team and Access Log settings tabs for salesperson
-    // Show invite button for managers when settings loads
-    const invBtnS=document.getElementById('inviteTeamBtn');
-    if(invBtnS&&(userRole==='manager'||userRole==='admin')) invBtnS.style.display='inline-flex';
     const stabTeam=document.getElementById('stab-team');
     if(stabTeam) stabTeam.style.display='none';
     const stabAudit=document.getElementById('stab-audit');
@@ -2055,11 +1987,10 @@ async function loadLeaderboard(){
           name:p.full_name||'Agent',
           opps:allDealsLb.filter(d=>d.agent_id===p.id).length,
           won:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').length,
-          val:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()==='won').reduce((s,d)=>s+(d.deal_value||d.value||0),0),
-          pipeline:allDealsLb.filter(d=>d.agent_id===p.id&&(d.stage||'').toLowerCase()!=='won'&&(d.stage||'').toLowerCase()!=='lost').reduce((s,d)=>s+(d.deal_value||d.value||0),0),
+          val:allDealsLb.filter(d=>d.agent_id===p.id).reduce((s,d)=>s+(d.deal_value||d.value||0),0),
           color:getColor(p.full_name||p.id),
           isMe: p.id===currentUser?.id
-        })).sort((a,b)=>b.val-a.val||b.pipeline-a.pipeline);
+        })).sort((a,b)=>b.val-a.val);
     }
   }catch(e){ console.warn('Leaderboard:', e.message); }
 
@@ -2163,11 +2094,8 @@ function renderCustomersTable(){
     const status=c.pipeline_status||c.status||'Lead';
     const badge=statusBadge[status]||'badge-muted';
     const date=c.created_at?new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
-    // Calculate live opportunity value from allOpportunities (not stale contact.deal_value)
-    const contactOpps = allOpportunities.filter(d=>d.contact_id===c.id);
-    const val = contactOpps.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
-    const wonVal = contactOpps.filter(d=>(d.stage||'').toLowerCase()==='won').reduce((s,d)=>s+(d.deal_value||d.value||0),0);
-    const valColor = wonVal>0?'var(--success)':val>=10000?'var(--cyan)':val>0?'var(--text2)':'var(--text3)';
+    const val=c.deal_value||0;
+    const valColor=status==='Won'?'var(--success)':val>=10000?'var(--cyan)':'var(--text3)';
     return `<tr>
       <td><input type="checkbox"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
@@ -2185,7 +2113,7 @@ function renderCustomersTable(){
         </select>
       </td>
       <td style="color:var(--text3);font-size:0.75rem;">${date}</td>
-      <td style="color:${valColor};font-weight:600;" title="${wonVal>0?'Won: '+fmt(wonVal)+(val-wonVal>0?' | Pipeline: '+fmt(val-wonVal):''):'Pipeline: '+fmt(val)}">${val?fmt(val):'—'}${wonVal>0?'<span style="font-size:0.65rem;color:var(--success);margin-left:4px;">✓</span>':''}</td>
+      <td style="color:${valColor};font-weight:600;">${val?fmt(val):'—'}</td>
       <td><div style="display:flex;gap:4px;">
         <button class="btn btn-ghost btn-sm" onclick="emailContact('${c.id}')" title="Email">📧</button>
         <button class="btn btn-ghost btn-sm" onclick="whatsappContact('${c.id}')" title="${(c.phone||c.whatsapp)?'WhatsApp':'No phone number'}" style="color:#25D366;opacity:${(c.phone||c.whatsapp)?'1':'0.3'};cursor:${(c.phone||c.whatsapp)?'pointer':'not-allowed'};">📱</button>
@@ -2782,11 +2710,18 @@ async function saveDeal(){
 
 // ── NAVIGATION ────────────────────────────────────────────────────────────────
 function showView(name){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  // Hide all views including iframe views
+  document.querySelectorAll('.view').forEach(v=>{
+    v.classList.remove('active');
+    v.style.display='none';
+  });
   document.querySelectorAll('.ni').forEach(n=>{n.classList.remove('active');n.removeAttribute('aria-current');});
   if(window.innerWidth<=1024) closeMobileSidebar();
   const view=document.getElementById('view-'+name);
-  if(view)view.classList.add('active');
+  if(view){
+    view.classList.add('active');
+    view.style.display='';  // Reset inline display so CSS takes over
+  }
   const nav=document.getElementById('nav-'+name);
   if(nav){nav.setAttribute('aria-current','page');}
   if(nav)nav.classList.add('active');
@@ -3013,63 +2948,25 @@ function formatPhoneInput(input){
   if(v.length>=6) v='('+v.substring(0,3)+') '+v.substring(3,6)+'-'+v.substring(6);
   else if(v.length>=3) v='('+v.substring(0,3)+') '+v.substring(3);
   input.value=v;
-  // Soft area code validation
-  validateAreaCode(v.replace(/\D/g,''));
-}
-
-// Area code map — first 3 digits → expected country code
-const _areaCodeMap = {
-  '868':'+1868','876':'876','246':'+1246','758':'+1758','767':'+1767',
-  '784':'+1784','473':'+1473','268':'+1268','721':'+1721','869':'+1869',
-  '664':'+1664','441':'+1441','345':'+1345','284':'+1284','340':'+1340',
-  // Canada area codes
-  '416':'+1','647':'+1','437':'+1','905':'+1','289':'+1','365':'+1',
-  '519':'+1','613':'+1','343':'+1','705':'+1','249':'+1','807':'+1',
-  '226':'+1','548':'+1','604':'+1','778':'+1','250':'+1','236':'+1',
-  '587':'+1','403':'+1','780':'+1','306':'+1','639':'+1','204':'+1',
-  '431':'+1','902':'+1','782':'+1','506':'+1','709':'+1','867':'+1',
-};
-
-function validateAreaCode(digits){
-  const warn = document.getElementById('phoneAreaWarn');
-  if(!warn || digits.length < 3) { if(warn) warn.style.display='none'; return; }
-  const area = digits.substring(0,3);
-  const cc = document.getElementById('mc-phone-cc')?.value||'+1';
-  const expected = _areaCodeMap[area];
-  if(expected && expected !== cc){
-    const countryNames = {
-      '+1868':'Trinidad & Tobago','+1876':'Jamaica','+1246':'Barbados',
-      '+1758':'St. Lucia','+1':'Canada / USA','+1767':'Dominica',
-      '+1784':'St. Vincent','+1473':'Grenada','+1268':'Antigua',
-      '+1721':'Sint Maarten','+1869':'St. Kitts','+1664':'Montserrat',
-      '+1441':'Bermuda','+1345':'Cayman Islands','+1284':'BVI','+1340':'USVI'
-    };
-    const expectedName = countryNames[expected]||expected;
-    warn.textContent = '⚠️ Area code '+area+' is typically '+expectedName+'. Please verify the country code.';
-    warn.style.display='block';
-  } else {
-    warn.style.display='none';
-  }
 }
 
 function getFullPhone(){
   const cc = document.getElementById('mc-phone-cc')?.value||'+1';
   let raw = (document.getElementById('mc-phone')?.value||'').trim();
-  // Strip all non-digits from what user typed
+  // Strip all non-digits
   let num = raw.replace(/\D/g,'');
   if(!num) return null;
-  // Get country code digits only (e.g. '+1868' → '1868')
+  // Strip country code prefix if user already included it
+  // e.g. cc='+1868', num='18685551234' → strip leading '1868'
   const ccDigits = cc.replace(/\D/g,'');
-  // Remove country code prefix if user already typed it
-  // Try longest match first, then progressively shorter
-  if(ccDigits) {
-    for(let len = ccDigits.length; len >= 1; len--) {
-      const prefix = ccDigits.substring(0, len);
-      if(num.startsWith(prefix) && (num.length - len) >= 7) {
-        num = num.substring(len);
-        break;
-      }
-    }
+  if(ccDigits && num.startsWith(ccDigits)){
+    num = num.substring(ccDigits.length);
+  }
+  // Also handle if they typed the + version
+  if(num.startsWith(ccDigits.replace(/^0+/,''))){
+    // double check length — if stripping makes it too short, don't strip
+    const stripped = num.substring(ccDigits.length);
+    if(stripped.length >= 7) num = stripped;
   }
   return cc + num;
 }
@@ -3250,15 +3147,13 @@ async function logAudit(action, details=''){
 const _origShowView = showView;
 showView = function(name){
   _origShowView(name);
-  const viewNames={dashboard:'Dashboard',contacts:'Customers',deals:'Opportunities',tasks:'Tasks',activities:'Activities',reports:'Business Insights',settings:'Settings',billing:'Billing',email:'Email',whatsapp:'WhatsApp','agent-dashboard':'Agent Dashboard',commission:'Commission Calc',onboarding:'Onboarding'};
+  const viewNames={dashboard:'Dashboard',contacts:'Customers',deals:'Opportunities',tasks:'Tasks',activities:'Activities',reports:'Business Insights',settings:'Settings',billing:'Billing',email:'Email',whatsapp:'WhatsApp'};
   if(viewNames[name]) logAudit('view_accessed', viewNames[name]);
 };
 
 // Load audit log for settings page
 async function loadAuditLog(){
   const tbody = document.getElementById('auditLogBody');
-  if(!tbody) return;
-  tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">Loading...</td></tr>';
   if(!tbody) return;
   try{
     let auditQuery = db.from('audit_logs')
@@ -3304,14 +3199,8 @@ function switchSettingsTab(tab, el){
   if(selected)selected.style.display='block';
   if(el)el.classList.add('active');
   // Load data for tab
-  if(tab==='team'){
-    // Show invite button immediately for managers
-    const invBtn=document.getElementById('inviteTeamBtn');
-    if(invBtn&&(userRole==='manager'||userRole==='admin')) invBtn.style.display='inline-flex';
-    loadTeamMembers();
-  }
+  if(tab==='team') loadTeamMembers();
   if(tab==='audit') try{loadAuditLog();}catch(e){}
-  if(tab==='security') try{loadSessionInfo();}catch(e){}
 }
 
 async function loadTeamMembers(){
@@ -3324,7 +3213,7 @@ async function loadTeamMembers(){
     const roleLabels={manager:'👑 Manager',admin:'⚙️ Admin',salesperson:'📼 Salesperson',owner:'🏢 Owner'};
     const timeAgo=iso=>{if(!iso)return'Never';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
     const isManager = userRole==='manager'||userRole==='admin';
-    el.innerHTML='<table style="width:100%;"><thead><tr><th style="width:40%;">Name</th><th style="width:20%;">Role</th><th style="width:20%;">Last Active</th>'+(isManager?'<th style="width:20%;">Actions</th>':'')+'</tr></thead><tbody>'+
+    el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Last Active</th>'+(isManager?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
       data.map(m=>`<tr>
         <td style="font-weight:600;color:var(--text);">${m.full_name||'—'}</td>
         <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
@@ -5824,131 +5713,6 @@ async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage
 
 // Stage change handled inside saveActivity directly
 
-
-// ── TEAM INVITE ──────────────────────────────────────────────
-function openInviteModal(){
-  document.getElementById('inviteModal').classList.add('open');
-  document.getElementById('inviteName').value='';
-  document.getElementById('inviteEmail').value='';
-  document.getElementById('inviteRole').value='';
-  document.getElementById('inviteAlert').style.display='none';
-  document.getElementById('inviteSubmitBtn').disabled=false;
-  document.getElementById('inviteSubmitText').textContent='Send Invite →';
-  setTimeout(()=>document.getElementById('inviteName').focus(),100);
-}
-function closeInviteModal(){
-  document.getElementById('inviteModal').classList.remove('open');
-}
-document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){
-    const modal=document.getElementById('inviteModal');
-    if(modal&&modal.classList.contains('open')){
-      const hasData=document.getElementById('inviteName').value||document.getElementById('inviteEmail').value;
-      if(hasData){e.stopPropagation();e.preventDefault();return false;}
-      closeInviteModal();
-    }
-  }
-},true);
-function showInviteAlert(msg,type='error'){
-  const a=document.getElementById('inviteAlert');
-  a.innerHTML=msg;a.style.display='block';
-  a.style.background=type==='error'?'rgba(239,68,68,0.1)':'rgba(34,197,94,0.1)';
-  a.style.border=type==='error'?'1px solid rgba(239,68,68,0.25)':'1px solid rgba(34,197,94,0.25)';
-  a.style.color=type==='error'?'#fca5a5':'#86efac';
-}
-async function sendInvite(){
-  const name=document.getElementById('inviteName').value.trim();
-  const email=document.getElementById('inviteEmail').value.trim();
-  const role=document.getElementById('inviteRole').value;
-  if(!name) return showInviteAlert('Please enter the team member\'s full name.');
-  if(!email) return showInviteAlert('Please enter an email address.');
-  if(!role) return showInviteAlert('Please select a role.');
-  const btn=document.getElementById('inviteSubmitBtn');
-  const text=document.getElementById('inviteSubmitText');
-  btn.disabled=true;text.textContent='Sending...';
-  try{
-    const{data:{session}}=await db.auth.getSession();
-    if(!session) throw new Error('Not authenticated');
-    const res=await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`,'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'},
-      body:JSON.stringify({email,full_name:name,role})
-    });
-    let json;try{json=await res.json();}catch(e){json={};}
-    if(!res.ok) throw new Error(json.error||`Error ${res.status}`);
-    showInviteAlert(`✅ Invite sent to ${email}. They'll receive an email to set their password.`,'success');
-    text.textContent='Sent!';
-    setTimeout(()=>{closeInviteModal();loadTeamMembers();},2500);
-  }catch(err){
-    showInviteAlert(err.message||'Failed to send invite.');
-    btn.disabled=false;text.textContent='Send Invite →';
-  }
-}
-async function deleteTeamMember(id,name){
-  if(!confirm(`Remove ${name} from the team?\n\nThis will permanently delete their account.`)) return;
-  try{
-    const{data:{session}}=await db.auth.getSession();
-    if(!session) throw new Error('Not authenticated');
-    const res=await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/invite-user',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.access_token}`,'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjEwNDcsImV4cCI6MjA5Njg5NzA0N30.cmrOK8uAMZKzB1wPZAt7ClEpuUBEkx1PFy49MkhEyog'},
-      body:JSON.stringify({action:'delete',userId:id})
-    });
-    const json=await res.json();
-    if(!res.ok) throw new Error(json.error||'Delete failed');
-    showToast(`${name} removed`,'success');
-    loadTeamMembers();
-  }catch(e){showToast('Could not remove: '+e.message,'');}
-}
-
-
-// Load session info when security tab opens
-async function loadSessionInfo(){
-  const el = document.getElementById('sessionInfo');
-  if(!el) return;
-  try{
-    const {data:{session}} = await db.auth.getSession();
-    if(session){
-      const loginTime = new Date(session.user.last_sign_in_at||Date.now());
-      el.textContent = 'Logged in since ' + loginTime.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    }
-  }catch(e){}
-}
-
 </script>
 
-
-<!-- ── INVITE MEMBER MODAL ── -->
-<div class="modal-overlay" id="inviteModal">
-<div class="modal" style="max-width:460px;">
-  <button class="modal-close" onclick="closeInviteModal()">✕</button>
-  <div style="margin-bottom:20px;">
-    <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">Invite Team Member</div>
-    <div style="font-size:0.8rem;color:var(--text3);">They'll receive an email with a link to set their password and access the platform.</div>
-  </div>
-  <div class="alert" id="inviteAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;"></div>
-  <div class="fg">
-    <label class="fl">Full Name <span class="req">*</span></label>
-    <input class="fi" id="inviteName" placeholder="e.g. Sarah Chen" type="text"/>
-  </div>
-  <div class="fg">
-    <label class="fl">Email Address <span class="req">*</span></label>
-    <input class="fi" id="inviteEmail" placeholder="sarah@company.com" type="email"/>
-  </div>
-  <div class="fg">
-    <label class="fl">Role <span class="req">*</span></label>
-    <select class="fi" id="inviteRole">
-      <option value="">Select role...</option>
-      <option value="salesperson">📼 Salesperson</option>
-      <option value="manager">👑 Manager</option>
-    </select>
-  </div>
-  <div style="display:flex;gap:10px;margin-top:8px;">
-    <button class="btn btn-ghost btn-sm" onclick="closeInviteModal()" style="flex:1;">Cancel</button>
-    <button class="btn btn-primary btn-sm" id="inviteSubmitBtn" onclick="sendInvite()" style="flex:2;">
-      <span id="inviteSubmitText">Send Invite →</span>
-    </button>
-  </div>
-</div>
-</div>
 </body></html>
