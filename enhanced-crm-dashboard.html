@@ -287,6 +287,18 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .act-txt{font-size:0.78rem;color:var(--text2);line-height:1.5;}
 .act-txt strong{color:var(--text);}
 .act-time{font-size:0.67rem;color:var(--text3);margin-top:2px;}
+.attention-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--navy-border);}
+.attention-item:last-child{border-bottom:none;}
+.attention-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.attention-dot.critical{background:var(--error);box-shadow:0 0 8px rgba(239,68,68,0.45);}
+.attention-dot.warning{background:var(--orange);box-shadow:0 0 8px rgba(255,107,43,0.4);}
+.attention-dot.review{background:var(--gold);box-shadow:0 0 8px rgba(201,168,76,0.35);}
+.attention-dot.opportunity{background:var(--success);box-shadow:0 0 8px rgba(34,197,94,0.35);}
+.attention-copy{flex:1;min-width:0;}
+.attention-title{font-size:0.76rem;font-weight:700;color:var(--text);line-height:1.35;}
+.attention-detail{font-size:0.72rem;color:var(--text2);margin-top:2px;line-height:1.45;}
+.attention-meta{font-size:0.66rem;color:var(--text3);margin-top:3px;}
+.attention-action{background:none;border:0;color:var(--cyan);font:600 0.68rem var(--font-body);cursor:pointer;padding:3px 0;white-space:nowrap;align-self:flex-end;}
 
 /* ══ CHART ══ */
 .chart-container{position:relative;height:200px;}
@@ -691,7 +703,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="panel" id="rightPanel">
-<div class="panel-hd"><div class="panel-title" id="rightPanelTitle">⚡ Activity</div><button class="btn btn-ghost btn-sm">All →</button></div>
+<div class="panel-hd"><div class="panel-title" id="rightPanelTitle">🚨 Needs Attention</div><button class="btn btn-ghost btn-sm" onclick="showView('activities')">View Activities →</button></div>
 <div class="panel-body" id="rightPanelBody" style="padding:0 20px;">
 <div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">No data yet</div>
 </div>
@@ -1734,7 +1746,7 @@ async function initDashboard(){
     document.getElementById('adminNav')?.style && (document.getElementById('adminNav').style.display='block');
     document.getElementById('adminLink')?.style && (document.getElementById('adminLink').style.display='flex');
     document.getElementById('teamSwitcher')?.style && (document.getElementById('teamSwitcher').style.display='block');
-    document.getElementById('rightPanelTitle') && (document.getElementById('rightPanelTitle').textContent='Team Performance');
+    document.getElementById('rightPanelTitle') && (document.getElementById('rightPanelTitle').textContent='🚨 Team Attention');
     loadTeam(name);
   } else if(userRole==='manager'){
     banner.className='role-banner manager';
@@ -1743,7 +1755,7 @@ async function initDashboard(){
     document.getElementById('adminNav')?.style && (document.getElementById('adminNav').style.display='block');
     document.getElementById('adminLink')?.style && (document.getElementById('adminLink').style.display='flex');
     document.getElementById('teamSwitcher')?.style && (document.getElementById('teamSwitcher').style.display='block');
-    document.getElementById('rightPanelTitle') && (document.getElementById('rightPanelTitle').textContent='Team Performance');
+    document.getElementById('rightPanelTitle') && (document.getElementById('rightPanelTitle').textContent='🚨 Team Attention');
     loadTeam(name);
   } else {
     banner.className='role-banner salesperson';
@@ -1756,7 +1768,7 @@ async function initDashboard(){
     if(stabTeam) stabTeam.style.display='none';
     const stabAudit=document.getElementById('stab-audit');
     if(stabAudit) stabAudit.style.display='none';
-    loadActivityFeed();
+    document.getElementById('rightPanelTitle') && (document.getElementById('rightPanelTitle').textContent='🚨 Needs Attention');
   }
 
   // Trial countdown
@@ -1819,7 +1831,6 @@ async function loadTeam(myName){
     </button>`;
   });
   switcher.innerHTML=html;
-  loadLeaderboard();
 }
 
 function switchRep(userId,btn){
@@ -1934,9 +1945,7 @@ async function loadData(){
   renderRecentCustomers();
   renderCustomersTable();
   // Refresh leaderboard now that allOpportunities is populated
-  if(userRole==='manager'||userRole==='admin'){
-    loadLeaderboard();
-  }
+  loadNeedsAttention();
   loadNotifications();
   } catch(e){
     console.error('loadData error:',e);
@@ -2137,6 +2146,80 @@ async function loadActivityFeed(){
     }).join('');
   }catch(e){
     body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No recent activity.</div>';
+  }
+
+  // ── NEEDS ATTENTION ──────────────────────────────────────────────────────────
+  function attentionDaysSince(value, now){
+    if(!value)return 999;
+    return Math.max(0,Math.floor((now-new Date(value).getTime())/86400000));
+  }
+  function attentionAgeLabel(days){return days===0?'today':days===1?'1 day ago':days+' days ago';}
+  function handleAttentionAction(type,id){
+    if(type==='task')showView('tasks');
+    else if(type==='opportunity'&&id)openEditDeal(id);
+    else if(type==='contact'&&id)openContactProfile(id);
+    else if(type==='activities')showView('activities');
+    else if(type==='deals')showView('deals');
+    else if(type==='contacts')showView('contacts');
+  }
+  function renderNeedsAttention(alerts,isManager){
+    const body=document.getElementById('rightPanelBody');
+    const title=document.getElementById('rightPanelTitle');
+    if(!body)return;
+    if(title)title.textContent=isManager?'🚨 Team Attention':'🚨 Needs Attention';
+    if(!alerts.length){body.innerHTML='<div style="text-align:center;padding:28px 10px;color:var(--text3);font-size:0.8rem;"><div style="font-size:1.8rem;margin-bottom:8px;">✓</div><div style="color:var(--text2);font-weight:600;">Nothing needs attention</div><div style="margin-top:4px;">Your pipeline is up to date.</div></div>';return;}
+    body.innerHTML=alerts.slice(0,5).map(a=>`<div class="attention-item">
+      <span class="attention-dot ${a.severity}"></span>
+      <div class="attention-copy"><div class="attention-title">${a.icon} ${a.title}</div><div class="attention-detail">${a.detail}</div>${a.meta?`<div class="attention-meta">${a.meta}</div>`:''}</div>
+      ${a.action?`<button class="attention-action" onclick="handleAttentionAction('${a.action}','${a.id||''}')">${a.actionLabel||'Open'} →</button>`:''}
+    </div>`).join('');
+  }
+  async function loadNeedsAttention(){
+    const now=Date.now();
+    const isManager=userRole==='manager'||userRole==='admin';
+    try{
+      let taskQuery=db.from('tasks').select('*').eq('completed',false);
+      if(!isManager)taskQuery=taskQuery.eq('user_id',currentUser.id);
+      let activityQuery=db.from('activities').select('id,contact_id,created_at,user_id');
+      if(!isManager)activityQuery=activityQuery.eq('user_id',currentUser.id);
+      const [taskResult,activityResult]=await Promise.all([taskQuery,activityQuery]);
+      const tasks=taskResult.data||[];
+      const activities=activityResult.data||[];
+      const latestByContact=new Map();
+      activities.forEach(a=>{if(a.contact_id&&(!latestByContact.has(a.contact_id)||new Date(a.created_at)>new Date(latestByContact.get(a.contact_id))))latestByContact.set(a.contact_id,a.created_at);});
+      const alerts=[];
+      const overdue=tasks.filter(t=>t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now);
+      if(isManager){
+        if(overdue.length)alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue follow-ups',detail:overdue.length+' task'+(overdue.length===1?'':'s')+' past due',meta:'Review the Tasks view',action:'task',actionLabel:'View Tasks'});
+        const proposals=allOpportunities.filter(d=>String(d.stage||'').toLowerCase()==='proposal'&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
+        if(proposals.length)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposals awaiting response',detail:proposals.length+' proposal'+(proposals.length===1?'':'s')+' inactive for 14+ days',action:'deals',actionLabel:'View Deals'});
+        const stalled=allOpportunities.filter(d=>!['won','lost'].includes(String(d.stage||'').toLowerCase())&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
+        if(stalled.length)alerts.push({score:80,severity:'warning',icon:'🔴',title:'Stalled opportunities',detail:stalled.length+' open opportunit'+(stalled.length===1?'y':'ies')+' inactive for 14+ days',action:'deals',actionLabel:'Review'});
+        const profiles=allTeam.length?allTeam:(await db.from('profiles').select('id,full_name,role,last_seen')).data||[];
+        profiles.filter(p=>p.role==='salesperson'&&(!p.last_seen||now-new Date(p.last_seen).getTime()>90000)).slice(0,3).forEach(p=>alerts.push({score:80,severity:'warning',icon:'🔴',title:p.full_name||'Agent',detail:'Agent is currently offline',meta:'Check in on activity and pipeline',action:'deals',actionLabel:'Review'}));
+        const unassigned=allCustomers.filter(c=>(c.status||'Lead').toLowerCase()==='lead'&&!c.user_id).length;
+        if(unassigned)alerts.push({score:70,severity:'review',icon:'🟡',title:'Unassigned leads',detail:unassigned+' lead'+(unassigned===1?'':'s')+' without an owner',action:'contacts',actionLabel:'Assign'});
+      }else{
+        overdue.slice(0,5).forEach(t=>alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue Task',detail:t.title||'Follow-up task',meta:'Due '+attentionAgeLabel(attentionDaysSince(t.due_date,now)),action:'task',actionLabel:'View Task'}));
+        allOpportunities.forEach(d=>{
+          const days=attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now);
+          const stage=String(d.stage||'').toLowerCase();
+          const contact=allCustomers.find(c=>c.id===d.contact_id);
+          if(stage==='proposal'&&days>=14)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposal Awaiting Response',detail:d.deal_name||d.title||'Proposal',meta:'Last activity '+attentionAgeLabel(days),action:'opportunity',id:d.id,actionLabel:'Open'});
+          else if((stage==='lead'||stage==='qualified')&&days>=7)alerts.push({score:70,severity:'review',icon:'🟡',title:'Lead Going Cold',detail:contact?.full_name||d.deal_name||d.title||'Lead',meta:'No activity in '+days+' days',action:'contact',id:d.contact_id,actionLabel:'Open'});
+        });
+        allCustomers.forEach(c=>{
+          const createdDays=attentionDaysSince(c.created_at,now);
+          const hasTask=tasks.some(t=>t.contact_id===c.id);
+          if(createdDays<=2&&c.status==='Lead'&&!hasTask)alerts.push({score:60,severity:'opportunity',icon:'🟢',title:'New Lead Needs Follow-Up',detail:c.full_name||c.email||'New lead',meta:'Created '+attentionAgeLabel(createdDays),action:'task',actionLabel:'Create Task'});
+        });
+      }
+      alerts.sort((a,b)=>b.score-a.score);
+      renderNeedsAttention(alerts,isManager);
+    }catch(e){
+      const body=document.getElementById('rightPanelBody');
+      if(body)body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">Needs Attention could not load.</div>';
+    }
   }
 }
 
