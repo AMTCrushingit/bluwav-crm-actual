@@ -1130,6 +1130,18 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 </div><!-- /settings -->
+<div class="modal-overlay" id="modal-inviteMember">
+<div class="modal">
+<div class="modal-hd"><h3>👤 Invite Sales Agent</h3><button class="modal-close" onclick="closeModal('inviteMember')">✕</button></div>
+<div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+<p style="font-size:0.78rem;color:var(--text3);">Send a secure invitation so a new salesperson can set their password and access BluWav CRM.</p>
+<div class="fg"><label class="fl" for="inviteName">Full Name *</label><input class="fi" id="inviteName" autocomplete="name" placeholder="Full name"/></div>
+<div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input class="fi" id="inviteEmail" autocomplete="email" placeholder="agent@company.com" type="email"/></div>
+<div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
+</div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Cancel</button><button class="btn btn-primary" id="sendInviteBtn" onclick="sendTeamInvite()">Send Invitation</button></div>
+</div>
+</div>
 <!-- AGENT DASHBOARD VIEW -->
 <!-- EMAIL VIEW -->
 <div class="view" id="view-email">
@@ -1649,6 +1661,8 @@ async function initDashboard(){
   }
 
   viewingUserId = (userRole==='manager'||userRole==='admin') ? null : currentUser.id;
+  const inviteTeamBtn=document.getElementById('inviteTeamBtn');
+  if(inviteTeamBtn && (userRole==='manager'||userRole==='admin')) inviteTeamBtn.style.display='inline-flex';
 
   // Block salesperson from admin/superadmin pages
   if(userRole==='salesperson'){
@@ -2569,6 +2583,37 @@ document.addEventListener('click',e=>{
 });
 
 // ── MODALS ────────────────────────────────────────────────────────────────────
+function openInviteModal(){
+  if(userRole!=='manager'&&userRole!=='admin') return;
+  ['inviteName','inviteEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const errorEl=document.getElementById('inviteError');
+  if(errorEl){errorEl.style.display='none';errorEl.textContent='';}
+  openModal('inviteMember');
+}
+
+async function sendTeamInvite(){
+  const name=document.getElementById('inviteName')?.value.trim();
+  const email=document.getElementById('inviteEmail')?.value.trim().toLowerCase();
+  const errorEl=document.getElementById('inviteError');
+  const btn=document.getElementById('sendInviteBtn');
+  if(!name||!email){if(errorEl){errorEl.textContent='Enter the agent name and email address.';errorEl.style.display='block';}return;}
+  if(!/^\S+@\S+\.\S+$/.test(email)){if(errorEl){errorEl.textContent='Enter a valid email address.';errorEl.style.display='block';}return;}
+  if(btn){btn.disabled=true;btn.textContent='Sending...';}
+  if(errorEl){errorEl.style.display='none';errorEl.textContent='';}
+  try{
+    const{data,error}=await db.functions.invoke('invite-user',{body:{email,full_name:name,role:'salesperson'}});
+    if(error) throw error;
+    if(data?.error) throw new Error(data.error);
+    closeModal('inviteMember');
+    showToast('Invitation sent to '+email+' ✓','success');
+    loadTeamMembers();
+  }catch(e){
+    if(errorEl){errorEl.textContent=e.message||'Unable to send invitation.';errorEl.style.display='block';}
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Send Invitation';}
+  }
+}
+
 function openModal(id){
   // Populate contact dropdowns for deal modals
   if(id==='addDeal'||id==='editDeal'){
