@@ -149,6 +149,12 @@ if(window.self !== window.top){
     .status-onboarded{background:rgba(0,194,209,0.1);color:var(--cyan);}
     .status-active{background:rgba(34,197,94,0.1);color:var(--green);}
     .status-inactive{background:rgba(74,85,104,0.2);color:var(--text3);}
+    .presence-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;}
+    .presence-status.online{background:rgba(34,197,94,0.1);color:var(--green);}
+    .presence-status.offline{background:rgba(74,85,104,0.2);color:var(--text3);}
+    .presence-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+    .presence-status.online .presence-dot{animation:presence-pulse 1.8s ease-in-out infinite;}
+    @keyframes presence-pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5);}50%{box-shadow:0 0 0 4px rgba(34,197,94,0);}}
 
     .toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);z-index:500;transform:translateY(80px);opacity:0;transition:all 0.3s;}
     .toast.show{transform:translateY(0);opacity:1;}
@@ -250,9 +256,23 @@ const db=createClient('https://izyuupdmlzcphvdpigrs.supabase.co','eyJhbGciOiJIUz
 let currentUser=null,userRole='salesperson',currentStep=0,agentType='full-time',trainingDone={};
 const STEPS=['Profile','Agreement','Compensation','Training','Activation'];
 const STEP_ICONS=['👤','📋','💰','📚','🚀'];
+const PRESENCE_WINDOW_MS=90*1000;
 
 function ini(n){return(n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
 function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
+function isOnline(lastSeen){return Boolean(lastSeen&&Date.now()-new Date(lastSeen).getTime()<=PRESENCE_WINDOW_MS);}
+let presenceInterval=null;
+async function updatePresence(online){
+  if(!currentUser)return;
+  const lastSeen=new Date(Date.now()-(online?0:PRESENCE_WINDOW_MS)).toISOString();
+  try{await db.from('profiles').update({last_seen:lastSeen}).eq('id',currentUser.id);}catch(e){}
+}
+function startPresence(){
+  updatePresence(true);
+  presenceInterval=setInterval(()=>updatePresence(true),30000);
+  document.addEventListener('visibilitychange',()=>updatePresence(!document.hidden));
+  window.addEventListener('beforeunload',()=>updatePresence(false));
+}
 
 
 
@@ -269,6 +289,7 @@ function showToast(msg,type=''){const t=document.getElementById('toast');t.textC
   ['sidebarAvatar','topAvatar'].forEach(id=>document.getElementById(id).textContent=ini(name));
   document.getElementById('sidebarRole').textContent=userRole.charAt(0).toUpperCase()+userRole.slice(1);
   document.getElementById('topRole').textContent=userRole.charAt(0).toUpperCase()+userRole.slice(1);
+  startPresence();
   if(userRole==='manager'||userRole==='owner'){
     const _an=document.getElementById('adminNav');if(_an)_an.style.display='block';
     document.getElementById('pageTitle').textContent='Agent Onboarding — Manager View';
@@ -576,7 +597,7 @@ function renderManagerView(){
 }
 
 async function loadAgentsTable(){
-  const{data:profiles}=await db.from('profiles').select('*');
+  const{data:profiles}=await db.from('profiles').select('id,full_name,role,last_seen');
   const agents=(profiles||[]).filter(p=>p.role==='salesperson');
   const table=document.getElementById('agentsTable');
   if(!agents.length){
@@ -584,7 +605,7 @@ async function loadAgentsTable(){
     return;
   }
   table.innerHTML=`<table class="agents-table">
-    <thead><tr><th>Agent</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+    <thead><tr><th>Agent</th><th>Role</th><th>Presence</th><th>Actions</th></tr></thead>
     <tbody>
       ${agents.map(a=>`<tr>
         <td><div style="display:flex;align-items:center;gap:10px;">
@@ -592,7 +613,7 @@ async function loadAgentsTable(){
           <div><div style="font-size:13px;font-weight:600;color:var(--text);">${a.full_name||'—'}</div></div>
         </div></td>
         <td>${a.role||'salesperson'}</td>
-        <td><span class="status-badge status-active">● Active</span></td>
+        <td><span class="presence-status ${isOnline(a.last_seen)?'online':'offline'}"><span class="presence-dot"></span>${isOnline(a.last_seen)?'Online':'Offline'}</span></td>
         <td><button style="padding:5px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;cursor:pointer;" onclick="window.location.href='superadmin.html'">Manage</button></td>
       </tr>`).join('')}
     </tbody>

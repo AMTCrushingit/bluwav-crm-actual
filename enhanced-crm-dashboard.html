@@ -153,6 +153,12 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .role-badge.manager{background:rgba(201,168,76,0.15);color:var(--gold);}
 .role-badge.admin{background:rgba(167,139,250,0.15);color:var(--purple);}
 .role-badge.salesperson{background:var(--cyan-glow);color:var(--cyan);}
+.presence-status{display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;font-weight:600;padding:3px 8px;border-radius:6px;}
+.presence-status.online{background:rgba(34,197,94,0.1);color:var(--success);}
+.presence-status.offline{background:rgba(74,85,104,0.2);color:var(--text3);}
+.presence-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.presence-status.online .presence-dot{animation:presence-pulse 1.8s ease-in-out infinite;}
+@keyframes presence-pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5);}50%{box-shadow:0 0 0 4px rgba(34,197,94,0);}}
 
 /* ══ MAIN ══ */
 .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;transition:margin-left 0.3s;height:100vh;overflow:hidden;}
@@ -1738,6 +1744,7 @@ async function initDashboard(){
     },3000);
   }
   loadDataWhenReady();
+  startPresence();
   initChart();
   setTimeout(startRealtime, 1000);
 }
@@ -2766,12 +2773,17 @@ document.addEventListener('click',e=>{
 // ── PRESENCE TRACKING ─────────────────────────────────────────────────────────
 // Updates last_seen + is_online every 30 seconds while user is active
 var presenceInterval = null;
+const PRESENCE_WINDOW_MS = 90 * 1000;
+function isOnline(lastSeen) {
+  return Boolean(lastSeen && Date.now() - new Date(lastSeen).getTime() <= PRESENCE_WINDOW_MS);
+}
 
 async function updatePresence(online) {
   if(!currentUser) return;
+  const lastSeen = new Date(Date.now() - (online ? 0 : PRESENCE_WINDOW_MS)).toISOString();
   try {
     await db.from('profiles').update({
-      last_seen: new Date().toISOString()
+      last_seen: lastSeen
     }).eq('id', currentUser.id);
   } catch(e) { /* silent — never block UI */ }
 }
@@ -3213,10 +3225,11 @@ async function loadTeamMembers(){
     const roleLabels={manager:'👑 Manager',admin:'⚙️ Admin',salesperson:'📼 Salesperson',owner:'🏢 Owner'};
     const timeAgo=iso=>{if(!iso)return'Never';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
     const isManager = userRole==='manager'||userRole==='admin';
-    el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Last Active</th>'+(isManager?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
+    el.innerHTML='<table><thead><tr><th>Name</th><th>Role</th><th>Presence</th><th>Last Active</th>'+(isManager?'<th>Actions</th>':'')+'</tr></thead><tbody>'+
       data.map(m=>`<tr>
         <td style="font-weight:600;color:var(--text);">${m.full_name||'—'}</td>
         <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
+        <td><span class="presence-status ${isOnline(m.last_seen)?'online':'offline'}"><span class="presence-dot"></span>${isOnline(m.last_seen)?'Online':'Offline'}</span></td>
         <td style="color:var(--text3);font-size:0.75rem;">${timeAgo(m.last_seen)}</td>
         ${isManager && m.id !== currentUser?.id ? `<td><button onclick="deleteTeamMember('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
       </tr>`).join('')+'</tbody></table>';
