@@ -759,6 +759,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="Inactive">Inactive</option>
 </select>
 </div>
+<div id="contactBulkBar" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--cyan-glow);border-bottom:1px solid rgba(0,200,224,0.2);">
+<span id="contactSelectedCount" style="font-size:0.75rem;color:var(--cyan);font-weight:700;margin-right:auto;">0 selected</span>
+<button class="btn btn-ghost btn-sm" onclick="exportSelectedCustomers()">📤 Export Selected</button>
+<select class="sort-select" id="bulkStatusSelect" onchange="bulkUpdateStatus(this.value)">
+<option value="">Update Status</option><option value="Lead">Lead</option><option value="Qualified">Qualified</option><option value="Proposal">Proposal</option><option value="Won">Won</option><option value="Inactive">Inactive</option>
+</select>
+<button class="btn btn-ghost btn-sm" onclick="openBulkEmailModal()">📧 Email Selected</button>
+<button class="btn btn-ghost btn-sm" onclick="clearCustomerSelection()">Clear</button>
+</div>
 <div style="overflow-x:auto;">
 <table class="tbl" id="contactsTable">
 <thead><tr>
@@ -1411,6 +1420,18 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <button class="btn btn-primary" onclick="sendEmailFromModal()">Send Email</button>
 </div>
 </div>
+<div class="modal-overlay" id="modal-bulkEmail">
+<div class="modal">
+<div class="modal-hd"><h3>📧 Email Selected Customers</h3><button class="modal-close" onclick="closeModal('bulkEmail')">✕</button></div>
+<div class="modal-body">
+<div id="bulkEmailRecipients" style="font-size:0.75rem;color:var(--text3);margin-bottom:12px;"></div>
+<div class="fg"><label class="fl">Subject</label><input class="fi" id="bulk-email-subject" placeholder="Email subject"/></div>
+<div class="fg"><label class="fl">Message</label><textarea class="fi fta" id="bulk-email-message" placeholder="Your message..." style="min-height:140px;resize:vertical;"></textarea></div>
+<div style="font-size:0.72rem;color:var(--text3);">This sends one email per selected customer and records each send in Email Log.</div>
+</div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('bulkEmail')">Cancel</button><button class="btn btn-primary" id="bulkEmailSendBtn" onclick="sendBulkEmail()">Send Emails</button></div>
+</div>
+</div>
 </div>
 <div class="drawer-overlay" id="addTaskBackdrop" onclick="closeDrawer('modal-addTask')"></div>
 <div class="modal-overlay drawer" id="modal-addTask">
@@ -1459,6 +1480,7 @@ const db = createClient(
 let currentUser = null, userRole = 'salesperson', allTeam = [];
 let viewingUserId = null, allCustomers = [], allOpportunities = [];
 let filteredCustomers = [], currentPage = 1, pageSize = 15;
+const selectedCustomerIds = new Set();
 let currentSortCol = 'name', currentSortDir = 'asc';
 let revenueChart = null, reportsChart = null;
 
@@ -2134,7 +2156,7 @@ function renderCustomersTable(){
     const val=c.deal_value||0;
     const valColor=status==='Won'?'var(--success)':val>=10000?'var(--cyan)':'var(--text3)';
     return `<tr>
-      <td><input type="checkbox"/></td>
+      <td><input type="checkbox" data-contact-id="${c.id}" ${selectedCustomerIds.has(c.id)?'checked':''} onchange="toggleCustomerSelection('${c.id}',this.checked)"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
       <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
@@ -2157,6 +2179,7 @@ function renderCustomersTable(){
       </div></td>
     </tr>`;
   }).join('');
+  updateCustomerSelectionUi();
   const total=filteredCustomers.length;
   const pages=Math.ceil(total/pageSize);
   const cc=document.getElementById('contactCount');
@@ -2249,7 +2272,80 @@ function filterByStatus(status){
 
 function prevPage(){if(currentPage>1){currentPage--;renderCustomersTable();}}
 function nextPage(){const pages=Math.ceil(filteredCustomers.length/pageSize);if(currentPage<pages){currentPage++;renderCustomersTable();}}
-function toggleSelectAll(cb){document.querySelectorAll('#contactsTbody input[type=checkbox]').forEach(c=>c.checked=cb.checked);}
+function updateCustomerSelectionUi(){
+  const bar=document.getElementById('contactBulkBar');
+  const count=document.getElementById('contactSelectedCount');
+  if(bar)bar.style.display=selectedCustomerIds.size?'flex':'none';
+  if(count)count.textContent=selectedCustomerIds.size+' selected';
+  const visible=filteredCustomers.slice((currentPage-1)*pageSize,currentPage*pageSize).filter(c=>selectedCustomerIds.has(c.id));
+  const selectAll=document.getElementById('selectAll');
+  if(selectAll){selectAll.checked=visible.length>0&&visible.length===Math.min(pageSize,filteredCustomers.length-(currentPage-1)*pageSize);selectAll.indeterminate=visible.length>0&&!selectAll.checked;}
+}
+function toggleCustomerSelection(id,checked){
+  if(checked)selectedCustomerIds.add(id);else selectedCustomerIds.delete(id);
+  updateCustomerSelectionUi();
+}
+function toggleSelectAll(cb){
+  const page=filteredCustomers.slice((currentPage-1)*pageSize,currentPage*pageSize);
+  page.forEach(c=>{if(cb.checked)selectedCustomerIds.add(c.id);else selectedCustomerIds.delete(c.id);});
+  renderCustomersTable();
+}
+function clearCustomerSelection(){selectedCustomerIds.clear();renderCustomersTable();}
+function getSelectedCustomers(){return allCustomers.filter(c=>selectedCustomerIds.has(c.id));}
+function downloadCustomerCsv(customers,label){
+  const headers=['Name','Email','Phone','Company','Status','Location','Last Contacted','Opportunity Value','Added Date'];
+  const rows=[headers].concat(customers.map(c=>[c.full_name||'',c.email||'',c.phone||'',c.business_name||'',c.status||'Lead',c.island||'',c.last_contacted?new Date(c.last_contacted).toLocaleDateString():'',c.deal_value||0,c.created_at?new Date(c.created_at).toLocaleDateString():'']));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='bluwav-'+label+'-'+new Date().toISOString().split('T')[0]+'.csv';document.body.appendChild(a);a.click();a.remove();
+  showToast(customers.length+' contacts exported ✓','success');
+}
+function exportSelectedCustomers(){
+  const selected=getSelectedCustomers();
+  if(!selected.length){showToast('Select at least one customer','');return;}
+  downloadCustomerCsv(selected,'selected-contacts');
+}
+async function bulkUpdateStatus(status){
+  if(!status)return;
+  const selected=getSelectedCustomers();
+  if(!selected.length){showToast('Select at least one customer','');return;}
+  if(!window.confirm('Update '+selected.length+' customers to '+status+'?')){document.getElementById('bulkStatusSelect').value='';return;}
+  try{
+    const results=await Promise.all(selected.map(c=>db.from('contacts').update({status}).eq('id',c.id)));
+    const failed=results.filter(r=>r.error).length;
+    if(failed)throw new Error(failed+' update'+(failed===1?'':'s')+' failed');
+    selected.forEach(c=>{c.status=status;});
+    showToast(selected.length+' customers updated ✓','success');
+    document.getElementById('bulkStatusSelect').value='';
+    await loadData();
+  }catch(e){showToast('Bulk update failed: '+e.message,'');}
+}
+function openBulkEmailModal(){
+  const selected=getSelectedCustomers().filter(c=>c.email);
+  if(!selected.length){showToast('Select customers with email addresses','');return;}
+  document.getElementById('bulkEmailRecipients').textContent=selected.length+' recipients selected';
+  document.getElementById('bulk-email-subject').value='';document.getElementById('bulk-email-message').value='';
+  openModal('bulkEmail');
+}
+async function sendBulkEmail(){
+  const selected=getSelectedCustomers().filter(c=>c.email);
+  const subject=document.getElementById('bulk-email-subject').value.trim();
+  const message=document.getElementById('bulk-email-message').value.trim();
+  if(!selected.length){showToast('Select customers with email addresses','');return;}
+  if(!subject||!message){showToast('Enter a subject and message','');return;}
+  if(!window.confirm('Send this email to '+selected.length+' customers?'))return;
+  const btn=document.getElementById('bulkEmailSendBtn');if(btn){btn.disabled=true;btn.textContent='Sending...';}
+  try{
+    const{data:{session}}=await db.auth.getSession();if(!session)throw new Error('Not authenticated');
+    const senderName=(document.getElementById('sidebarName')?.textContent||'BluWav Team').trim();let sent=0;
+    for(const contact of selected){
+      const res=await fetch('https://izyuupdmlzcphvdpigrs.supabase.co/functions/v1/send-email',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6eXV1cGRtbHpjcGh2ZHBpZ3JzIiwiaWF0IjoxNzgxMzIxMDQ3LCJleHAiOjIwOTg5NzA0MzB9.cmrOK8uAMZK3B1wPZAt7ClEpuUBEkx1PFy49MkhEyog'},body:JSON.stringify({to:contact.email,subject,message,sender_name:senderName})});
+      let json={};try{json=await res.json();}catch(e){}if(!res.ok)throw new Error(json.error||'Email send failed');
+      await db.from('email_log').insert({to_email:contact.email,subject,message,contact_name:contact.full_name||null,contact_id:contact.id,sent_at:new Date().toISOString(),sent_by:currentUser?.id||null,sent_by_email:currentUser?.email||null});sent++;
+    }
+    closeModal('bulkEmail');clearCustomerSelection();showToast(sent+' emails sent successfully ✓','success');
+  }catch(e){showToast('Bulk email stopped: '+e.message,'');}
+  finally{if(btn){btn.disabled=false;btn.textContent='Send Emails';}}
+}
 
 // ── CHART ─────────────────────────────────────────────────────────────────────
 async function initChart(){
