@@ -920,7 +920,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="panel">
 <div class="panel-title">📋 Customers with Phone Numbers</div>
-<div class="panel-body" id="wa-contacts-list" style="max-height:400px;overflow-y:auto;"></div>
+<div class="panel-body" style="display:grid;gap:10px;">
+<input class="fi" id="wa-contact-search" oninput="renderWhatsAppContacts()" placeholder="🔍 Search customers..." autocomplete="off"/>
+<div id="wa-contacts-list" style="max-height:400px;overflow-y:auto;"></div>
+</div>
 </div>
 </div>
 </div>
@@ -5486,14 +5489,23 @@ function openDeal(dealId){
 function initWhatsAppView(){
   var sel=document.getElementById('wa-contact-select');
   if(sel){
-    var wac=allCustomers.filter(function(ct){return ct.phone||ct.whatsapp;});
+    var wac=allCustomers.filter(function(ct){return ct.phone||ct.whatsapp;}).sort(function(a,b){return (a.full_name||'').localeCompare(b.full_name||'');});
     sel.innerHTML='<option value="">— Select contact —</option>'+
       wac.map(function(ct){return '<option value="'+ct.id+'">'+
         (ct.full_name||'Unknown')+' — '+(ct.phone||ct.whatsapp||'')+'</option>';}).join('');
   }
+  var search=document.getElementById('wa-contact-search');
+  if(search)search.value='';
+  renderWhatsAppContacts();
+}
+function renderWhatsAppContacts(){
   var list=document.getElementById('wa-contacts-list');
   if(list){
-    var wac2=allCustomers.filter(function(ct){return ct.phone||ct.whatsapp;});
+    var query=(document.getElementById('wa-contact-search')?.value||'').trim().toLowerCase();
+    var wac2=allCustomers.filter(function(ct){
+      if(!ct.phone&&!ct.whatsapp)return false;
+      return !query||(ct.full_name||'').toLowerCase().includes(query)||(ct.business_name||ct.business||'').toLowerCase().includes(query);
+    }).sort(function(a,b){return (a.full_name||'').localeCompare(b.full_name||'');});
     if(wac2.length){
       var html2='';
       wac2.forEach(function(ct){
