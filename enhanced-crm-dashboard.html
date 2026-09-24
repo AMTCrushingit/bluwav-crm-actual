@@ -1259,6 +1259,19 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div><!-- /content -->
 </div><!-- /main -->
 <!-- ══ MODALS ══ -->
+<div class="modal-overlay" id="modal-emailChooser">
+<div class="modal" style="max-width:420px;">
+<div class="modal-hd"><h3>✉️ Send Email</h3><button class="modal-close" onclick="closeEmailChooser()">✕</button></div>
+<div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+<div style="font-size:0.78rem;color:var(--text3);margin-bottom:4px;">Choose how to email <strong id="emailChooserAddress" style="color:var(--text2);"></strong></div>
+<button class="btn btn-ghost" onclick="openEmailProvider('gmail')" style="justify-content:flex-start;">📧 Open Gmail</button>
+<button class="btn btn-ghost" onclick="openEmailProvider('outlook')" style="justify-content:flex-start;">📨 Open Outlook</button>
+<button class="btn btn-ghost" onclick="openEmailProvider('default')" style="justify-content:flex-start;">💻 Use default email app</button>
+<button class="btn btn-ghost" onclick="copyEmailAddress()" style="justify-content:flex-start;">📋 Copy email address</button>
+</div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeEmailChooser()">Cancel</button></div>
+</div>
+</div>
 <div class="drawer-overlay" id="addContactBackdrop" onclick="closeDrawer('modal-addContact')"></div>
 <div class="modal-overlay drawer" id="modal-addContact">
 <div class="modal">
@@ -2120,7 +2133,7 @@ function renderCustomersTable(){
     return `<tr>
       <td><input type="checkbox"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
-      <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="mailto:${encodeURIComponent(c.email)}" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
+      <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
       <td style="font-size:0.75rem;"><a href="tel:${formatPhoneDisplay(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${formatPhoneDisplay(c.phone||c.whatsapp||'')||'—'}</a></td>
       <td>
@@ -2581,6 +2594,30 @@ document.addEventListener('click',e=>{
 });
 
 // ── MODALS ────────────────────────────────────────────────────────────────────
+let emailChooserAddress='';
+function openEmailChooser(email){
+  emailChooserAddress=email;
+  const addressEl=document.getElementById('emailChooserAddress');
+  if(addressEl)addressEl.textContent=email;
+  document.getElementById('modal-emailChooser')?.classList.add('open');
+}
+function closeEmailChooser(){
+  document.getElementById('modal-emailChooser')?.classList.remove('open');
+}
+function openEmailProvider(provider){
+  if(!emailChooserAddress)return;
+  const email=encodeURIComponent(emailChooserAddress);
+  if(provider==='gmail')window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+email,'_blank','noopener');
+  else if(provider==='outlook')window.open('https://outlook.live.com/mail/0/deeplink/compose?to='+email,'_blank','noopener');
+  else window.location.href='mailto:'+emailChooserAddress;
+  closeEmailChooser();
+}
+async function copyEmailAddress(){
+  if(!emailChooserAddress)return;
+  try{await navigator.clipboard.writeText(emailChooserAddress);showToast('Email address copied ✓','success');}
+  catch(e){showToast('Copy failed — select the address manually','');}
+}
+
 function openInviteModal(){
   if(userRole!=='manager'&&userRole!=='admin') return;
   ['inviteName','inviteEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
