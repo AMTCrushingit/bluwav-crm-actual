@@ -2122,7 +2122,7 @@ function renderCustomersTable(){
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
       <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="mailto:${encodeURIComponent(c.email)}" style="color:inherit;text-decoration:none;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
-      <td style="font-size:0.75rem;"><a href="tel:${(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${c.phone||c.whatsapp||'—'}</a></td>
+      <td style="font-size:0.75rem;"><a href="tel:${formatPhoneDisplay(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${formatPhoneDisplay(c.phone||c.whatsapp||'')||'—'}</a></td>
       <td>
         <select onchange="updateContactStatus(this)" data-id="${c.id}" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:6px;color:var(--text);font-size:0.7rem;font-weight:700;padding:3px 8px;cursor:pointer;font-family:var(--font-body);outline:none;">
           <option value="Lead" ${status==='Lead'?'selected':''}>Lead</option>
@@ -3021,6 +3021,13 @@ function getFullPhone(){
   const areaCode=ccDigits.startsWith('1')?ccDigits.substring(1):'';
   if(areaCode && num.length===10 && num.startsWith(areaCode)) return '+'+ccDigits+num.substring(3);
   return cc+num;
+}
+
+function formatPhoneDisplay(phone){
+  const raw=String(phone||'').trim();
+  const digits=raw.replace(/\D/g,'');
+  const duplicateNanp=digits.match(/^1(\d{3})\1(\d{7})$/);
+  return duplicateNanp?'+'+digits.slice(0,4)+digits.slice(7):raw;
 }
 
 function validateEmail(email){
