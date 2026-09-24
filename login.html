@@ -117,8 +117,17 @@ if(window.location.hostname.includes('staging')){
 <div class="gate-error" id="gateError">⚠ Incorrect access code. Please try again.</div>
 <button class="gate-btn" onclick="checkGate()">Continue →</button>
 <p class="gate-contact" style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:20px;position:relative;z-index:100000;">Don't have an access code? Contact
-  <a href="mailto:hello@bluwavgrowth.com" style="color:#00C8E0;font-weight:700;text-decoration:underline;">hello@bluwavgrowth.com</a>
+      <a href="#" onclick="toggleSupportEmail(event)" style="color:#00C8E0;font-weight:700;text-decoration:underline;">hello@bluwavgrowth.com</a>
 </p>
+<div id="supportEmailMenu" style="display:none;margin-top:12px;padding:10px;background:rgba(10,14,26,0.8);border:1px solid rgba(0,200,224,0.2);border-radius:10px;position:relative;z-index:100001;">
+  <div style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:8px;">Choose how to send your message</div>
+  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hello@bluwavgrowth.com" target="_blank" rel="noopener" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Gmail</a>
+    <a href="https://outlook.live.com/mail/0/deeplink/compose?to=hello@bluwavgrowth.com" target="_blank" rel="noopener" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Outlook</a>
+    <a href="mailto:hello@bluwavgrowth.com" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Default app</a>
+    <button type="button" onclick="copySupportEmail()" style="color:#00C8E0;background:transparent;font:700 12px inherit;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;cursor:pointer;">Copy</button>
+  </div>
+</div>
 </div>
 </div>
 <!-- ── MAIN LOGIN ──────────────────────────────────────────── -->
@@ -206,6 +215,15 @@ function showAlert(msg, type='error') {
 function clearAlert() {
   alertBox.className = 'alert';
   alertBox.textContent = '';
+}
+function toggleSupportEmail(event) {
+  event.preventDefault();
+  const menu=document.getElementById('supportEmailMenu');
+  if(menu)menu.style.display=menu.style.display==='none'?'block':'none';
+}
+async function copySupportEmail(){
+  try{await navigator.clipboard.writeText('hello@bluwavgrowth.com');}
+  catch(e){}
 }
 function setLoading(on) {
   signInBtn.disabled = on;
