@@ -3819,7 +3819,9 @@ let allTasks = [];
 async function loadTasks(){
   let tasksData = [];
   try {
-    const {data, error} = await db.from('tasks').select('*').order('created_at',{ascending:false});
+    let taskQuery = db.from('tasks').select('*').order('created_at',{ascending:false});
+    if(userRole==='salesperson') taskQuery = taskQuery.eq('user_id', currentUser.id);
+    const {data, error} = await taskQuery;
     if(!error) tasksData = data||[];
   } catch(e){ console.warn('loadTasks:', e.message); }
   allTasks = tasksData;
