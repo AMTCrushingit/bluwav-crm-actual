@@ -2778,7 +2778,8 @@ function showView(name){
   if(nav){nav.setAttribute('aria-current','page');}
   if(nav)nav.classList.add('active');
   if(name==='contacts'){
-    const cs=document.getElementById('contactSearch');if(cs)cs.value='';
+    const cs=document.getElementById('contactSearch');
+    if(cs){cs.value='';cs.style.visibility='hidden';}
     const sf=document.getElementById('contactSortField');if(sf)sf.value='name';
     const sd=document.getElementById('contactSortDir');if(sd)sd.value='asc';
     const ssf=document.getElementById('contactStatusFilter');if(ssf)ssf.value='';
@@ -2787,7 +2788,8 @@ function showView(name){
     sortCustomers();
     setTimeout(()=>{
       if(cs&&/@/.test(cs.value)){cs.value='';filterCustomers();}
-    },500);
+      if(cs)cs.style.visibility='visible';
+    },1000);
   }
   if(name==='tasks') loadTasks();
   if(name==='whatsapp') initWhatsAppView();
