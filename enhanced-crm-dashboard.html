@@ -2793,6 +2793,8 @@ async function saveDeal(){
 // ── NAVIGATION ────────────────────────────────────────────────────────────────
 function showView(name){
   // Hide all views including iframe views
+  const content=document.querySelector('.content');
+  if(content)content.scrollTop=0;
   document.querySelectorAll('.view').forEach(v=>{
     v.classList.remove('active');
     v.style.display='none';
@@ -4218,6 +4220,7 @@ async function deleteDeal(id){
 // ── EMAIL LOG ─────────────────────────────────────────────────────────────────
 let allEmailLog = [];
 let emailLogFilter = 'all';
+let emailLogLoaded = false;
 
 async function loadEmailLog(){
   try{
@@ -4229,6 +4232,7 @@ async function loadEmailLog(){
       .limit(100);
     allEmailLog = data||[];
   }catch(e){ allEmailLog = []; }
+  emailLogLoaded = true;
   renderEmailLog();
 }
 
@@ -4273,6 +4277,7 @@ function setEmailLogFilter(filter){
   emailLogFilter=filter;
   const search=document.getElementById('emailSearch');
   if(search)search.value='';
+  if(!emailLogLoaded){loadEmailLog();return;}
   renderEmailLog();
 }
 // ── DEAL CLOSE DATE + WON/LOST REASON HELPERS ────────────────────────────────
