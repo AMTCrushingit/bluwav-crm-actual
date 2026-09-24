@@ -737,7 +737,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="sort-controls">
-<input autocomplete="new-password" autocapitalize="none" class="sort-input" id="contactSearch" name="crm-contact-filter" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." spellcheck="false"/>
+<input autocomplete="new-password" autocapitalize="none" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly spellcheck="false"/>
 <select class="sort-select" id="contactSortField" onchange="sortCustomers()">
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
@@ -2984,7 +2984,7 @@ function showView(name){
   if(nav)nav.classList.add('active');
   if(name==='contacts'){
     const cs=document.getElementById('contactSearch');
-    if(cs){cs.value='';cs.style.visibility='hidden';}
+    if(cs){cs.value='';cs.setAttribute('readonly','');cs.blur();cs.style.visibility='hidden';}
     const sf=document.getElementById('contactSortField');if(sf)sf.value='name';
     const sd=document.getElementById('contactSortDir');if(sd)sd.value='asc';
     const ssf=document.getElementById('contactStatusFilter');if(ssf)ssf.value='';
