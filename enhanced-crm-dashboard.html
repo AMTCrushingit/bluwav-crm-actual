@@ -1147,8 +1147,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Emails Sent</span><span>📧</span></div><div class="stat-val" id="emailMetricSent">0</div><div class="stat-chg nt">Total</div></div>
-<div class="stat g"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days</div></div>
-<div class="stat o"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique</div></div>
+<div class="stat g" onclick="setEmailLogFilter('week')" title="Show emails sent in the last 7 days" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days · Click to view</div></div>
+<div class="stat o" onclick="setEmailLogFilter('customers')" title="Show emails sent to CRM customers" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique · Click to view</div></div>
 </div>
 <div class="panel">
 <div class="panel-hd">
@@ -4217,6 +4217,7 @@ async function deleteDeal(id){
 
 // ── EMAIL LOG ─────────────────────────────────────────────────────────────────
 let allEmailLog = [];
+let emailLogFilter = 'all';
 
 async function loadEmailLog(){
   try{
@@ -4233,22 +4234,23 @@ async function loadEmailLog(){
 
 function renderEmailLog(){
   const q = (document.getElementById('emailSearch')?.value||'').toLowerCase();
-  const filtered = allEmailLog.filter(e=>
-    !q ||
-    (e.to_email||'').toLowerCase().includes(q) ||
-    (e.subject||'').toLowerCase().includes(q) ||
-    (e.contact_name||'').toLowerCase().includes(q)
-  );
-  const tbody = document.getElementById('emailLogBody');
-  if(!tbody) return;
-
-  // Update metrics
   const weekAgo = new Date(Date.now()-7*24*60*60*1000);
   const thisWeek = allEmailLog.filter(e=>new Date(e.sent_at)>weekAgo).length;
-  const uniqueCustomers = new Set(allEmailLog.map(e=>e.to_email).filter(Boolean)).size;
+  const uniqueCustomers = new Set(allEmailLog.map(e=>e.contact_id||e.contact_name).filter(Boolean)).size;
   const ms = document.getElementById('emailMetricSent'); if(ms) ms.textContent=allEmailLog.length;
   const mw = document.getElementById('emailMetricWeek'); if(mw) mw.textContent=thisWeek;
   const mc = document.getElementById('emailMetricCustomers'); if(mc) mc.textContent=uniqueCustomers;
+  const filtered = allEmailLog.filter(e=>
+    (emailLogFilter==='all'||
+      (emailLogFilter==='week'&&new Date(e.sent_at)>weekAgo)||
+      (emailLogFilter==='customers'&&(e.contact_id||e.contact_name))) &&
+    (!q ||
+      (e.to_email||'').toLowerCase().includes(q) ||
+      (e.subject||'').toLowerCase().includes(q) ||
+      (e.contact_name||'').toLowerCase().includes(q))
+  );
+  const tbody = document.getElementById('emailLogBody');
+  if(!tbody) return;
 
   if(!filtered.length){
     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text3);"><div style="font-size:2rem;margin-bottom:10px;">&#x1F4E7;</div><div style="font-weight:600;color:var(--text2);margin-bottom:6px;">No emails sent yet</div><div style="font-size:0.78rem;">Emails you send via the CRM will appear here.</div></td></tr>';
@@ -4267,6 +4269,12 @@ function renderEmailLog(){
 }
 
 function filterEmailLog(){ renderEmailLog(); }
+function setEmailLogFilter(filter){
+  emailLogFilter=filter;
+  const search=document.getElementById('emailSearch');
+  if(search)search.value='';
+  renderEmailLog();
+}
 // ── DEAL CLOSE DATE + WON/LOST REASON HELPERS ────────────────────────────────
 function toggleWonLostReason(stage, preserveValue){
   const group = document.getElementById('ed-reason-group');
