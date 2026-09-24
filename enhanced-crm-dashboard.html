@@ -548,8 +548,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
 <a class="ni" data-tooltip="Activities" id="nav-activities" onclick="showView('activities')"><span class="ni-icon">📝</span><span class="nav-text">Activities</span></a>
 <div class="ns" data-tooltip="Growth">Growth</div>
-<a class="ni" id="nav-email" onclick="showView('email')" style="display:none;"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
-<a class="ni" id="nav-whatsapp" onclick="showView('whatsapp')" style="display:none;"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
 <a aria-disabled="true" aria-label="Communications — coming soon" class="ni ni-locked" role="button" tabindex="0">
 <span class="ni-icon">📡</span>
 <span class="nav-text">Communications</span>
@@ -1742,9 +1740,6 @@ async function initDashboard(){
   loadDataWhenReady();
   initChart();
   setTimeout(startRealtime, 1000);
-  setTimeout(loadNotifications, 3000);
-  // Load notifications after data loads
-  setTimeout(loadNotifications, 2000);
 }
 
 // ── TEAM SWITCHER ─────────────────────────────────────────────────────────────
@@ -1778,9 +1773,11 @@ function switchRep(userId,btn){
 
 // ── LOAD DATA ─────────────────────────────────────────────────────────────────
 let _loadDataInFlight = false;
+let _loadDataRequest = 0;
 async function loadData(){
   if(_loadDataInFlight) return; // prevent concurrent calls
   _loadDataInFlight = true;
+  const requestId = ++_loadDataRequest;
   try {
   // Load contacts — matches dashboard.html exactly (contacts table, RLS-filtered)
   let contacts=[], cCount=0;
@@ -1789,6 +1786,7 @@ async function loadData(){
     cq = cq.eq('user_id', viewingUserId);
   }
   const {data:cd} = await cq; const cc = null;
+  if(requestId !== _loadDataRequest) return;
   contacts = (cd||[]).map(c=>({
     id:c.id,
     full_name:c.full_name||'Unknown',
@@ -1828,6 +1826,7 @@ async function loadData(){
     dq = dq.eq('agent_id', currentUser.id);
   }
   const {data:dealsData} = await dq;
+  if(requestId !== _loadDataRequest) return;
   deals = (dealsData||[]).map(d=>({
     ...d,
     deal_name:d.deal_name||d.title||'Untitled Deal',
@@ -1879,6 +1878,7 @@ async function loadData(){
   if(userRole==='manager'||userRole==='admin'){
     loadLeaderboard();
   }
+  loadNotifications();
   } catch(e){
     console.error('loadData error:',e);
     // Show visible error so we can diagnose
