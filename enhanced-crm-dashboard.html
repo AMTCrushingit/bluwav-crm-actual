@@ -1152,8 +1152,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="fg"><label class="fl" for="inviteName">Full Name *</label><input class="fi" id="inviteName" autocomplete="name" placeholder="Full name"/></div>
 <div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input class="fi" id="inviteEmail" autocomplete="email" placeholder="agent@company.com" type="email"/></div>
 <div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
+<div id="inviteSuccess" style="display:none;color:var(--success);font-size:0.75rem;line-height:1.5;"></div>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Cancel</button><button class="btn btn-primary" id="sendInviteBtn" onclick="sendTeamInvite()">Send Invitation</button></div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Close</button><button class="btn btn-primary" id="sendInviteBtn" onclick="sendTeamInvite()">Send Invitation</button></div>
 </div>
 </div>
 <!-- AGENT DASHBOARD VIEW -->
@@ -2877,6 +2878,8 @@ function openInviteModal(){
   ['inviteName','inviteEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const errorEl=document.getElementById('inviteError');
   if(errorEl){errorEl.style.display='none';errorEl.textContent='';}
+  const successEl=document.getElementById('inviteSuccess');
+  if(successEl){successEl.style.display='none';successEl.textContent='';}
   openModal('inviteMember');
 }
 
@@ -2893,8 +2896,11 @@ async function sendTeamInvite(){
     const{data,error}=await db.functions.invoke('invite-user',{body:{email,full_name:name,role:'salesperson'}});
     if(error) throw error;
     if(data?.error) throw new Error(data.error);
-    closeModal('inviteMember');
-    showToast('Invitation sent to '+email+' ✓','success');
+    const successEl=document.getElementById('inviteSuccess');
+    if(successEl){successEl.textContent='✓ Invitation email accepted for delivery to '+email+'. Ask the agent to check spam or junk folders if it does not arrive.';successEl.style.display='block';}
+    showToast('Invitation sent ✓','success');
+    const nameEl=document.getElementById('inviteName');if(nameEl)nameEl.value='';
+    const emailEl=document.getElementById('inviteEmail');if(emailEl)emailEl.value='';
     loadTeamMembers();
   }catch(e){
     if(errorEl){errorEl.textContent=e.message||'Unable to send invitation.';errorEl.style.display='block';}
