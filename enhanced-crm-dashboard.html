@@ -570,7 +570,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" onclick="showView('dashboard')"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
 <a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
 <a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
-<a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
+<a class="ni" data-tooltip="Action Center" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Action Center</span></a>
 <a class="ni" data-tooltip="Activities" id="nav-activities" onclick="showView('activities')"><span class="ni-icon">📝</span><span class="nav-text">Activities</span></a>
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" data-tooltip="Email" id="nav-email" onclick="showView('email')"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
@@ -944,11 +944,16 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="view" id="view-tasks">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
-<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Productivity</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Tasks</h1></div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Task</button>
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Productivity</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Action Center</h1><p style="font-size:0.78rem;color:var(--text3);margin-top:3px;">Your next actions, follow-ups, and priorities in one place.</p></div>
+<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Action</button>
+</div>
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Open Actions</span><span>📋</span></div><div class="stat-val" id="actionMetricOpen">0</div><div class="stat-chg nt">Needs completion</div></div>
+<div class="stat o"><div class="stat-hd"><span class="stat-lbl">Overdue</span><span>⚠️</span></div><div class="stat-val" id="actionMetricOverdue">0</div><div class="stat-chg nt">Needs attention</div></div>
+<div class="stat g"><div class="stat-hd"><span class="stat-lbl">Completed</span><span>✅</span></div><div class="stat-val" id="actionMetricDone">0</div><div class="stat-chg up">Historical work</div></div>
 </div>
 <div class="panel">
-<div class="panel-hd"><div class="panel-title">✅ My Tasks</div></div>
+<div class="panel-hd"><div class="panel-title">✅ Action Queue</div><div style="display:flex;gap:8px;align-items:center;"><input class="fi" id="taskSearch" oninput="renderTasks()" placeholder="Search actions..." style="width:190px;padding:6px 10px;font-size:0.75rem;"/><select class="fi" id="taskViewFilter" onchange="renderTasks()" style="width:auto;padding:6px 10px;font-size:0.75rem;"><option value="all">All</option><option value="open">Open</option><option value="overdue">Overdue</option><option value="completed">Completed</option></select></div></div>
 <div class="panel-body" id="tasksBody">
 <div id="tasksList"></div>
 <div id="noTasks" style="text-align:center;padding:40px;color:var(--text3);">
@@ -1449,6 +1454,23 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <button class="btn btn-ghost" onclick="closeModal('addTask')">Cancel</button>
 <button class="btn btn-primary" onclick="saveTask()">Add Task</button>
 </div>
+</div>
+</div>
+<div class="modal-overlay" id="modal-completeTask">
+<div class="modal" style="max-width:480px;">
+<div class="modal-hd"><h3>✅ Complete Action</h3><button class="modal-close" onclick="closeTaskCompletion()">✕</button></div>
+<div class="modal-body">
+<div style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Record what happened so it remains available in the activity history.</div>
+<div class="fg"><label class="fl">Outcome <span class="req">*</span></label><select class="fs" id="completionOutcome"><option value="">Select outcome...</option><option value="positive">Successful</option><option value="neutral">No outcome / informational</option><option value="negative">Unsuccessful</option><option value="awaiting_customer">Awaiting customer</option><option value="qualified">Opportunity qualified</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+<div class="fg"><label class="fl">Completion Notes</label><textarea class="fta" id="completionContext" placeholder="What happened?" rows="3"></textarea></div>
+<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input type="checkbox" id="createNextAction" onchange="toggleNextActionFields(this.checked)"/> Create a next action</label>
+<div id="nextActionFields" style="display:none;">
+<div class="fg"><label class="fl">Next Action <span class="req">*</span></label><input class="fi" id="nextActionTitle" placeholder="e.g. Send proposal"/></div>
+<div class="fg"><label class="fl">Due Date <span class="req">*</span></label><input class="fi" id="nextActionDue" type="date"/></div>
+</div>
+<div id="completionError" style="display:none;color:var(--error);font-size:0.76rem;font-weight:600;padding:8px 0;"></div>
+</div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeTaskCompletion()">Cancel</button><button class="btn btn-primary" id="completeTaskBtn" onclick="saveTaskCompletion()">Complete Action</button></div>
 </div>
 </div>
 <!-- Notifications panel -->
@@ -2090,6 +2112,27 @@ async function loadLeaderboard(){
     </div>`;
   }).join('');
 
+async function loadOpportunityTimeline(dealId){
+  const el=document.getElementById('edTimeline');
+  const deal=allOpportunities.find(d=>d.id===dealId);
+  if(!el||!deal)return;
+  const events=[{id:'opportunity:'+deal.id,type:'opportunity',title:'Opportunity created',detail:(deal.stage||'Lead')+' · '+fmt(deal.deal_value||deal.value||0),date:deal.created_at}];
+  if(deal.notes)events.push({id:'note:'+deal.id,type:'note',title:'Opportunity Note',detail:deal.notes,date:deal.created_at});
+  try{
+    let activityQuery=db.from('activities').select('*');
+    if(deal.contact_id)activityQuery=activityQuery.eq('contact_id',deal.contact_id);
+    let taskQuery=db.from('tasks').select('*');
+    if(userRole==='salesperson')taskQuery=taskQuery.eq('user_id',currentUser.id);
+    const[activityResult,taskResult]=await Promise.all([activityQuery,taskQuery]);
+    (activityResult.data||[]).filter(a=>a.deal_id===dealId||String(a.type||'').toLowerCase()==='stage_change'||String(a.description||'').toLowerCase().includes('stage changed')).forEach(a=>events.push({id:'activity:'+a.id,type:'activity',title:a.title||a.type||'Activity',detail:a.description||'',date:a.created_at}));
+    (taskResult.data||[]).filter(t=>t.deal_id===dealId||t.contact_id===deal.contact_id).forEach(t=>events.push({id:'task:'+t.id,type:'task',title:t.completed?'Completed Task':'Task',detail:t.title||'Task',date:t.completed_at||t.updated_at||t.created_at}));
+  }catch(e){}
+  const seen=new Set();
+  const eventsToRender=events.filter(event=>{if(seen.has(event.id))return false;seen.add(event.id);return true;}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  if(!eventsToRender.length){el.innerHTML='<div style="font-size:0.78rem;color:var(--text3);">No timeline events yet.</div>';return;}
+  const icons={note:'📝',activity:'⚡',task:'✅',opportunity:'💼'};
+  el.innerHTML=eventsToRender.map(event=>`<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--navy-border);"><span style="font-size:13px;">${icons[event.type]||'•'}</span><div><div style="font-size:0.75rem;font-weight:700;color:var(--text);">${sanitize(event.title)}</div><div style="font-size:0.7rem;color:var(--text2);">${sanitize(event.detail)}</div><div style="font-size:0.64rem;color:var(--text3);">${event.date?new Date(event.date).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—'}</div></div></div>`).join('');
+}
   // If salesperson not in top view, add position indicator
   if(userRole==='salesperson' && myRank > 4){
     body.innerHTML+=`<div style="text-align:center;padding:8px;font-size:0.75rem;color:var(--text3);">You are ranked #${myRank+1} of ${lb.length}</div>`;
@@ -2175,9 +2218,16 @@ async function loadActivityFeed(){
       const latestByContact=new Map();
       activities.forEach(a=>{if(a.contact_id&&(!latestByContact.has(a.contact_id)||new Date(a.created_at)>new Date(latestByContact.get(a.contact_id))))latestByContact.set(a.contact_id,a.created_at);});
       const alerts=[];
-      const overdue=tasks.filter(t=>t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now);
+      const today=new Date();today.setHours(0,0,0,0);
+      const todayKey=today.toISOString().split('T')[0];
+      const dueDate=t=>t.due_date?new Date(t.due_date+'T00:00:00'):null;
+      const overdue=tasks.filter(t=>{const date=dueDate(t);return date&&date<today;});
+      const dueToday=tasks.filter(t=>t.due_date===todayKey);
+      const dueSoon=tasks.filter(t=>{const date=dueDate(t);return date&&date>today&&date<=new Date(today.getTime()+3*86400000);});
       if(isManager){
         if(overdue.length)alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue follow-ups',detail:overdue.length+' task'+(overdue.length===1?'':'s')+' past due',meta:'Review the Tasks view',action:'task',actionLabel:'View Tasks'});
+        if(dueToday.length)alerts.push({score:95,severity:'critical',icon:'🔴',title:'Follow-ups due today',detail:dueToday.length+' task'+(dueToday.length===1?'':'s')+' due today',action:'task',actionLabel:'View Tasks'});
+        if(dueSoon.length)alerts.push({score:85,severity:'warning',icon:'🟠',title:'Follow-ups due soon',detail:dueSoon.length+' task'+(dueSoon.length===1?'':'s')+' due within 3 days',action:'task',actionLabel:'View Tasks'});
         const proposals=allOpportunities.filter(d=>String(d.stage||'').toLowerCase()==='proposal'&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
         if(proposals.length)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposals awaiting response',detail:proposals.length+' proposal'+(proposals.length===1?'':'s')+' inactive for 14+ days',action:'deals',actionLabel:'View Deals'});
         const stalled=allOpportunities.filter(d=>!['won','lost'].includes(String(d.stage||'').toLowerCase())&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
@@ -2188,6 +2238,8 @@ async function loadActivityFeed(){
         if(unassigned)alerts.push({score:70,severity:'review',icon:'🟡',title:'Unassigned leads',detail:unassigned+' lead'+(unassigned===1?'':'s')+' without an owner',action:'contacts',actionLabel:'Assign'});
       }else{
         overdue.slice(0,5).forEach(t=>alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue Task',detail:t.title||'Follow-up task',meta:'Due '+attentionAgeLabel(attentionDaysSince(t.due_date,now)),action:'task',actionLabel:'View Task'}));
+        dueToday.slice(0,5).forEach(t=>alerts.push({score:95,severity:'critical',icon:'🔴',title:'Follow-up Due Today',detail:t.title||'Follow-up task',meta:'Due today',action:'task',actionLabel:'View Task'}));
+        dueSoon.slice(0,5).forEach(t=>alerts.push({score:85,severity:'warning',icon:'🟠',title:'Follow-up Due Soon',detail:t.title||'Follow-up task',meta:'Due within 3 days',action:'task',actionLabel:'View Task'}));
         allOpportunities.forEach(d=>{
           const days=attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now);
           const stage=String(d.stage||'').toLowerCase();
@@ -2624,6 +2676,7 @@ function openContactProfile(contactId){
 
   document.getElementById('cpActivityCount').textContent = '...';
   loadContactActivities(contactId);
+  loadCustomerTimeline(contactId);
   document.getElementById('cpEditBtn').onclick = ()=>{ closeContactProfile(); editContact(contactId); };
   switchCpTab('overview', document.querySelector('.cp-tab[data-tab="overview"]'));
   const modal=document.getElementById('contactProfileModal');
@@ -2643,7 +2696,7 @@ function closeContactProfile(){
 }
 
 function switchCpTab(tab, btn){
-  ['overview','deals','activity'].forEach(t=>{
+  ['overview','deals','activity','timeline'].forEach(t=>{
     const el = document.getElementById('cpTab-'+t);
     if(el) el.style.display = t===tab ? 'block' : 'none';
   });
@@ -2689,6 +2742,40 @@ function renderContactActivities(){
       </div>
     </div>`;
   }).join('');
+}
+
+let _cpTimeline=[];
+let _cpTimelineFilter='all';
+async function loadCustomerTimeline(contactId){
+  const contact=allCustomers.find(c=>c.id===contactId);
+  if(!contact)return;
+  const events=[];
+  if(contact.notes)events.push({id:'note:'+contact.id,type:'note',title:'Customer Note',detail:contact.notes,date:contact.created_at});
+  try{
+    const activityQuery=db.from('activities').select('*').eq('contact_id',contactId).order('created_at',{ascending:false});
+    let taskQuery=db.from('tasks').select('*');
+    if(userRole==='salesperson')taskQuery=taskQuery.eq('user_id',currentUser.id);
+    const[activityResult,taskResult]=await Promise.all([activityQuery,taskQuery]);
+    (activityResult.data||[]).forEach(a=>events.push({id:'activity:'+a.id,type:'activity',title:a.title||a.type||'Activity',detail:a.description||'',date:a.created_at}));
+    (taskResult.data||[]).filter(t=>t.contact_id===contactId&&t.completed).forEach(t=>events.push({id:'task:'+t.id,type:'task',title:'Completed Task',detail:t.title||'Task',date:t.completed_at||t.updated_at||t.created_at}));
+  }catch(e){}
+  allOpportunities.filter(d=>d.contact_id===contactId).forEach(d=>events.push({id:'opportunity:'+d.id,type:'opportunity',title:'Opportunity',detail:(d.deal_name||d.title||'Opportunity')+' · '+(d.stage||'Lead')+' · '+fmt(d.deal_value||d.value||0),date:d.created_at}));
+  const seen=new Set();
+  _cpTimeline=events.filter(event=>{if(seen.has(event.id))return false;seen.add(event.id);return true;}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  renderCustomerTimeline();
+}
+function filterCustomerTimeline(filter){_cpTimelineFilter=filter;renderCustomerTimeline();}
+function renderCustomerTimeline(){
+  const el=document.getElementById('cpTimeline');
+  if(!el)return;
+  document.querySelectorAll('[data-cp-timeline-filter]').forEach(btn=>{btn.style.color=btn.dataset.cpTimelineFilter===_cpTimelineFilter?'var(--cyan)':'var(--text2)';});
+  const events=_cpTimelineFilter==='all'?_cpTimeline:_cpTimeline.filter(event=>event.type===_cpTimelineFilter);
+  if(!events.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No timeline events yet.</div>';return;}
+  const icons={note:'📝',activity:'⚡',task:'✅',opportunity:'💼'};
+  el.innerHTML=events.map(event=>`<div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--navy-border);">
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--navy-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icons[event.type]||'•'}</div>
+    <div style="flex:1;min-width:0;"><div style="font-size:0.78rem;font-weight:700;color:var(--text);">${sanitize(event.title)}</div><div style="font-size:0.75rem;color:var(--text2);margin-top:2px;">${sanitize(event.detail)}</div><div style="font-size:0.66rem;color:var(--text3);margin-top:3px;">${event.date?new Date(event.date).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—'}</div></div>
+  </div>`).join('');
 }
 
 async function logActivity(){
@@ -3422,20 +3509,25 @@ async function loadAuditLog(){
   if(!tbody) return;
   try{
     let auditQuery = db.from('audit_logs')
-      .select('*,profiles(full_name)')
+      .select('*')
       .order('created_at',{ascending:false})
       .limit(50);
     // Salesperson only sees their own logs
     if(userRole==='salesperson' && currentUser) auditQuery = auditQuery.eq('user_id', currentUser.id);
-    const{data,error} = await auditQuery;
+    const actorQuery = (userRole==='manager'||userRole==='admin')
+      ? db.from('profiles').select('id,full_name')
+      : Promise.resolve({data:[]});
+    const [{data,error},{data:actors}] = await Promise.all([auditQuery,actorQuery]);
     if(error||!data||!data.length){
       tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">No activity logged yet</td></tr>';
       return;
     }
+    const actorNames=new Map((actors||[]).map(actor=>[actor.id,actor.full_name]));
+    if(currentUser)actorNames.set(currentUser.id,document.getElementById('sidebarName')?.textContent||'You');
     const timeAgo=iso=>{const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
     const actionLabels={login:'🔐 Login',logout:'🚪 Logout',view_accessed:'👁 Viewed',contact_created:'➕ Added Customer',deal_created:'➕ Added Opportunity',task_created:'➕ Added Task',contact_updated:'✏️ Updated Customer',deal_updated:'✏️ Updated Opportunity',employee_removed:'🗑 Removed Employee'};
     tbody.innerHTML=data.map(log=>{
-      const name=log.profiles?.full_name||'Unknown';
+      const name=actorNames.get(log.user_id)||'Unknown';
       const action=actionLabels[log.action]||log.action;
       const details=log.after?.reason||log.after?.details||'';
       return `<tr>
@@ -3833,6 +3925,7 @@ function openEditDeal(dealId){
   const reasonEl = document.getElementById('ed-reason');
   if(reasonEl) reasonEl.value = d.won_lost_reason||'';
   toggleWonLostReason(d.stage||'lead', d.won_lost_reason||'');
+  loadOpportunityTimeline(dealId);
   _editDealUpdatedAt = d.updated_at||null;
   document.getElementById('editDealError').style.display='none';
   document.getElementById('modal-editDeal').classList.add('open');
@@ -3898,10 +3991,21 @@ async function loadTasks(){
   initTaskAlerts();
 }
 
+function updateActionSummary(){
+  const now=Date.now();
+  const open=allTasks.filter(t=>!t.completed);
+  const overdue=open.filter(t=>t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now);
+  const done=allTasks.filter(t=>t.completed);
+  const openEl=document.getElementById('actionMetricOpen');if(openEl)openEl.textContent=open.length;
+  const overdueEl=document.getElementById('actionMetricOverdue');if(overdueEl)overdueEl.textContent=overdue.length;
+  const doneEl=document.getElementById('actionMetricDone');if(doneEl)doneEl.textContent=done.length;
+}
+
 function renderTasks(){
   const list = document.getElementById('tasksList');
   const noTasks = document.getElementById('noTasks');
   if(!list) return;
+  updateActionSummary();
 
   // Inject progress bar + done section if not already present
   if(!document.getElementById('tasksProgressBar')){
@@ -3920,18 +4024,28 @@ function renderTasks(){
     }
   }
 
-  const active = allTasks.filter(t=>!t.completed);
-  const done   = allTasks.filter(t=>t.completed);
+  const query=(document.getElementById('taskSearch')?.value||'').toLowerCase().trim();
+  const filter=document.getElementById('taskViewFilter')?.value||'all';
+  const now=Date.now();
+  const visibleTasks=allTasks.filter(t=>{
+    const matchesText=!query||(t.title||'').toLowerCase().includes(query)||(t.priority||'').toLowerCase().includes(query);
+    const overdue=!t.completed&&t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now;
+    const matchesFilter=filter==='all'||(filter==='open'&&!t.completed)||(filter==='completed'&&t.completed)||(filter==='overdue'&&overdue);
+    return matchesText&&matchesFilter;
+  });
+  const active = visibleTasks.filter(t=>!t.completed);
+  const done   = visibleTasks.filter(t=>t.completed);
   const total  = allTasks.length;
 
   // Empty state
-  if(!total){
+  if(!visibleTasks.length){
     list.innerHTML='';
-    if(noTasks) noTasks.style.display='block';
+    if(noTasks) noTasks.style.display=total?'none':'block';
+    if(total)list.innerHTML='<div style="padding:32px;text-align:center;color:var(--text3);font-size:13px;">No actions match the current search or filter.</div>';
     const ds=document.getElementById('tasksDoneSection');
     if(ds) ds.style.display='none';
-    updateTasksBadge(0);
-    updateTasksProgress(0,0);
+    updateTasksBadge(allTasks.filter(t=>!t.completed).length);
+    updateTasksProgress(allTasks.filter(t=>t.completed).length,total);
     return;
   }
   if(noTasks) noTasks.style.display='none';
@@ -3944,7 +4058,7 @@ function renderTasks(){
   const priColor = p=>p==='High'?'var(--error)':p==='Medium'?'var(--warning)':'var(--success)';
   const taskRow = (t,isDone)=>`
     <div style="display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--navy-border);${isDone?'opacity:0.4':''}">
-      <input type="checkbox" ${isDone?'checked':''} onchange="toggleTask('${t.id}',this.checked)" style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0;"/>
+      <input type="checkbox" ${isDone?'checked':''} onchange="${isDone?`toggleTask('${t.id}',false)`:`this.checked?openTaskCompletion('${t.id}'):toggleTask('${t.id}',false)`}" style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0;"/>
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.85rem;font-weight:600;${isDone?'text-decoration:line-through;color:var(--text3)':'color:var(--text)'};">${t.title||'Untitled'}</div>
         ${t.due_date?`<div style="font-size:0.7rem;color:var(--text3);margin-top:2px;">Due: ${fmtDate(t.due_date)}</div>`:''}
@@ -3999,6 +4113,83 @@ function updateTasksBadge(count){
     badge.style.display='inline';
   } else {
     if(badge) badge.style.display='none';
+  }
+}
+
+let completingTaskId=null;
+let completionInFlight=false;
+function openTaskCompletion(taskId){
+  const task=allTasks.find(item=>item.id===taskId);
+  if(!task)return;
+  completingTaskId=taskId;
+  completionInFlight=false;
+  ['completionOutcome','completionContext','nextActionTitle','nextActionDue'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const next=document.getElementById('createNextAction');if(next)next.checked=false;
+  toggleNextActionFields(false);
+  const error=document.getElementById('completionError');if(error){error.textContent='';error.style.display='none';}
+  document.getElementById('modal-completeTask')?.classList.add('open');
+}
+function closeTaskCompletion(force=false){
+  if(completionInFlight&&!force)return;
+  completingTaskId=null;
+  document.getElementById('modal-completeTask')?.classList.remove('open');
+}
+function toggleNextActionFields(show){
+  const fields=document.getElementById('nextActionFields');if(fields)fields.style.display=show?'block':'none';
+}
+async function saveTaskCompletion(){
+  if(completionInFlight||!completingTaskId)return;
+  const task=allTasks.find(item=>item.id===completingTaskId);
+  if(!task||task.completed){closeTaskCompletion();return;}
+  const outcome=document.getElementById('completionOutcome')?.value||'';
+  const context=document.getElementById('completionContext')?.value.trim()||'';
+  const createNext=document.getElementById('createNextAction')?.checked;
+  const nextTitle=document.getElementById('nextActionTitle')?.value.trim()||'';
+  const nextDue=document.getElementById('nextActionDue')?.value||'';
+  const error=document.getElementById('completionError');
+  if(!outcome){if(error){error.textContent='Select an outcome before completing this action.';error.style.display='block';}return;}
+  if((outcome==='won'||outcome==='lost')&&!window.confirm('Confirm this action as '+outcome+'?'))return;
+  if(createNext&&(!nextTitle||!nextDue)){if(error){error.textContent='Enter the next action and due date.';error.style.display='block';}return;}
+  completionInFlight=true;
+  const button=document.getElementById('completeTaskBtn');if(button){button.disabled=true;button.textContent='Saving...';}
+  try{
+    const activityDescription=['Outcome: '+outcome,context?'Notes: '+context:'',createNext?'Next action: '+nextTitle+' (due '+nextDue+')':''].filter(Boolean).join('\n');
+    const{error:activityError}=await db.from('activities').insert({
+      contact_id:task.contact_id||null,
+      deal_id:task.deal_id||null,
+      type:'task',
+      title:'Task completed: '+(task.title||'Action'),
+      description:activityDescription,
+      completed:true,
+      created_by:currentUser?.id||null,
+      user_id:currentUser?.id||null,
+      created_at:new Date().toISOString()
+    });
+    if(activityError)throw activityError;
+    const{error:completeError}=await db.from('tasks').update({completed:true}).eq('id',task.id).eq('completed',false);
+    if(completeError)throw completeError;
+    if(createNext){
+      const nextTask={title:nextTitle,due_date:nextDue,priority:task.priority||'Medium',completed:false,user_id:currentUser?.id};
+      if(task.contact_id)nextTask.contact_id=task.contact_id;
+      if(task.deal_id)nextTask.deal_id=task.deal_id;
+      let{error:nextError}=await db.from('tasks').insert([nextTask]);
+      if(nextError&&(task.contact_id||task.deal_id)){
+        const fallbackTask={title:nextTitle,due_date:nextDue,priority:task.priority||'Medium',completed:false,user_id:currentUser?.id};
+        nextError=(await db.from('tasks').insert([fallbackTask])).error;
+      }
+      if(nextError)throw nextError;
+    }
+    closeTaskCompletion(true);
+    showToast('Action completed ✓','success');
+    await loadTasks();
+    loadNeedsAttention();
+    if(document.getElementById('view-activities')?.classList.contains('active'))loadActivitiesView();
+    if(_cpContactId)loadCustomerTimeline(_cpContactId);
+  }catch(e){
+    if(error){error.textContent=e.message||'Could not complete action.';error.style.display='block';}
+  }finally{
+    completionInFlight=false;
+    if(button){button.disabled=false;button.textContent='Complete Action';}
   }
 }
 
@@ -5358,6 +5549,7 @@ async function saveProfileSettings(){
 <button class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
 <button class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 <button class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button class="cp-tab" data-tab="timeline" onclick="switchCpTab('timeline',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Timeline</button>
 </div>
 <div style="padding:20px 28px;flex:1;overflow-y:auto;">
 <div id="cpTab-overview">
@@ -5398,6 +5590,16 @@ async function saveProfileSettings(){
 <button onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
 </div>
 </div>
+ </div>
+<div id="cpTab-timeline" style="display:none;">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="note" onclick="filterCustomerTimeline('note')">Notes</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="activity" onclick="filterCustomerTimeline('activity')">Activities</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="task" onclick="filterCustomerTimeline('task')">Tasks</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="opportunity" onclick="filterCustomerTimeline('opportunity')">Opportunities</button>
+</div>
+<div id="cpTimeline"><div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">Loading timeline...</div></div>
 </div>
 </div>
 <div style="padding:14px 28px;border-top:1px solid var(--navy-border);display:flex;gap:8px;flex-shrink:0;">
@@ -5477,6 +5679,10 @@ async function saveProfileSettings(){
 </select>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ed-notes" placeholder="Deal notes..."></textarea></div>
+<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--navy-border);">
+<div style="font-size:0.7rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Opportunity Timeline</div>
+<div id="edTimeline" style="max-height:220px;overflow-y:auto;"><div style="font-size:0.78rem;color:var(--text3);">Loading timeline...</div></div>
+</div>
 </div>
 <div class="modal-footer">
 <div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
