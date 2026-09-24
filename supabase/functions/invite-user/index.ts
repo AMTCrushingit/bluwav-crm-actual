@@ -28,11 +28,24 @@ serve(async (req) => {
 
     // ── DELETE ──
     if (action === 'delete') {
-      const { userId } = body
-      if (!userId) return new Response(JSON.stringify({ error: 'userId is required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-      await adminDb.from('profiles').delete().eq('id', userId)
+      const { userId, reason } = body
+      if (!userId || !reason?.trim()) return new Response(JSON.stringify({ error: 'userId and reason are required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      const { data: removedProfile, error: profileError } = await adminDb.from('profiles').select('id,full_name,role,last_seen').eq('id', userId).single()
+      if (profileError || !removedProfile) return new Response(JSON.stringify({ error: 'Team member profile not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      const removedAt = new Date().toISOString()
+      const { error: auditError } = await adminDb.from('audit_logs').insert({
+        user_id: user.id,
+        action: 'employee_removed',
+        entity_type: 'employee',
+        entity_id: userId,
+        before: removedProfile,
+        after: { reason: reason.trim(), removed_at: removedAt, removed_by: user.id },
+        created_at: removedAt
+      })
+      if (auditError) return new Response(JSON.stringify({ error: `Removal record could not be saved: ${auditError.message}` }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
       const { error: deleteError } = await adminDb.auth.admin.deleteUser(userId)
       if (deleteError) return new Response(JSON.stringify({ error: deleteError.message }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      await adminDb.from('profiles').delete().eq('id', userId)
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 

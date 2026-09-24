@@ -3261,11 +3261,11 @@ async function loadAuditLog(){
       return;
     }
     const timeAgo=iso=>{const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
-    const actionLabels={login:'🔐 Login',logout:'🚪 Logout',view_accessed:'👁 Viewed',contact_created:'➕ Added Customer',deal_created:'➕ Added Opportunity',task_created:'➕ Added Task',contact_updated:'✏️ Updated Customer',deal_updated:'✏️ Updated Opportunity'};
+    const actionLabels={login:'🔐 Login',logout:'🚪 Logout',view_accessed:'👁 Viewed',contact_created:'➕ Added Customer',deal_created:'➕ Added Opportunity',task_created:'➕ Added Task',contact_updated:'✏️ Updated Customer',deal_updated:'✏️ Updated Opportunity',employee_removed:'🗑 Removed Employee'};
     tbody.innerHTML=data.map(log=>{
       const name=log.profiles?.full_name||'Unknown';
       const action=actionLabels[log.action]||log.action;
-      const details=log.after?.details||'';
+      const details=log.after?.reason||log.after?.details||'';
       return `<tr>
         <td style="font-weight:600;color:var(--text);">${name}</td>
         <td>${action}</td>
@@ -3312,9 +3312,24 @@ async function loadTeamMembers(){
         <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
         <td><span class="presence-status ${isOnline(m.last_seen)?'online':'offline'}"><span class="presence-dot"></span>${isOnline(m.last_seen)?'Online':'Offline'}</span></td>
         <td style="color:var(--text3);font-size:0.75rem;">${timeAgo(m.last_seen)}</td>
-        ${isManager && m.id !== currentUser?.id ? `<td><button onclick="deleteTeamMember('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
+        ${isManager && m.id !== currentUser?.id ? `<td><button onclick="requestTeamMemberRemoval('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
       </tr>`).join('')+'</tbody></table>';
   }catch(e){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">Could not load team</div>';}
+}
+
+async function requestTeamMemberRemoval(userId, name){
+  if(!window.confirm('Are you sure you want to delete '+name+'? This will remove their access to BluWav CRM.'))return;
+  const reason=window.prompt('Enter the reason for deleting '+name+':','');
+  if(reason===null)return;
+  if(!reason.trim()){showToast('A removal reason is required','');return;}
+  try{
+    const{data,error}=await db.functions.invoke('invite-user',{body:{action:'delete',userId,reason:reason.trim()}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    showToast(name+' was removed and the action was recorded ✓','success');
+    await loadTeamMembers();
+    loadAuditLog();
+  }catch(e){showToast('Could not remove '+name+': '+(e.message||'Unknown error'),'');}
 }
 
 async function changePassword(){
