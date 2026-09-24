@@ -3422,20 +3422,25 @@ async function loadAuditLog(){
   if(!tbody) return;
   try{
     let auditQuery = db.from('audit_logs')
-      .select('*,profiles(full_name)')
+      .select('*')
       .order('created_at',{ascending:false})
       .limit(50);
     // Salesperson only sees their own logs
     if(userRole==='salesperson' && currentUser) auditQuery = auditQuery.eq('user_id', currentUser.id);
-    const{data,error} = await auditQuery;
+    const actorQuery = (userRole==='manager'||userRole==='admin')
+      ? db.from('profiles').select('id,full_name')
+      : Promise.resolve({data:[]});
+    const [{data,error},{data:actors}] = await Promise.all([auditQuery,actorQuery]);
     if(error||!data||!data.length){
       tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3);">No activity logged yet</td></tr>';
       return;
     }
+    const actorNames=new Map((actors||[]).map(actor=>[actor.id,actor.full_name]));
+    if(currentUser)actorNames.set(currentUser.id,document.getElementById('sidebarName')?.textContent||'You');
     const timeAgo=iso=>{const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';};
     const actionLabels={login:'🔐 Login',logout:'🚪 Logout',view_accessed:'👁 Viewed',contact_created:'➕ Added Customer',deal_created:'➕ Added Opportunity',task_created:'➕ Added Task',contact_updated:'✏️ Updated Customer',deal_updated:'✏️ Updated Opportunity',employee_removed:'🗑 Removed Employee'};
     tbody.innerHTML=data.map(log=>{
-      const name=log.profiles?.full_name||'Unknown';
+      const name=actorNames.get(log.user_id)||'Unknown';
       const action=actionLabels[log.action]||log.action;
       const details=log.after?.reason||log.after?.details||'';
       return `<tr>
