@@ -1456,6 +1456,23 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 </div>
+<div class="modal-overlay" id="modal-completeTask">
+<div class="modal" style="max-width:480px;">
+<div class="modal-hd"><h3>✅ Complete Action</h3><button class="modal-close" onclick="closeTaskCompletion()">✕</button></div>
+<div class="modal-body">
+<div style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Record what happened so it remains available in the activity history.</div>
+<div class="fg"><label class="fl">Outcome <span class="req">*</span></label><select class="fs" id="completionOutcome"><option value="">Select outcome...</option><option value="positive">Successful</option><option value="neutral">No outcome / informational</option><option value="negative">Unsuccessful</option><option value="awaiting_customer">Awaiting customer</option><option value="qualified">Opportunity qualified</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+<div class="fg"><label class="fl">Completion Notes</label><textarea class="fta" id="completionContext" placeholder="What happened?" rows="3"></textarea></div>
+<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input type="checkbox" id="createNextAction" onchange="toggleNextActionFields(this.checked)"/> Create a next action</label>
+<div id="nextActionFields" style="display:none;">
+<div class="fg"><label class="fl">Next Action <span class="req">*</span></label><input class="fi" id="nextActionTitle" placeholder="e.g. Send proposal"/></div>
+<div class="fg"><label class="fl">Due Date <span class="req">*</span></label><input class="fi" id="nextActionDue" type="date"/></div>
+</div>
+<div id="completionError" style="display:none;color:var(--error);font-size:0.76rem;font-weight:600;padding:8px 0;"></div>
+</div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeTaskCompletion()">Cancel</button><button class="btn btn-primary" id="completeTaskBtn" onclick="saveTaskCompletion()">Complete Action</button></div>
+</div>
+</div>
 <!-- Notifications panel -->
 <div id="notifPanel" style="position:fixed;top:56px;right:16px;width:320px;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-lg);z-index:300;display:none;box-shadow:0 8px 32px rgba(0,0,0,0.4);max-height:480px;display:none;flex-direction:column;">
 <div style="padding:14px 16px;border-bottom:1px solid var(--navy-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
@@ -2201,9 +2218,16 @@ async function loadActivityFeed(){
       const latestByContact=new Map();
       activities.forEach(a=>{if(a.contact_id&&(!latestByContact.has(a.contact_id)||new Date(a.created_at)>new Date(latestByContact.get(a.contact_id))))latestByContact.set(a.contact_id,a.created_at);});
       const alerts=[];
-      const overdue=tasks.filter(t=>t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now);
+      const today=new Date();today.setHours(0,0,0,0);
+      const todayKey=today.toISOString().split('T')[0];
+      const dueDate=t=>t.due_date?new Date(t.due_date+'T00:00:00'):null;
+      const overdue=tasks.filter(t=>{const date=dueDate(t);return date&&date<today;});
+      const dueToday=tasks.filter(t=>t.due_date===todayKey);
+      const dueSoon=tasks.filter(t=>{const date=dueDate(t);return date&&date>today&&date<=new Date(today.getTime()+3*86400000);});
       if(isManager){
         if(overdue.length)alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue follow-ups',detail:overdue.length+' task'+(overdue.length===1?'':'s')+' past due',meta:'Review the Tasks view',action:'task',actionLabel:'View Tasks'});
+        if(dueToday.length)alerts.push({score:95,severity:'critical',icon:'🔴',title:'Follow-ups due today',detail:dueToday.length+' task'+(dueToday.length===1?'':'s')+' due today',action:'task',actionLabel:'View Tasks'});
+        if(dueSoon.length)alerts.push({score:85,severity:'warning',icon:'🟠',title:'Follow-ups due soon',detail:dueSoon.length+' task'+(dueSoon.length===1?'':'s')+' due within 3 days',action:'task',actionLabel:'View Tasks'});
         const proposals=allOpportunities.filter(d=>String(d.stage||'').toLowerCase()==='proposal'&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
         if(proposals.length)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposals awaiting response',detail:proposals.length+' proposal'+(proposals.length===1?'':'s')+' inactive for 14+ days',action:'deals',actionLabel:'View Deals'});
         const stalled=allOpportunities.filter(d=>!['won','lost'].includes(String(d.stage||'').toLowerCase())&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
@@ -2214,6 +2238,8 @@ async function loadActivityFeed(){
         if(unassigned)alerts.push({score:70,severity:'review',icon:'🟡',title:'Unassigned leads',detail:unassigned+' lead'+(unassigned===1?'':'s')+' without an owner',action:'contacts',actionLabel:'Assign'});
       }else{
         overdue.slice(0,5).forEach(t=>alerts.push({score:100,severity:'critical',icon:'🔴',title:'Overdue Task',detail:t.title||'Follow-up task',meta:'Due '+attentionAgeLabel(attentionDaysSince(t.due_date,now)),action:'task',actionLabel:'View Task'}));
+        dueToday.slice(0,5).forEach(t=>alerts.push({score:95,severity:'critical',icon:'🔴',title:'Follow-up Due Today',detail:t.title||'Follow-up task',meta:'Due today',action:'task',actionLabel:'View Task'}));
+        dueSoon.slice(0,5).forEach(t=>alerts.push({score:85,severity:'warning',icon:'🟠',title:'Follow-up Due Soon',detail:t.title||'Follow-up task',meta:'Due within 3 days',action:'task',actionLabel:'View Task'}));
         allOpportunities.forEach(d=>{
           const days=attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now);
           const stage=String(d.stage||'').toLowerCase();
@@ -4032,7 +4058,7 @@ function renderTasks(){
   const priColor = p=>p==='High'?'var(--error)':p==='Medium'?'var(--warning)':'var(--success)';
   const taskRow = (t,isDone)=>`
     <div style="display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--navy-border);${isDone?'opacity:0.4':''}">
-      <input type="checkbox" ${isDone?'checked':''} onchange="toggleTask('${t.id}',this.checked)" style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0;"/>
+      <input type="checkbox" ${isDone?'checked':''} onchange="${isDone?`toggleTask('${t.id}',false)`:`this.checked?openTaskCompletion('${t.id}'):toggleTask('${t.id}',false)`}" style="width:16px;height:16px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0;"/>
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.85rem;font-weight:600;${isDone?'text-decoration:line-through;color:var(--text3)':'color:var(--text)'};">${t.title||'Untitled'}</div>
         ${t.due_date?`<div style="font-size:0.7rem;color:var(--text3);margin-top:2px;">Due: ${fmtDate(t.due_date)}</div>`:''}
@@ -4087,6 +4113,83 @@ function updateTasksBadge(count){
     badge.style.display='inline';
   } else {
     if(badge) badge.style.display='none';
+  }
+}
+
+let completingTaskId=null;
+let completionInFlight=false;
+function openTaskCompletion(taskId){
+  const task=allTasks.find(item=>item.id===taskId);
+  if(!task)return;
+  completingTaskId=taskId;
+  completionInFlight=false;
+  ['completionOutcome','completionContext','nextActionTitle','nextActionDue'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const next=document.getElementById('createNextAction');if(next)next.checked=false;
+  toggleNextActionFields(false);
+  const error=document.getElementById('completionError');if(error){error.textContent='';error.style.display='none';}
+  document.getElementById('modal-completeTask')?.classList.add('open');
+}
+function closeTaskCompletion(force=false){
+  if(completionInFlight&&!force)return;
+  completingTaskId=null;
+  document.getElementById('modal-completeTask')?.classList.remove('open');
+}
+function toggleNextActionFields(show){
+  const fields=document.getElementById('nextActionFields');if(fields)fields.style.display=show?'block':'none';
+}
+async function saveTaskCompletion(){
+  if(completionInFlight||!completingTaskId)return;
+  const task=allTasks.find(item=>item.id===completingTaskId);
+  if(!task||task.completed){closeTaskCompletion();return;}
+  const outcome=document.getElementById('completionOutcome')?.value||'';
+  const context=document.getElementById('completionContext')?.value.trim()||'';
+  const createNext=document.getElementById('createNextAction')?.checked;
+  const nextTitle=document.getElementById('nextActionTitle')?.value.trim()||'';
+  const nextDue=document.getElementById('nextActionDue')?.value||'';
+  const error=document.getElementById('completionError');
+  if(!outcome){if(error){error.textContent='Select an outcome before completing this action.';error.style.display='block';}return;}
+  if((outcome==='won'||outcome==='lost')&&!window.confirm('Confirm this action as '+outcome+'?'))return;
+  if(createNext&&(!nextTitle||!nextDue)){if(error){error.textContent='Enter the next action and due date.';error.style.display='block';}return;}
+  completionInFlight=true;
+  const button=document.getElementById('completeTaskBtn');if(button){button.disabled=true;button.textContent='Saving...';}
+  try{
+    const activityDescription=['Outcome: '+outcome,context?'Notes: '+context:'',createNext?'Next action: '+nextTitle+' (due '+nextDue+')':''].filter(Boolean).join('\n');
+    const{error:activityError}=await db.from('activities').insert({
+      contact_id:task.contact_id||null,
+      deal_id:task.deal_id||null,
+      type:'task',
+      title:'Task completed: '+(task.title||'Action'),
+      description:activityDescription,
+      completed:true,
+      created_by:currentUser?.id||null,
+      user_id:currentUser?.id||null,
+      created_at:new Date().toISOString()
+    });
+    if(activityError)throw activityError;
+    const{error:completeError}=await db.from('tasks').update({completed:true}).eq('id',task.id).eq('completed',false);
+    if(completeError)throw completeError;
+    if(createNext){
+      const nextTask={title:nextTitle,due_date:nextDue,priority:task.priority||'Medium',completed:false,user_id:currentUser?.id};
+      if(task.contact_id)nextTask.contact_id=task.contact_id;
+      if(task.deal_id)nextTask.deal_id=task.deal_id;
+      let{error:nextError}=await db.from('tasks').insert([nextTask]);
+      if(nextError&&(task.contact_id||task.deal_id)){
+        const fallbackTask={title:nextTitle,due_date:nextDue,priority:task.priority||'Medium',completed:false,user_id:currentUser?.id};
+        nextError=(await db.from('tasks').insert([fallbackTask])).error;
+      }
+      if(nextError)throw nextError;
+    }
+    closeTaskCompletion(true);
+    showToast('Action completed ✓','success');
+    await loadTasks();
+    loadNeedsAttention();
+    if(document.getElementById('view-activities')?.classList.contains('active'))loadActivitiesView();
+    if(_cpContactId)loadCustomerTimeline(_cpContactId);
+  }catch(e){
+    if(error){error.textContent=e.message||'Could not complete action.';error.style.display='block';}
+  }finally{
+    completionInFlight=false;
+    if(button){button.disabled=false;button.textContent='Complete Action';}
   }
 }
 
