@@ -2112,8 +2112,8 @@ async function loadLeaderboard(){
 
 // Real-time leaderboard refresh every 60 seconds
 setInterval(()=>{
-  if(document.getElementById('rightPanelBody') && typeof loadLeaderboard==='function'){
-    loadLeaderboard();
+  if(document.getElementById('rightPanelBody') && typeof loadNeedsAttention==='function'){
+    loadNeedsAttention();
   }
 }, 60000);
 
@@ -2147,6 +2147,7 @@ async function loadActivityFeed(){
   }catch(e){
     body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">No recent activity.</div>';
   }
+}
 
   // ── NEEDS ATTENTION ──────────────────────────────────────────────────────────
   function attentionDaysSince(value, now){
@@ -2221,7 +2222,6 @@ async function loadActivityFeed(){
       if(body)body.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:0.8rem;">Needs Attention could not load.</div>';
     }
   }
-}
 
 // ── CONTACTS TABLE (sortable) ─────────────────────────────────────────────────
 function renderCustomersTable(){
