@@ -372,11 +372,28 @@ const STAGE_COLORS={Lead:'#94a3b8',Qualified:'#00C2D1',Proposal:'#f59e0b',Negoti
 const AGENT_COLORS=['#00C2D1','#D4AF37','#22c55e','#ff8c42','#a78bfa','#f472b6'];
 
 let currentUser=null,userRole='salesperson',allOpportunities=[],allCustomers=[],allProfiles=[],viewingAgentId=null;
+const PRESENCE_WINDOW_MS=90*1000;
+let presenceInterval=null;
 
 function ini(n){return(n||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
 function fmt$(v){return'$'+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}
 function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
 function calcComm(deal,unlocked){const rate=unlocked?RATES_UNLOCKED:(RATES[deal.deal_type]||0.20);return(deal.deal_value||0)*rate;}
+async function updatePresence(online){
+  if(!currentUser)return;
+  const lastSeen=new Date(Date.now()-(online?0:PRESENCE_WINDOW_MS)).toISOString();
+  try{await db.from('profiles').update({last_seen:lastSeen}).eq('id',currentUser.id);}catch(e){}
+}
+function startPresence(){
+  updatePresence(true);
+  presenceInterval=setInterval(()=>updatePresence(true),30000);
+  document.addEventListener('visibilitychange',()=>updatePresence(!document.hidden));
+  window.addEventListener('beforeunload',()=>updatePresence(false));
+}
+function signOut(){
+  sessionStorage.removeItem('bw_gate_ok');
+  updatePresence(false).finally(()=>db.auth.signOut().catch(()=>{}).finally(()=>{window.location.href='https://www.bluwavcrm.com/login.html';}));
+}
 
 function notifyAdmin(subject, body) {
   var fd = new FormData();
@@ -398,6 +415,7 @@ function getColor(n){let h=0;for(let c of(n||''))h=(h*31+c.charCodeAt(0))%AGENT_
   const{data:{session}}=await db.auth.getSession();
   if(!session){window.location.href='https://www.bluwavcrm.com/login.html';return;}
   currentUser=session.user;
+  startPresence();
   let profile=null;
   try{const{data:p}=await db.from('profiles').select('*').eq('id',currentUser.id).single();profile=p;}catch(e){}
   if(!profile){const meta=currentUser.user_metadata||{};profile={full_name:meta.full_name||currentUser.email?.split('@')[0]||'User',role:meta.role||'salesperson'};}
