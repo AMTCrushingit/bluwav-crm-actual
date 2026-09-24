@@ -2095,6 +2095,27 @@ async function loadLeaderboard(){
     </div>`;
   }).join('');
 
+async function loadOpportunityTimeline(dealId){
+  const el=document.getElementById('edTimeline');
+  const deal=allOpportunities.find(d=>d.id===dealId);
+  if(!el||!deal)return;
+  const events=[{id:'opportunity:'+deal.id,type:'opportunity',title:'Opportunity created',detail:(deal.stage||'Lead')+' · '+fmt(deal.deal_value||deal.value||0),date:deal.created_at}];
+  if(deal.notes)events.push({id:'note:'+deal.id,type:'note',title:'Opportunity Note',detail:deal.notes,date:deal.created_at});
+  try{
+    let activityQuery=db.from('activities').select('*');
+    if(deal.contact_id)activityQuery=activityQuery.eq('contact_id',deal.contact_id);
+    let taskQuery=db.from('tasks').select('*');
+    if(userRole==='salesperson')taskQuery=taskQuery.eq('user_id',currentUser.id);
+    const[activityResult,taskResult]=await Promise.all([activityQuery,taskQuery]);
+    (activityResult.data||[]).filter(a=>a.deal_id===dealId||String(a.type||'').toLowerCase()==='stage_change'||String(a.description||'').toLowerCase().includes('stage changed')).forEach(a=>events.push({id:'activity:'+a.id,type:'activity',title:a.title||a.type||'Activity',detail:a.description||'',date:a.created_at}));
+    (taskResult.data||[]).filter(t=>t.deal_id===dealId||t.contact_id===deal.contact_id).forEach(t=>events.push({id:'task:'+t.id,type:'task',title:t.completed?'Completed Task':'Task',detail:t.title||'Task',date:t.completed_at||t.updated_at||t.created_at}));
+  }catch(e){}
+  const seen=new Set();
+  const eventsToRender=events.filter(event=>{if(seen.has(event.id))return false;seen.add(event.id);return true;}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  if(!eventsToRender.length){el.innerHTML='<div style="font-size:0.78rem;color:var(--text3);">No timeline events yet.</div>';return;}
+  const icons={note:'📝',activity:'⚡',task:'✅',opportunity:'💼'};
+  el.innerHTML=eventsToRender.map(event=>`<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--navy-border);"><span style="font-size:13px;">${icons[event.type]||'•'}</span><div><div style="font-size:0.75rem;font-weight:700;color:var(--text);">${sanitize(event.title)}</div><div style="font-size:0.7rem;color:var(--text2);">${sanitize(event.detail)}</div><div style="font-size:0.64rem;color:var(--text3);">${event.date?new Date(event.date).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—'}</div></div></div>`).join('');
+}
   // If salesperson not in top view, add position indicator
   if(userRole==='salesperson' && myRank > 4){
     body.innerHTML+=`<div style="text-align:center;padding:8px;font-size:0.75rem;color:var(--text3);">You are ranked #${myRank+1} of ${lb.length}</div>`;
@@ -2629,6 +2650,7 @@ function openContactProfile(contactId){
 
   document.getElementById('cpActivityCount').textContent = '...';
   loadContactActivities(contactId);
+  loadCustomerTimeline(contactId);
   document.getElementById('cpEditBtn').onclick = ()=>{ closeContactProfile(); editContact(contactId); };
   switchCpTab('overview', document.querySelector('.cp-tab[data-tab="overview"]'));
   const modal=document.getElementById('contactProfileModal');
@@ -2648,7 +2670,7 @@ function closeContactProfile(){
 }
 
 function switchCpTab(tab, btn){
-  ['overview','deals','activity'].forEach(t=>{
+  ['overview','deals','activity','timeline'].forEach(t=>{
     const el = document.getElementById('cpTab-'+t);
     if(el) el.style.display = t===tab ? 'block' : 'none';
   });
@@ -2694,6 +2716,40 @@ function renderContactActivities(){
       </div>
     </div>`;
   }).join('');
+}
+
+let _cpTimeline=[];
+let _cpTimelineFilter='all';
+async function loadCustomerTimeline(contactId){
+  const contact=allCustomers.find(c=>c.id===contactId);
+  if(!contact)return;
+  const events=[];
+  if(contact.notes)events.push({id:'note:'+contact.id,type:'note',title:'Customer Note',detail:contact.notes,date:contact.created_at});
+  try{
+    const activityQuery=db.from('activities').select('*').eq('contact_id',contactId).order('created_at',{ascending:false});
+    let taskQuery=db.from('tasks').select('*');
+    if(userRole==='salesperson')taskQuery=taskQuery.eq('user_id',currentUser.id);
+    const[activityResult,taskResult]=await Promise.all([activityQuery,taskQuery]);
+    (activityResult.data||[]).forEach(a=>events.push({id:'activity:'+a.id,type:'activity',title:a.title||a.type||'Activity',detail:a.description||'',date:a.created_at}));
+    (taskResult.data||[]).filter(t=>t.contact_id===contactId&&t.completed).forEach(t=>events.push({id:'task:'+t.id,type:'task',title:'Completed Task',detail:t.title||'Task',date:t.completed_at||t.updated_at||t.created_at}));
+  }catch(e){}
+  allOpportunities.filter(d=>d.contact_id===contactId).forEach(d=>events.push({id:'opportunity:'+d.id,type:'opportunity',title:'Opportunity',detail:(d.deal_name||d.title||'Opportunity')+' · '+(d.stage||'Lead')+' · '+fmt(d.deal_value||d.value||0),date:d.created_at}));
+  const seen=new Set();
+  _cpTimeline=events.filter(event=>{if(seen.has(event.id))return false;seen.add(event.id);return true;}).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  renderCustomerTimeline();
+}
+function filterCustomerTimeline(filter){_cpTimelineFilter=filter;renderCustomerTimeline();}
+function renderCustomerTimeline(){
+  const el=document.getElementById('cpTimeline');
+  if(!el)return;
+  document.querySelectorAll('[data-cp-timeline-filter]').forEach(btn=>{btn.style.color=btn.dataset.cpTimelineFilter===_cpTimelineFilter?'var(--cyan)':'var(--text2)';});
+  const events=_cpTimelineFilter==='all'?_cpTimeline:_cpTimeline.filter(event=>event.type===_cpTimelineFilter);
+  if(!events.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No timeline events yet.</div>';return;}
+  const icons={note:'📝',activity:'⚡',task:'✅',opportunity:'💼'};
+  el.innerHTML=events.map(event=>`<div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--navy-border);">
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--navy-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icons[event.type]||'•'}</div>
+    <div style="flex:1;min-width:0;"><div style="font-size:0.78rem;font-weight:700;color:var(--text);">${sanitize(event.title)}</div><div style="font-size:0.75rem;color:var(--text2);margin-top:2px;">${sanitize(event.detail)}</div><div style="font-size:0.66rem;color:var(--text3);margin-top:3px;">${event.date?new Date(event.date).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—'}</div></div>
+  </div>`).join('');
 }
 
 async function logActivity(){
@@ -3843,6 +3899,7 @@ function openEditDeal(dealId){
   const reasonEl = document.getElementById('ed-reason');
   if(reasonEl) reasonEl.value = d.won_lost_reason||'';
   toggleWonLostReason(d.stage||'lead', d.won_lost_reason||'');
+  loadOpportunityTimeline(dealId);
   _editDealUpdatedAt = d.updated_at||null;
   document.getElementById('editDealError').style.display='none';
   document.getElementById('modal-editDeal').classList.add('open');
@@ -5389,6 +5446,7 @@ async function saveProfileSettings(){
 <button class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
 <button class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
 <button class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button class="cp-tab" data-tab="timeline" onclick="switchCpTab('timeline',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Timeline</button>
 </div>
 <div style="padding:20px 28px;flex:1;overflow-y:auto;">
 <div id="cpTab-overview">
@@ -5429,6 +5487,16 @@ async function saveProfileSettings(){
 <button onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
 </div>
 </div>
+ </div>
+<div id="cpTab-timeline" style="display:none;">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="note" onclick="filterCustomerTimeline('note')">Notes</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="activity" onclick="filterCustomerTimeline('activity')">Activities</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="task" onclick="filterCustomerTimeline('task')">Tasks</button>
+<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="opportunity" onclick="filterCustomerTimeline('opportunity')">Opportunities</button>
+</div>
+<div id="cpTimeline"><div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">Loading timeline...</div></div>
 </div>
 </div>
 <div style="padding:14px 28px;border-top:1px solid var(--navy-border);display:flex;gap:8px;flex-shrink:0;">
@@ -5508,6 +5576,10 @@ async function saveProfileSettings(){
 </select>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ed-notes" placeholder="Deal notes..."></textarea></div>
+<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--navy-border);">
+<div style="font-size:0.7rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Opportunity Timeline</div>
+<div id="edTimeline" style="max-height:220px;overflow-y:auto;"><div style="font-size:0.78rem;color:var(--text3);">Loading timeline...</div></div>
+</div>
 </div>
 <div class="modal-footer">
 <div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
