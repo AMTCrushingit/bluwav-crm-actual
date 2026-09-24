@@ -640,19 +640,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 </header>
-<!-- TRIAL BANNER — always visible, updates dynamically -->
-<div aria-label="Trial status" aria-live="polite" class="trial-banner visible" id="trialExpiryBanner" role="status">
-<div style="display:flex;align-items:center;gap:8px;">
-<span id="trialBannerIcon" style="display:none;"></span>
-<span id="trialBannerText"></span>
-</div>
-<div style="display:flex;align-items:center;gap:12px;">
-<div style="height:6px;width:80px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
-<div id="trialBannerBar" style="height:100%;background:var(--gold);border-radius:3px;width:100%;transition:width 0.5s;"></div>
-</div>
-<button aria-label="Dismiss trial banner" class="trial-banner-close" id="trialBannerClose" onclick="sessionStorage.setItem('trial_banner_dismissed','1');this.closest('.trial-banner').classList.remove('visible');">✕</button>
-</div>
-</div>
 <!-- ROLE BANNER -->
 <div class="role-banner" id="roleBanner"></div>
 <!-- ══ DASHBOARD VIEW ══ -->
