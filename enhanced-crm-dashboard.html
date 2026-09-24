@@ -570,7 +570,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni active" data-tooltip="Dashboard" id="nav-dashboard" onclick="showView('dashboard')"><span class="ni-icon">📊</span><span class="nav-text">Dashboard</span></a>
 <a class="ni" data-tooltip="Customers" id="nav-contacts" onclick="showView('contacts')"><span class="ni-icon">👥</span><span class="nav-text">Customers</span><span class="nb" id="navCustomersBadge">—</span></a>
 <a class="ni" data-tooltip="Opportunities" id="nav-deals" onclick="showView('deals')"><span class="ni-icon">💼</span><span class="nav-text">Opportunities</span><span class="nb" id="navOpportunitiesBadge">—</span></a>
-<a class="ni" data-tooltip="Tasks" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Tasks</span></a>
+<a class="ni" data-tooltip="Action Center" id="nav-tasks" onclick="showView('tasks')"><span class="ni-icon">✅</span><span class="nav-text">Action Center</span></a>
 <a class="ni" data-tooltip="Activities" id="nav-activities" onclick="showView('activities')"><span class="ni-icon">📝</span><span class="nav-text">Activities</span></a>
 <div class="ns" data-tooltip="Growth">Growth</div>
 <a class="ni" data-tooltip="Email" id="nav-email" onclick="showView('email')"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
@@ -944,11 +944,16 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="view" id="view-tasks">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
-<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Productivity</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Tasks</h1></div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Task</button>
+<div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Productivity</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Action Center</h1><p style="font-size:0.78rem;color:var(--text3);margin-top:3px;">Your next actions, follow-ups, and priorities in one place.</p></div>
+<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Action</button>
+</div>
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Open Actions</span><span>📋</span></div><div class="stat-val" id="actionMetricOpen">0</div><div class="stat-chg nt">Needs completion</div></div>
+<div class="stat o"><div class="stat-hd"><span class="stat-lbl">Overdue</span><span>⚠️</span></div><div class="stat-val" id="actionMetricOverdue">0</div><div class="stat-chg nt">Needs attention</div></div>
+<div class="stat g"><div class="stat-hd"><span class="stat-lbl">Completed</span><span>✅</span></div><div class="stat-val" id="actionMetricDone">0</div><div class="stat-chg up">Historical work</div></div>
 </div>
 <div class="panel">
-<div class="panel-hd"><div class="panel-title">✅ My Tasks</div></div>
+<div class="panel-hd"><div class="panel-title">✅ Action Queue</div><div style="display:flex;gap:8px;align-items:center;"><input class="fi" id="taskSearch" oninput="renderTasks()" placeholder="Search actions..." style="width:190px;padding:6px 10px;font-size:0.75rem;"/><select class="fi" id="taskViewFilter" onchange="renderTasks()" style="width:auto;padding:6px 10px;font-size:0.75rem;"><option value="all">All</option><option value="open">Open</option><option value="overdue">Overdue</option><option value="completed">Completed</option></select></div></div>
 <div class="panel-body" id="tasksBody">
 <div id="tasksList"></div>
 <div id="noTasks" style="text-align:center;padding:40px;color:var(--text3);">
@@ -3903,10 +3908,21 @@ async function loadTasks(){
   initTaskAlerts();
 }
 
+function updateActionSummary(){
+  const now=Date.now();
+  const open=allTasks.filter(t=>!t.completed);
+  const overdue=open.filter(t=>t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now);
+  const done=allTasks.filter(t=>t.completed);
+  const openEl=document.getElementById('actionMetricOpen');if(openEl)openEl.textContent=open.length;
+  const overdueEl=document.getElementById('actionMetricOverdue');if(overdueEl)overdueEl.textContent=overdue.length;
+  const doneEl=document.getElementById('actionMetricDone');if(doneEl)doneEl.textContent=done.length;
+}
+
 function renderTasks(){
   const list = document.getElementById('tasksList');
   const noTasks = document.getElementById('noTasks');
   if(!list) return;
+  updateActionSummary();
 
   // Inject progress bar + done section if not already present
   if(!document.getElementById('tasksProgressBar')){
@@ -3925,18 +3941,28 @@ function renderTasks(){
     }
   }
 
-  const active = allTasks.filter(t=>!t.completed);
-  const done   = allTasks.filter(t=>t.completed);
+  const query=(document.getElementById('taskSearch')?.value||'').toLowerCase().trim();
+  const filter=document.getElementById('taskViewFilter')?.value||'all';
+  const now=Date.now();
+  const visibleTasks=allTasks.filter(t=>{
+    const matchesText=!query||(t.title||'').toLowerCase().includes(query)||(t.priority||'').toLowerCase().includes(query);
+    const overdue=!t.completed&&t.due_date&&new Date(t.due_date+'T23:59:59').getTime()<now;
+    const matchesFilter=filter==='all'||(filter==='open'&&!t.completed)||(filter==='completed'&&t.completed)||(filter==='overdue'&&overdue);
+    return matchesText&&matchesFilter;
+  });
+  const active = visibleTasks.filter(t=>!t.completed);
+  const done   = visibleTasks.filter(t=>t.completed);
   const total  = allTasks.length;
 
   // Empty state
-  if(!total){
+  if(!visibleTasks.length){
     list.innerHTML='';
-    if(noTasks) noTasks.style.display='block';
+    if(noTasks) noTasks.style.display=total?'none':'block';
+    if(total)list.innerHTML='<div style="padding:32px;text-align:center;color:var(--text3);font-size:13px;">No actions match the current search or filter.</div>';
     const ds=document.getElementById('tasksDoneSection');
     if(ds) ds.style.display='none';
-    updateTasksBadge(0);
-    updateTasksProgress(0,0);
+    updateTasksBadge(allTasks.filter(t=>!t.completed).length);
+    updateTasksProgress(allTasks.filter(t=>t.completed).length,total);
     return;
   }
   if(noTasks) noTasks.style.display='none';
