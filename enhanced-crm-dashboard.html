@@ -739,7 +739,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="sort-controls">
-<input autocomplete="off" autocapitalize="none" class="sort-input" id="contactSearch" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." spellcheck="false"/>
+<input autocomplete="new-password" autocapitalize="none" class="sort-input" id="contactSearch" name="crm-contact-filter" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." spellcheck="false"/>
 <select class="sort-select" id="contactSortField" onchange="sortCustomers()">
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
@@ -2785,6 +2785,9 @@ function showView(name){
     filteredCustomers=allCustomers.slice();
     currentPage=1;
     sortCustomers();
+    setTimeout(()=>{
+      if(cs&&/@/.test(cs.value)){cs.value='';filterCustomers();}
+    },500);
   }
   if(name==='tasks') loadTasks();
   if(name==='whatsapp') initWhatsAppView();
