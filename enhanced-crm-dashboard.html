@@ -1266,7 +1266,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body">
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
-<div class="fg"><label class="fl">Phone / WhatsApp</label>
+<div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country, then enter the local number only.</div>
 <div style="display:flex;gap:6px;">
 <select class="fs" id="mc-phone-cc" style="width:110px;flex-shrink:0;">
 <option value="+1">🇨🇦 +1 CA</option>
@@ -1283,7 +1283,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="+44">🇬🇧 +44 UK</option>
 <option value="+52">🇲🇽 +52 MX</option>
 </select>
-<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="(xxx) xxx-xxxx" style="flex:1;" type="tel"/>
+<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="555 0000" style="flex:1;" type="tel"/>
 </div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
@@ -2120,9 +2120,9 @@ function renderCustomersTable(){
     return `<tr>
       <td><input type="checkbox"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
-      <div><div class="cn">${name}</div><div class="ce">${c.email||''}</div></div></div></td>
+      <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="mailto:${encodeURIComponent(c.email)}" style="color:inherit;text-decoration:none;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
-      <td style="color:var(--text3);font-size:0.75rem;">${c.phone||c.whatsapp||'—'}</td>
+      <td style="font-size:0.75rem;"><a href="tel:${(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${c.phone||c.whatsapp||'—'}</a></td>
       <td>
         <select onchange="updateContactStatus(this)" data-id="${c.id}" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:6px;color:var(--text);font-size:0.7rem;font-weight:700;padding:3px 8px;cursor:pointer;font-family:var(--font-body);outline:none;">
           <option value="Lead" ${status==='Lead'?'selected':''}>Lead</option>
@@ -2136,8 +2136,6 @@ function renderCustomersTable(){
       <td style="color:var(--text3);font-size:0.75rem;">${date}</td>
       <td style="color:${valColor};font-weight:600;">${val?fmt(val):'—'}</td>
       <td><div style="display:flex;gap:4px;">
-        <button class="btn btn-ghost btn-sm" onclick="emailContact('${c.id}')" title="Email">📧</button>
-        <button class="btn btn-ghost btn-sm" onclick="whatsappContact('${c.id}')" title="${(c.phone||c.whatsapp)?'WhatsApp':'No phone number'}" style="color:#25D366;opacity:${(c.phone||c.whatsapp)?'1':'0.3'};cursor:${(c.phone||c.whatsapp)?'pointer':'not-allowed'};">📱</button>
         <button class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
         <button class="btn btn-ghost btn-sm" onclick="openLogActivity('${c.id}')" title="Log Activity" style="color:var(--cyan);">📝</button>
         <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
@@ -3015,22 +3013,14 @@ function formatPhoneInput(input){
 function getFullPhone(){
   const cc = document.getElementById('mc-phone-cc')?.value||'+1';
   let raw = (document.getElementById('mc-phone')?.value||'').trim();
-  // Strip all non-digits
   let num = raw.replace(/\D/g,'');
   if(!num) return null;
-  // Strip country code prefix if user already included it
-  // e.g. cc='+1868', num='18685551234' → strip leading '1868'
   const ccDigits = cc.replace(/\D/g,'');
-  if(ccDigits && num.startsWith(ccDigits)){
-    num = num.substring(ccDigits.length);
-  }
-  // Also handle if they typed the + version
-  if(num.startsWith(ccDigits.replace(/^0+/,''))){
-    // double check length — if stripping makes it too short, don't strip
-    const stripped = num.substring(ccDigits.length);
-    if(stripped.length >= 7) num = stripped;
-  }
-  return cc + num;
+  if(num.startsWith(ccDigits)) return '+'+num;
+  // Accept a 10-digit NANP number when a Caribbean +1xxx selector is chosen.
+  const areaCode=ccDigits.startsWith('1')?ccDigits.substring(1):'';
+  if(areaCode && num.length===10 && num.startsWith(areaCode)) return '+'+ccDigits+num.substring(3);
+  return cc+num;
 }
 
 function validateEmail(email){
