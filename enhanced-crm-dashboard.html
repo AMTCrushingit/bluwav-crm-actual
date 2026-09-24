@@ -4346,10 +4346,9 @@ async function loadEmailLog(){
   try{
     const {data:{session}} = await db.auth.getSession();
     if(!session) return;
-    const {data,error} = await db.from('email_log')
-      .select('*')
-      .order('sent_at',{ascending:false})
-      .limit(100);
+    let emailQuery = db.from('email_log').select('*').order('sent_at',{ascending:false}).limit(100);
+    if(userRole==='salesperson') emailQuery = emailQuery.eq('sent_by', currentUser.id);
+    const {data,error} = await emailQuery;
     allEmailLog = data||[];
   }catch(e){ allEmailLog = []; }
   emailLogLoaded = true;

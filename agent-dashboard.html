@@ -449,12 +449,16 @@ async function loadAll(){
     });
   }
 
-  // Load contacts
-  const{data:contacts}=await db.from('contacts').select('id,full_name,business_name,user_id');
+  // Load contacts — salespeople receive only their own records
+  let contactQuery=db.from('contacts').select('id,full_name,business_name,user_id');
+  if(userRole==='salesperson') contactQuery=contactQuery.eq('user_id',currentUser.id);
+  const{data:contacts}=await contactQuery;
   allCustomers=contacts||[];
 
-  // Load all deals
-  const{data:deals}=await db.from('deals').select('*').order('created_at',{ascending:false});
+  // Load deals — salespeople receive only their own records
+  let dealQuery=db.from('deals').select('*').order('created_at',{ascending:false});
+  if(userRole==='salesperson') dealQuery=dealQuery.eq('agent_id',currentUser.id);
+  const{data:deals}=await dealQuery;
   allOpportunities=(deals||[]).map(d=>({
     ...d,
     deal_name:d.deal_name||d.title||'Untitled',
