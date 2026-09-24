@@ -124,9 +124,10 @@ if(window.location.hostname.includes('staging')){
   <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
     <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hello@bluwavgrowth.com" target="_blank" rel="noopener" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Gmail</a>
     <a href="https://outlook.live.com/mail/0/deeplink/compose?to=hello@bluwavgrowth.com" target="_blank" rel="noopener" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Outlook</a>
-    <a href="mailto:hello@bluwavgrowth.com" style="color:#00C8E0;text-decoration:none;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;">Default app</a>
-    <button type="button" onclick="copySupportEmail()" style="color:#00C8E0;background:transparent;font:700 12px inherit;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;cursor:pointer;">Copy</button>
+    <button type="button" onclick="openDefaultSupportEmail()" style="color:#00C8E0;background:transparent;font-family:inherit;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;cursor:pointer;">Default app</button>
+    <button type="button" onclick="copySupportEmail()" style="color:#00C8E0;background:transparent;font-family:inherit;font-size:12px;font-weight:700;padding:6px 9px;border:1px solid rgba(0,200,224,0.25);border-radius:6px;cursor:pointer;">Copy</button>
   </div>
+  <div id="supportEmailStatus" style="font-size:11px;color:rgba(255,255,255,0.55);margin-top:8px;"></div>
 </div>
 </div>
 </div>
@@ -222,8 +223,23 @@ function toggleSupportEmail(event) {
   if(menu)menu.style.display=menu.style.display==='none'?'block':'none';
 }
 async function copySupportEmail(){
-  try{await navigator.clipboard.writeText('hello@bluwavgrowth.com');}
-  catch(e){}
+  const status=document.getElementById('supportEmailStatus');
+  try{
+    if(navigator.clipboard) await navigator.clipboard.writeText('hello@bluwavgrowth.com');
+    else throw new Error('Clipboard API unavailable');
+    if(status)status.textContent='Copied to clipboard.';
+  }catch(e){
+    const field=document.createElement('textarea');
+    field.value='hello@bluwavgrowth.com';field.style.position='fixed';field.style.opacity='0';
+    document.body.appendChild(field);field.focus();field.select();
+    const copied=document.execCommand('copy');field.remove();
+    if(status)status.textContent=copied?'Copied to clipboard.':'Copy failed. Please select the address manually.';
+  }
+}
+function openDefaultSupportEmail(){
+  const status=document.getElementById('supportEmailStatus');
+  if(status)status.textContent='Trying your default email app. If nothing opens, use Gmail or Outlook.';
+  window.location.href='mailto:hello@bluwavgrowth.com';
 }
 function setLoading(on) {
   signInBtn.disabled = on;
