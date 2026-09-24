@@ -1149,12 +1149,14 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-hd"><h3>👤 Invite Sales Agent</h3><button class="modal-close" onclick="closeModal('inviteMember')">✕</button></div>
 <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
 <p style="font-size:0.78rem;color:var(--text3);">Send a secure invitation so a new salesperson can set their password and access BluWav CRM.</p>
+<div id="inviteFormFields">
 <div class="fg"><label class="fl" for="inviteName">Full Name *</label><input class="fi" id="inviteName" autocomplete="name" placeholder="Full name"/></div>
 <div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input class="fi" id="inviteEmail" autocomplete="email" placeholder="agent@company.com" type="email"/></div>
+</div>
 <div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
 <div id="inviteSuccess" style="display:none;color:var(--success);font-size:0.75rem;line-height:1.5;"></div>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Close</button><button class="btn btn-primary" id="sendInviteBtn" onclick="sendTeamInvite()">Send Invitation</button></div>
+<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Close</button><button class="btn btn-primary" id="sendInviteBtn" onclick="handleInviteButton()">Send Invitation</button></div>
 </div>
 </div>
 <!-- AGENT DASHBOARD VIEW -->
@@ -2875,12 +2877,20 @@ async function copyEmailAddress(){
 
 function openInviteModal(){
   if(userRole!=='manager'&&userRole!=='admin') return;
+  const fields=document.getElementById('inviteFormFields');if(fields)fields.style.display='block';
   ['inviteName','inviteEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const errorEl=document.getElementById('inviteError');
   if(errorEl){errorEl.style.display='none';errorEl.textContent='';}
   const successEl=document.getElementById('inviteSuccess');
   if(successEl){successEl.style.display='none';successEl.textContent='';}
+  const btn=document.getElementById('sendInviteBtn');if(btn){btn.disabled=false;btn.textContent='Send Invitation';}
   openModal('inviteMember');
+}
+
+function handleInviteButton(){
+  const success=document.getElementById('inviteSuccess');
+  if(success&&success.style.display==='block'){openInviteModal();return;}
+  sendTeamInvite();
 }
 
 async function sendTeamInvite(){
@@ -2898,6 +2908,7 @@ async function sendTeamInvite(){
     if(data?.error) throw new Error(data.error);
     const successEl=document.getElementById('inviteSuccess');
     if(successEl){successEl.textContent='✓ Invitation email accepted for delivery to '+email+'. Ask the agent to check spam or junk folders if it does not arrive.';successEl.style.display='block';}
+    const fields=document.getElementById('inviteFormFields');if(fields)fields.style.display='none';
     showToast('Invitation sent ✓','success');
     const nameEl=document.getElementById('inviteName');if(nameEl)nameEl.value='';
     const emailEl=document.getElementById('inviteEmail');if(emailEl)emailEl.value='';
@@ -2905,7 +2916,7 @@ async function sendTeamInvite(){
   }catch(e){
     if(errorEl){errorEl.textContent=e.message||'Unable to send invitation.';errorEl.style.display='block';}
   }finally{
-    if(btn){btn.disabled=false;btn.textContent='Send Invitation';}
+    if(btn){btn.disabled=false;btn.textContent=document.getElementById('inviteSuccess')?.style.display==='block'?'Send Another Invitation':'Send Invitation';}
   }
 }
 
