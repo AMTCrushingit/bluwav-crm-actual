@@ -61,6 +61,11 @@
     .match-indicator{font-size:11px;margin-top:5px;height:14px;}
     .match-indicator.match{color:var(--green);}
     .match-indicator.no-match{color:var(--red);}
+    .dup-msg{display:none;font-size:12px;color:#f87171;margin-top:6px;padding:8px 12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:8px;line-height:1.5;}
+    .dup-msg.show{display:flex;align-items:flex-start;gap:6px;}
+    .dup-msg .dup-icon{flex-shrink:0;}
+    .form-group input.dup-error{border-color:rgba(239,68,68,0.6)!important;background:rgba(239,68,68,0.04)!important;}
+    .form-group input.dup-checking{border-color:rgba(212,175,55,0.5)!important;}
     .success-state{display:none;text-align:center;padding:32px 0;}
     .success-icon{font-size:3rem;margin-bottom:16px;}
     .success-state h3{font-size:1.4rem;font-weight:700;color:var(--green);margin-bottom:10px;}
@@ -98,7 +103,14 @@
 <div class="form-group"><label>First Name *</label><input id="firstName" placeholder="Andrea" required="" type="text"/></div>
 <div class="form-group"><label>Last Name *</label><input id="lastName" placeholder="Tanguay" required="" type="text"/></div>
 </div>
-<div class="form-group"><label>Email Address *</label><input id="email" placeholder="you@company.com" required="" type="email"/></div>
+<div class="form-group">
+<label>Email Address *</label>
+<input id="email" placeholder="you@company.com" required="" type="email"/>
+<div class="dup-msg" id="dup_email">
+<span class="dup-icon">⚠️</span>
+<span id="dup_email_text">An account with this email already exists. <a href="login.html" style="color:#00C8E0;font-weight:700;">Sign in instead →</a></span>
+</div>
+</div>
 <div class="form-group">
 <label>Your Role *</label>
 <select id="role" onchange="updateRoleInfo()" required="">
@@ -126,13 +138,13 @@
 </div>
 <button class="btn-primary" id="signupBtn" type="submit">Create Account →</button>
 </form>
-<div id="successMsg" class="success-state">
-  <div class="success-icon">&#x2705;</div>
-  <h3>Check your email!</h3>
-  <p>We sent a confirmation link to:</p>
-  <div class="email-chip" id="confirmedEmail"></div>
-  <p style="margin-top:8px;">Click the link to verify your account. You won't be able to sign in until your email is confirmed.</p>
-  <a class="btn-goto" href="login.html">Go to Sign In &#x2192;</a>
+<div class="success-state" id="successMsg">
+<div class="success-icon">✅</div>
+<h3>Check your email!</h3>
+<p>We sent a confirmation link to:</p>
+<div class="email-chip" id="confirmedEmail"></div>
+<p style="margin-top:8px;">Click the link to verify your account. You won't be able to sign in until your email is confirmed.</p>
+<a class="btn-goto" href="login.html">Go to Sign In →</a>
 </div>
 <div class="bottom-links" id="bottomLinks">
         Already have an account? <a href="login.html">Sign in →</a><br/><br/>
@@ -205,6 +217,57 @@ function updateRoleInfo(){
   }
 }
 
+/* ── Duplicate email check ── */
+let emailDupDetected=false;
+
+async function checkEmailDuplicate(emailVal){
+  const emailEl=document.getElementById('email');
+  const dupEl=document.getElementById('dup_email');
+  if(!emailVal||!emailVal.includes('@')){
+    emailDupDetected=false;
+    emailEl.classList.remove('dup-error','dup-checking');
+    dupEl.classList.remove('show');
+    return;
+  }
+  emailEl.classList.add('dup-checking');
+  emailEl.classList.remove('dup-error');
+  dupEl.classList.remove('show');
+
+  // Check Supabase auth users via profiles table (email stored there)
+  // We use a Supabase signInWithOtp dry-run alternative: query profiles by email
+  // Most reliable: attempt to check auth.users via the anon-safe profiles view
+  const {data,error}=await db.from('profiles').select('id').eq('email',emailVal.trim().toLowerCase()).limit(1);
+  emailEl.classList.remove('dup-checking');
+
+  // Also check via Supabase auth signUp with a fake password to detect "already registered"
+  // Instead, we rely on profiles table first; if not found there, we let the form submit handle it
+  if(!error && data && data.length>0){
+    emailDupDetected=true;
+    emailEl.classList.add('dup-error');
+    dupEl.classList.add('show');
+    emailEl.focus();
+  } else {
+    emailDupDetected=false;
+    emailEl.classList.remove('dup-error');
+    dupEl.classList.remove('show');
+  }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const emailEl=document.getElementById('email');
+  if(emailEl){
+    emailEl.addEventListener('blur',()=>checkEmailDuplicate(emailEl.value.trim()));
+    emailEl.addEventListener('input',()=>{
+      // Clear error state while user is typing a new value
+      if(emailDupDetected){
+        emailDupDetected=false;
+        emailEl.classList.remove('dup-error');
+        document.getElementById('dup_email').classList.remove('show');
+      }
+    });
+  }
+});
+
 /* ── Alert ── */
 function showAlert(msg,type='error'){
   const a=document.getElementById('alert');
@@ -227,6 +290,21 @@ document.getElementById('signupForm').addEventListener('submit',async(e)=>{
   if(!firstName||!lastName||!email||!role||!password){showAlert('Please fill in all required fields.');return;}
   if(password.length<8){showAlert('Password must be at least 8 characters.');return;}
   if(password!==confirm){showAlert('Passwords do not match. Please check and try again.');return;}
+
+  // Block if duplicate email was detected
+  if(emailDupDetected){
+    showAlert('An account with this email already exists. <a href="login.html" style="color:#00C8E0;font-weight:700;">Sign in instead →</a>');
+    document.getElementById('email').focus();
+    return;
+  }
+
+  // Final live check before submit (catches paste-without-blur)
+  await checkEmailDuplicate(email);
+  if(emailDupDetected){
+    showAlert('An account with this email already exists. <a href="login.html" style="color:#00C8E0;font-weight:700;">Sign in instead →</a>');
+    document.getElementById('email').focus();
+    return;
+  }
 
   const btn=document.getElementById('signupBtn');
   btn.disabled=true;

@@ -178,12 +178,23 @@
 </div>
 </div>
 <!-- MODAL -->
+<style>
+.dup-msg{display:none;font-size:12px;color:#f87171;margin-top:5px;padding:7px 10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:7px;line-height:1.4;}
+.dup-msg.show{display:flex;align-items:flex-start;gap:6px;}
+.dup-msg .dup-icon{flex-shrink:0;font-size:13px;}
+.form-group input.dup-error,.form-group input.dup-error:focus{border-color:rgba(239,68,68,0.6)!important;background:rgba(239,68,68,0.04)!important;}
+.form-group input.dup-checking{border-color:rgba(212,175,55,0.5)!important;}
+</style>
 <div class="modal-overlay" id="modalOverlay">
 <div class="modal">
 <div class="modal-header"><div class="modal-title">Add New Contact</div><div class="modal-close" onclick="closeModal()">✕</div></div>
 <div class="modal-body">
 <div class="form-grid">
-<div class="form-group"><label>Full Name *</label><input id="f_name" placeholder="e.g. Jordan Williams" type="text"/></div>
+<div class="form-group">
+<label>Full Name *</label>
+<input id="f_name" placeholder="e.g. Jordan Williams" type="text"/>
+<div class="dup-msg" id="dup_name"><span class="dup-icon">⚠️</span><span id="dup_name_text">A contact with this name already exists. Please verify you're not adding a duplicate.</span></div>
+</div>
 <div class="form-group"><label>Status</label><select id="f_status" style="width:100%;background:var(--bg2,#0F1628);border:1px solid var(--border,#1E2A45);border-radius:8px;color:var(--text,#fff);padding:10px 12px;font-size:14px;font-family:inherit;outline:none;cursor:pointer;">
 <option value="Lead">Lead</option>
 <option value="Prospect">Prospect</option>
@@ -193,7 +204,11 @@
 <option value="Inactive">Inactive</option>
 </select></div>
 <div class="form-group"><label>Business Name</label><input id="f_business" placeholder="e.g. Sunrise Digital" type="text"/></div>
-<div class="form-group"><label>Email</label><input id="f_email" placeholder="jordan@example.com" type="email"/></div>
+<div class="form-group">
+<label>Email</label>
+<input id="f_email" placeholder="jordan@example.com" type="email"/>
+<div class="dup-msg" id="dup_email"><span class="dup-icon">⚠️</span><span id="dup_email_text">This email address is already registered to another contact. Please use a different email or find the existing contact.</span></div>
+</div>
 <div class="form-group"><label>Phone</label>
 <div style="display:flex;gap:6px;">
 <select id="f_phone_cc" style="width:110px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;padding:10px 8px;outline:none;">
@@ -215,7 +230,9 @@
 <option value="+other">🌍 Other</option>
 </select>
 <input id="f_phone" placeholder="555 0000" style="flex:1;" type="tel"/>
-</div></div>
+</div>
+<div class="dup-msg" id="dup_phone"><span class="dup-icon">⚠️</span><span id="dup_phone_text">This phone number is already linked to another contact. Please check the existing record.</span></div>
+</div>
 <div class="form-group"><label>WhatsApp</label>
 <div style="display:flex;gap:6px;">
 <select id="f_whatsapp_cc" style="width:110px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;padding:10px 8px;outline:none;">
@@ -250,7 +267,7 @@
 </div>
 <div class="modal-footer">
 <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-<button class="btn btn-primary" onclick="addContact()">Add Contact</button>
+<button class="btn btn-primary" id="addContactBtn" onclick="addContact()">Add Contact</button>
 </div>
 </div>
 </div>
@@ -624,7 +641,11 @@ async function deleteContact(){
   showToast('🗑 Contact deleted','success');closePanel();loadCustomers();
 }
 
-function openModal(){document.getElementById('modalOverlay').classList.add('open');}
+function openModal(){
+  document.getElementById('modalOverlay').classList.add('open');
+  // Reset duplicate state when opening fresh
+  clearDupState();
+}
 function closeModal(){
   document.getElementById('modalOverlay').classList.remove('open');
   ['f_name','f_business','f_email','f_phone','f_whatsapp','f_notes'].forEach(id=>document.getElementById(id).value='');
@@ -632,12 +653,125 @@ function closeModal(){
   const wcc=document.getElementById('f_whatsapp_cc');if(wcc)wcc.value='+1868';
   document.getElementById('f_island').value='';
   const fs=document.getElementById('f_status'); if(fs) fs.value='Lead';
+  clearDupState();
 }
+
+// ── DUPLICATE CHECK HELPERS ──────────────────────────────────────────────────
+const dupState = { name: false, email: false, phone: false };
+
+function clearDupState(){
+  dupState.name=false; dupState.email=false; dupState.phone=false;
+  ['f_name','f_email','f_phone'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.remove('dup-error','dup-checking');}
+  });
+  ['dup_name','dup_email','dup_phone'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('show');
+  });
+}
+
+function showDupMsg(field, matchName){
+  dupState[field]=true;
+  const msgEl=document.getElementById('dup_'+field);
+  const inputEl=document.getElementById('f_'+(field==='phone'?'phone':field));
+  const labels={
+    name:`A contact named "<strong>${sanitise(matchName)}</strong>" already exists. Please verify you're not adding a duplicate — or correct the name.`,
+    email:`This email is already registered to <strong>${sanitise(matchName)}</strong>. Use a different email or find the existing contact.`,
+    phone:`This phone number is already linked to <strong>${sanitise(matchName)}</strong>. Please check the existing record or use a different number.`
+  };
+  if(msgEl){
+    const textEl=msgEl.querySelector('span:last-child');
+    if(textEl) textEl.innerHTML=labels[field];
+    msgEl.classList.add('show');
+  }
+  if(inputEl){inputEl.classList.remove('dup-checking');inputEl.classList.add('dup-error');inputEl.focus();}
+}
+
+function clearDupField(field){
+  dupState[field]=false;
+  const msgEl=document.getElementById('dup_'+field);
+  const inputEl=document.getElementById('f_'+(field==='phone'?'phone':field));
+  if(msgEl) msgEl.classList.remove('show');
+  if(inputEl) inputEl.classList.remove('dup-error','dup-checking');
+}
+
+async function checkDuplicate(field, value){
+  if(!value) return;
+  const inputEl=document.getElementById('f_'+(field==='phone'?'phone':field));
+  if(inputEl) inputEl.classList.add('dup-checking');
+
+  let query;
+  if(field==='name'){
+    // Case-insensitive name match using ilike
+    query=db.from('contacts').select('id,full_name').ilike('full_name',value.trim()).limit(1);
+  } else if(field==='email'){
+    query=db.from('contacts').select('id,full_name').ilike('email',value.trim()).limit(1);
+  } else if(field==='phone'){
+    // Check both phone and whatsapp columns for the full number
+    const cc=document.getElementById('f_phone_cc')?.value||'';
+    const fullPhone=cc+value.trim();
+    const {data:d1}=await db.from('contacts').select('id,full_name').eq('phone',fullPhone).limit(1);
+    const {data:d2}=await db.from('contacts').select('id,full_name').eq('whatsapp',fullPhone).limit(1);
+    if(inputEl) inputEl.classList.remove('dup-checking');
+    const match=(d1&&d1.length>0)?d1[0]:(d2&&d2.length>0)?d2[0]:null;
+    if(match) showDupMsg('phone', match.full_name||'another contact');
+    else clearDupField('phone');
+    return;
+  }
+
+  const {data,error}=await query;
+  if(inputEl) inputEl.classList.remove('dup-checking');
+  if(!error && data && data.length>0){
+    showDupMsg(field, data[0].full_name||'another contact');
+  } else {
+    clearDupField(field);
+  }
+}
+
+// Attach blur listeners once DOM is ready
+(function attachDupListeners(){
+  // Name
+  const nameEl=document.getElementById('f_name');
+  if(nameEl) nameEl.addEventListener('blur',()=>{ if(nameEl.value.trim()) checkDuplicate('name',nameEl.value); else clearDupField('name'); });
+  // Email
+  const emailEl=document.getElementById('f_email');
+  if(emailEl) emailEl.addEventListener('blur',()=>{ if(emailEl.value.trim()) checkDuplicate('email',emailEl.value); else clearDupField('email'); });
+  // Phone — check on blur of the number input
+  const phoneEl=document.getElementById('f_phone');
+  if(phoneEl) phoneEl.addEventListener('blur',()=>{ if(phoneEl.value.trim()) checkDuplicate('phone',phoneEl.value); else clearDupField('phone'); });
+})();
 
 async function addContact(){
   const name=document.getElementById('f_name').value.trim();
   if(!name){showToast('Full name is required','error');return;}
   if(!currentUser){showToast('Session expired — please sign in again','error');setTimeout(()=>window.location.href='login.html',1500);return;}
+
+  // Block submission if any duplicate flag is set
+  if(dupState.name||dupState.email||dupState.phone){
+    const fields=[];
+    if(dupState.name) fields.push('name');
+    if(dupState.email) fields.push('email');
+    if(dupState.phone) fields.push('phone number');
+    showToast(`⚠️ Duplicate ${fields.join(', ')} detected — please correct before saving`,'error');
+    // Scroll to first duplicate field
+    if(dupState.name) document.getElementById('f_name').focus();
+    else if(dupState.email) document.getElementById('f_email').focus();
+    else if(dupState.phone) document.getElementById('f_phone').focus();
+    return;
+  }
+
+  // Re-validate name & email live before final insert (catches paste without blur)
+  const emailVal=document.getElementById('f_email').value.trim();
+  const phoneVal=document.getElementById('f_phone').value.trim();
+  const checks=[];
+  checks.push(db.from('contacts').select('id,full_name').ilike('full_name',name).limit(1));
+  if(emailVal) checks.push(db.from('contacts').select('id,full_name').ilike('email',emailVal).limit(1));
+  const results=await Promise.all(checks);
+  const nameDup=results[0]?.data?.length>0?results[0].data[0]:null;
+  const emailDup=(emailVal&&results[1]?.data?.length>0)?results[1].data[0]:null;
+  if(nameDup){showDupMsg('name',nameDup.full_name);showToast('⚠️ Duplicate name — please correct','error');return;}
+  if(emailDup){showDupMsg('email',emailDup.full_name);showToast('⚠️ Duplicate email — please correct','error');return;}
   const contact={
     full_name:name,
     status:document.getElementById('f_status')?.value||'Lead',
