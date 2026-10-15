@@ -576,15 +576,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni" data-tooltip="Email" id="nav-email" onclick="showView('email')"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" data-tooltip="WhatsApp" id="nav-whatsapp" onclick="showView('whatsapp')"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Agent Dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" id="nav-agent-dashboard" style="text-decoration:none;">
+<a class="ni" data-tooltip="Agent Dashboard" id="nav-agent-dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" style="text-decoration:none;">
 <span class="ni-icon">🏆</span>
 <span class="nav-text">Agent Dashboard</span>
 </a>
-<a class="ni" data-tooltip="Commission Calculator" href="https://www.bluwavcrm.com/commission-calculator.html" id="nav-commission" style="text-decoration:none;">
+<a class="ni" data-tooltip="Commission Calculator" id="nav-commission" href="https://www.bluwavcrm.com/commission-calculator.html" style="text-decoration:none;">
 <span class="ni-icon">💰</span>
 <span class="nav-text" style="color:var(--gold);">Commission Calc</span>
 </a>
-<a class="ni" data-tooltip="Onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" id="nav-onboarding" style="text-decoration:none;">
+<a class="ni" data-tooltip="Onboarding" id="nav-onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" style="text-decoration:none;">
 <span class="ni-icon">🚀</span>
 <span class="nav-text">Onboarding</span>
 </a>
@@ -737,7 +737,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="sort-controls">
-<input autocapitalize="none" autocomplete="new-password" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly="" spellcheck="false"/>
+<input autocomplete="new-password" autocapitalize="none" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly spellcheck="false"/>
 <select class="sort-select" id="contactSortField" onchange="sortCustomers()">
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
@@ -936,7 +936,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-title">📋 Customers with Phone Numbers</div>
 <div class="panel-body" style="display:grid;gap:10px;">
-<input autocomplete="off" class="fi" id="wa-contact-search" oninput="renderWhatsAppContacts()" placeholder="🔍 Search customers..."/>
+<input class="fi" id="wa-contact-search" oninput="renderWhatsAppContacts()" placeholder="🔍 Search customers..." autocomplete="off"/>
 <div id="wa-contacts-list" style="max-height:400px;overflow-y:auto;"></div>
 </div>
 </div>
@@ -972,71 +972,74 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Activities</h1></div>
 <button class="btn btn-primary btn-sm" onclick="openLogActivity()">+ Log Activity</button>
 </div>
+
 <!-- Activity filters -->
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-<select class="fi" id="actTypeFilter" onchange="filterActivities()" style="width:auto;padding:6px 12px;font-size:0.78rem;">
-<option value="">All Types</option>
-<option value="call">📞 Call</option>
-<option value="email">📧 Email</option>
-<option value="note">📝 Note</option>
-</select>
-<input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
+  <select class="fi" id="actTypeFilter" onchange="filterActivities()" style="width:auto;padding:6px 12px;font-size:0.78rem;">
+    <option value="">All Types</option>
+    <option value="call">📞 Call</option>
+    <option value="email">📧 Email</option>
+    <option value="note">📝 Note</option>
+  </select>
+  <input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
 </div>
+
 <!-- Activities list -->
 <div class="panel">
-<div class="panel-hd">
-<div class="panel-title">📝 Activity Log</div>
-<div class="panel-sub" id="actCount">Loading...</div>
-</div>
-<div id="activitiesList" style="padding:0 20px;">
-<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading activities...</div>
-</div>
+  <div class="panel-hd">
+    <div class="panel-title">📝 Activity Log</div>
+    <div class="panel-sub" id="actCount">Loading...</div>
+  </div>
+  <div id="activitiesList" style="padding:0 20px;">
+    <div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading activities...</div>
+  </div>
 </div>
 </div><!-- /activities -->
+
 <!-- Log Activity Modal -->
 <div class="modal-overlay" id="logActivityModal" onclick="if(event.target.id==='logActivityModal')closeLogActivity()">
 <div class="modal" style="max-width:480px;">
-<button class="modal-close" onclick="closeLogActivity()">✕</button>
-<div class="modal-hd"><h3>📝 Log Activity</h3></div>
-<div class="modal-body">
-<div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
-<div class="fg">
-<label class="fl">Contact <span class="req">*</span></label>
-<select class="fi" id="actContact">
-<option value="">Select contact...</option>
-</select>
-</div>
-<div class="fg">
-<label class="fl">Activity Type <span class="req">*</span></label>
-<select class="fi" id="actType">
-<option value="">Select type...</option>
-<option value="call">📞 Call</option>
-<option value="email">📧 Email</option>
-<option value="note">📝 Note</option>
-</select>
-</div>
-<div class="fg">
-<label class="fl">Description <span class="req">*</span></label>
-<textarea class="fi fta" id="actDescription" placeholder="What happened? What was discussed? What's the outcome?" rows="3" style="resize:vertical;"></textarea>
-</div>
-<div class="fg">
-<label class="fl">Outcome</label>
-<select class="fi" id="actOutcome">
-<option value="">Select outcome...</option>
-<option value="positive">✅ Positive — Moving forward</option>
-<option value="neutral">➡️ Neutral — Follow-up needed</option>
-<option value="negative">❌ Negative — Not interested</option>
-</select>
-</div>
-<div class="fg">
-<label class="fl">Next Action</label>
-<input class="fi" id="actNextAction" placeholder="e.g. Send proposal by Friday" type="text"/>
-</div>
-</div>
-<div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
-<button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
-</div>
+  <button class="modal-close" onclick="closeLogActivity()">✕</button>
+  <div class="modal-hd"><h3>📝 Log Activity</h3></div>
+  <div class="modal-body">
+    <div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
+    <div class="fg">
+      <label class="fl">Contact <span class="req">*</span></label>
+      <select class="fi" id="actContact">
+        <option value="">Select contact...</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Activity Type <span class="req">*</span></label>
+      <select class="fi" id="actType">
+        <option value="">Select type...</option>
+        <option value="call">📞 Call</option>
+        <option value="email">📧 Email</option>
+        <option value="note">📝 Note</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Description <span class="req">*</span></label>
+      <textarea class="fi fta" id="actDescription" placeholder="What happened? What was discussed? What's the outcome?" rows="3" style="resize:vertical;"></textarea>
+    </div>
+    <div class="fg">
+      <label class="fl">Outcome</label>
+      <select class="fi" id="actOutcome">
+        <option value="">Select outcome...</option>
+        <option value="positive">✅ Positive — Moving forward</option>
+        <option value="neutral">➡️ Neutral — Follow-up needed</option>
+        <option value="negative">❌ Negative — Not interested</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Next Action</label>
+      <input class="fi" id="actNextAction" placeholder="e.g. Send proposal by Friday" type="text"/>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
+  </div>
 </div>
 </div>
 <!-- ══ SETTINGS VIEW ══ -->
@@ -1096,14 +1099,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div id="stab-content-team" style="display:none;">
 <div class="panel">
 <div class="panel-hd">
-<div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
-<button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
+  <div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
+  <button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
 </div>
 <div class="panel-body">
-<div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
+  <div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
 </div>
 </div>
 </div>
+
 <!-- Security tab -->
 <div id="stab-content-security" style="display:none;">
 <div class="panel">
@@ -1146,8 +1150,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
 <p style="font-size:0.78rem;color:var(--text3);">Send a secure invitation so a new salesperson can set their password and access BluWav CRM.</p>
 <div id="inviteFormFields">
-<div class="fg"><label class="fl" for="inviteName">Full Name *</label><input autocomplete="name" class="fi" id="inviteName" placeholder="Full name"/></div>
-<div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input autocomplete="email" class="fi" id="inviteEmail" placeholder="agent@company.com" type="email"/></div>
+<div class="fg"><label class="fl" for="inviteName">Full Name *</label><input class="fi" id="inviteName" autocomplete="name" placeholder="Full name"/></div>
+<div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input class="fi" id="inviteEmail" autocomplete="email" placeholder="agent@company.com" type="email"/></div>
 </div>
 <div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
 <div id="inviteSuccess" style="display:none;color:var(--success);font-size:0.75rem;line-height:1.5;"></div>
@@ -1165,8 +1169,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Emails Sent</span><span>📧</span></div><div class="stat-val" id="emailMetricSent">0</div><div class="stat-chg nt">Total</div></div>
-<div class="stat g" onclick="setEmailLogFilter('week')" style="cursor:pointer;" title="Show emails sent in the last 7 days"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days · Click to view</div></div>
-<div class="stat o" onclick="setEmailLogFilter('customers')" style="cursor:pointer;" title="Show emails sent to CRM customers"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique · Click to view</div></div>
+<div class="stat g" onclick="setEmailLogFilter('week')" title="Show emails sent in the last 7 days" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days · Click to view</div></div>
+<div class="stat o" onclick="setEmailLogFilter('customers')" title="Show emails sent to CRM customers" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique · Click to view</div></div>
 </div>
 <div class="panel">
 <div class="panel-hd">
@@ -1286,6 +1290,12 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="drawer-overlay" id="addContactBackdrop" onclick="closeDrawer('modal-addContact')"></div>
+<div class="modal-overlay drawer" id="modal-addContact">
+<div class="modal">
+<div class="modal-hd"><h3>👥 Add New Contact</h3><button class="modal-close" onclick="closeModal('addContact')">✕</button></div>
+<div class="modal-body">
+<div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
+<div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
 <div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country, then enter the local number only.</div>
 <div style="display:flex;gap:6px;">
 <select class="fs" id="mc-phone-cc" style="width:110px;flex-shrink:0;">
@@ -1305,7 +1315,6 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </select>
 <input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="555 0000" style="flex:1;" type="tel"/>
 </div>
-<div class="dc-dup-msg" id="dc-dup-phone"><span>⚠️</span><span id="dc-dup-phone-text">This phone number is already linked to another contact.</span></div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
 <div class="fg-row">
@@ -1332,9 +1341,12 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </select>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="mc-notes" placeholder="Any notes about this contact" rows="3"></textarea></div>
+</div>
 <div class="modal-footer">
 <button class="btn btn-ghost" onclick="closeModal('addContact')">Cancel</button>
 <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+</div>
+</div>
 </div>
 <div class="drawer-overlay" id="addDealBackdrop" onclick="closeDrawer('modal-addDeal')"></div>
 <div class="modal-overlay drawer" id="modal-addDeal">
@@ -1454,7 +1466,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Record what happened so it remains available in the activity history.</div>
 <div class="fg"><label class="fl">Outcome <span class="req">*</span></label><select class="fs" id="completionOutcome"><option value="">Select outcome...</option><option value="positive">Successful</option><option value="neutral">No outcome / informational</option><option value="negative">Unsuccessful</option><option value="awaiting_customer">Awaiting customer</option><option value="qualified">Opportunity qualified</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
 <div class="fg"><label class="fl">Completion Notes</label><textarea class="fta" id="completionContext" placeholder="What happened?" rows="3"></textarea></div>
-<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input id="createNextAction" onchange="toggleNextActionFields(this.checked)" type="checkbox"/> Create a next action</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input type="checkbox" id="createNextAction" onchange="toggleNextActionFields(this.checked)"/> Create a next action</label>
 <div id="nextActionFields" style="display:none;">
 <div class="fg"><label class="fl">Next Action <span class="req">*</span></label><input class="fi" id="nextActionTitle" placeholder="e.g. Send proposal"/></div>
 <div class="fg"><label class="fl">Due Date <span class="req">*</span></label><input class="fi" id="nextActionDue" type="date"/></div>
@@ -2951,93 +2963,6 @@ function closeModal(id){
 }
 document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');});
 
-// ── DASHBOARD ADD CONTACT DUPLICATE DETECTION ────────────────────────────────
-const dcDupState={name:false,email:false,phone:false};
-
-function dcClearDupField(field){
-  dcDupState[field]=false;
-  const msgEl=document.getElementById('dc-dup-'+field);
-  const inputEl=field==='name'?document.getElementById('mc-first'):field==='email'?document.getElementById('mc-email'):document.getElementById('mc-phone');
-  if(msgEl)msgEl.classList.remove('show');
-  if(inputEl)inputEl.classList.remove('dup-error','dup-checking');
-}
-
-function dcClearAllDups(){
-  ['name','email','phone'].forEach(f=>dcClearDupField(f));
-}
-
-function dcShowDupMsg(field,matchName){
-  dcDupState[field]=true;
-  const msgEl=document.getElementById('dc-dup-'+field);
-  const inputEl=field==='name'?document.getElementById('mc-first'):field==='email'?document.getElementById('mc-email'):document.getElementById('mc-phone');
-  const labels={
-    name:`A contact named "<strong>${matchName}</strong>" already exists. Please verify you're not adding a duplicate.`,
-    email:`This email is already registered to <strong>${matchName}</strong>. Use a different email or find the existing contact.`,
-    phone:`This phone number is already linked to <strong>${matchName}</strong>. Please use a different number.`
-  };
-  if(msgEl){const t=msgEl.querySelector('span:last-child');if(t)t.innerHTML=labels[field];msgEl.classList.add('show');}
-  if(inputEl){inputEl.classList.remove('dup-checking');inputEl.classList.add('dup-error');inputEl.focus();}
-}
-
-async function dcCheckDuplicate(field,value){
-  if(!value)return;
-  const inputEl=field==='name'?document.getElementById('mc-first'):field==='email'?document.getElementById('mc-email'):document.getElementById('mc-phone');
-  if(inputEl)inputEl.classList.add('dup-checking');
-  if(field==='phone'){
-    const cc=document.getElementById('mc-phone-cc')?.value||'';
-    const fullPhone=cc+value.trim();
-    const[r1,r2]=await Promise.all([
-      db.from('contacts').select('id,full_name').eq('phone',fullPhone).limit(1),
-      db.from('contacts').select('id,full_name').eq('whatsapp',fullPhone).limit(1)
-    ]);
-    if(inputEl)inputEl.classList.remove('dup-checking');
-    const match=(r1.data?.length>0)?r1.data[0]:(r2.data?.length>0)?r2.data[0]:null;
-    if(match)dcShowDupMsg('phone',match.full_name||'another contact');
-    else dcClearDupField('phone');
-    return;
-  }
-  if(field==='name'){
-    const first=document.getElementById('mc-first')?.value.trim();
-    const last=document.getElementById('mc-last')?.value.trim();
-    const fullName=(first+' '+last).trim();
-    if(!fullName||!last){if(inputEl)inputEl.classList.remove('dup-checking');return;}
-    const{data,error}=await db.from('contacts').select('id,full_name').ilike('full_name',fullName).limit(1);
-    if(inputEl)inputEl.classList.remove('dup-checking');
-    if(!error&&data&&data.length>0)dcShowDupMsg('name',data[0].full_name||'another contact');
-    else dcClearDupField('name');
-    return;
-  }
-  if(field==='email'){
-    const{data,error}=await db.from('contacts').select('id,full_name').ilike('email',value.trim()).limit(1);
-    if(inputEl)inputEl.classList.remove('dup-checking');
-    if(!error&&data&&data.length>0)dcShowDupMsg('email',data[0].full_name||'another contact');
-    else dcClearDupField('email');
-  }
-}
-
-// Attach blur listeners to dashboard Add Contact form
-(function dcAttachListeners(){
-  // Name check fires when last name loses focus (full name is then available)
-  const lastEl=document.getElementById('mc-last');
-  if(lastEl){
-    lastEl.addEventListener('blur',()=>{if(lastEl.value.trim())dcCheckDuplicate('name',lastEl.value);else dcClearDupField('name');});
-    lastEl.addEventListener('input',()=>{if(dcDupState.name){dcDupState.name=false;document.getElementById('mc-first')?.classList.remove('dup-error');document.getElementById('dc-dup-name')?.classList.remove('show');}});
-  }
-  const firstEl=document.getElementById('mc-first');
-  if(firstEl)firstEl.addEventListener('input',()=>{if(dcDupState.name){dcDupState.name=false;firstEl.classList.remove('dup-error');document.getElementById('dc-dup-name')?.classList.remove('show');}});
-
-  const emailEl=document.getElementById('mc-email');
-  if(emailEl){
-    emailEl.addEventListener('blur',()=>{if(emailEl.value.trim())dcCheckDuplicate('email',emailEl.value);else dcClearDupField('email');});
-    emailEl.addEventListener('input',()=>{if(dcDupState.email){dcDupState.email=false;emailEl.classList.remove('dup-error');document.getElementById('dc-dup-email')?.classList.remove('show');}});
-  }
-  const phoneEl=document.getElementById('mc-phone');
-  if(phoneEl){
-    phoneEl.addEventListener('blur',()=>{if(phoneEl.value.trim())dcCheckDuplicate('phone',phoneEl.value);else dcClearDupField('phone');});
-    phoneEl.addEventListener('input',()=>{if(dcDupState.phone){dcDupState.phone=false;phoneEl.classList.remove('dup-error');document.getElementById('dc-dup-phone')?.classList.remove('show');}});
-  }
-})();
-
 async function saveContact(){
   const first=document.getElementById('mc-first')?.value.trim();
   const last=document.getElementById('mc-last')?.value.trim();
@@ -3052,31 +2977,6 @@ async function saveContact(){
   const phone=phoneEl?.value.trim();
   if(phone && !validatePhone(phone)){showFieldError(phoneEl,'Please enter a valid phone (e.g. +1 868 555 0000)');return;}
   else if(phoneEl) clearFieldError(phoneEl);
-
-  // Block if any duplicate flag is set
-  if(dcDupState.name||dcDupState.email||dcDupState.phone){
-    const fields=[];
-    if(dcDupState.name)fields.push('name');
-    if(dcDupState.email)fields.push('email');
-    if(dcDupState.phone)fields.push('phone number');
-    showToast(`⚠️ Duplicate ${fields.join(', ')} detected — please correct before saving`,'');
-    if(dcDupState.name)document.getElementById('mc-first')?.focus();
-    else if(dcDupState.email)document.getElementById('mc-email')?.focus();
-    else if(dcDupState.phone)document.getElementById('mc-phone')?.focus();
-    return;
-  }
-
-  // Final live re-check before insert (catches paste-without-blur)
-  const fullName=(first+' '+last).trim();
-  const reChecks=[
-    db.from('contacts').select('id,full_name').ilike('full_name',fullName).limit(1)
-  ];
-  if(email)reChecks.push(db.from('contacts').select('id,full_name').ilike('email',email).limit(1));
-  const reResults=await Promise.all(reChecks);
-  const nameDup=reResults[0]?.data?.length>0?reResults[0].data[0]:null;
-  const emailDup=(email&&reResults[1]?.data?.length>0)?reResults[1].data[0]:null;
-  if(nameDup){dcShowDupMsg('name',nameDup.full_name);showToast('⚠️ Duplicate name — please correct','');return;}
-  if(emailDup){dcShowDupMsg('email',emailDup.full_name);showToast('⚠️ Duplicate email — please correct','');return;}
   // Build contact with only columns that exist in the contacts table
   const sourceEl=document.getElementById('mc-source');
   const contact={
@@ -3402,7 +3302,14 @@ function openDrawer(id){
   if(backdrop){backdrop.classList.add('open');}
   document.body.style.overflow='hidden';
 }
-
+function closeDrawer(id){
+  const drawer=document.getElementById(id);
+  const backdropId=id.replace('modal-','')+'Backdrop';
+  const backdrop=document.getElementById(backdropId);
+  if(drawer){drawer.classList.remove('open');}
+  if(backdrop){backdrop.classList.remove('open');}
+  document.body.style.overflow='';
+}
 
 // ── VALIDATION HELPERS ──────────────────────────────────────────
 function formatPhoneInput(input){
@@ -5700,7 +5607,7 @@ async function saveProfileSettings(){
 <button onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
 </div>
 </div>
-</div>
+ </div>
 <div id="cpTab-timeline" style="display:none;">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
 <button class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
@@ -6332,4 +6239,5 @@ async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage
 // Stage change handled inside saveActivity directly
 
 </script>
+
 </body></html>
