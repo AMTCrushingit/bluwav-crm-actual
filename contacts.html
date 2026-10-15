@@ -23,6 +23,8 @@
     .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;}
     .modal-overlay.open{display:flex;}
     .modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;}
+    /* Edit modal shares same base styles */
+    #editModalOverlay .modal{max-width:580px;}
     
 </style>
 </head>
@@ -271,6 +273,85 @@
 </div>
 </div>
 </div>
+<!-- EDIT CONTACT MODAL -->
+<div class="modal-overlay" id="editModalOverlay">
+<div class="modal">
+<div class="modal-header"><div class="modal-title">Edit Contact</div><div class="modal-close" onclick="closeEditModal()">✕</div></div>
+<div class="modal-body">
+<div class="form-grid">
+<div class="form-group">
+<label>Full Name *</label>
+<input id="e_name" placeholder="e.g. Jordan Williams" type="text"/>
+<div class="dup-msg" id="edup_name"><span class="dup-icon">⚠️</span><span id="edup_name_text">Another contact with this name already exists.</span></div>
+</div>
+<div class="form-group">
+<label>Status</label>
+<select id="e_status" style="width:100%;background:var(--bg2,#0F1628);border:1px solid var(--border,#1E2A45);border-radius:8px;color:var(--text,#fff);padding:10px 12px;font-size:14px;font-family:inherit;outline:none;cursor:pointer;">
+<option value="Lead">Lead</option>
+<option value="Prospect">Prospect</option>
+<option value="Qualified">Qualified</option>
+<option value="Proposal">Proposal</option>
+<option value="Customer">Customer</option>
+<option value="Inactive">Inactive</option>
+</select>
+</div>
+<div class="form-group"><label>Business Name</label><input id="e_business" placeholder="e.g. Sunrise Digital" type="text"/></div>
+<div class="form-group">
+<label>Email</label>
+<input id="e_email" placeholder="jordan@example.com" type="email"/>
+<div class="dup-msg" id="edup_email"><span class="dup-icon">⚠️</span><span id="edup_email_text">This email is already registered to another contact.</span></div>
+</div>
+<div class="form-group">
+<label>Phone</label>
+<div style="display:flex;gap:6px;">
+<select id="e_phone_cc" style="width:110px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;padding:10px 8px;outline:none;">
+<option value="+1868">🇹🇹 +1868</option><option value="+1876">🇯🇲 +1876</option>
+<option value="+1246">🇧🇧 +1246</option><option value="+592">🇬🇾 +592</option>
+<option value="+1758">🇱🇨 +1758</option><option value="+1767">🇩🇲 +1767</option>
+<option value="+1784">🇻🇨 +1784</option><option value="+1473">🇬🇩 +1473</option>
+<option value="+1869">🇰🇳 +1869</option><option value="+1268">🇦🇬 +1268</option>
+<option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option>
+<option value="+1416">🇨🇦 +1416</option><option value="+52">🇲🇽 +52</option>
+<option value="+55">🇧🇷 +55</option><option value="+other">🌍 Other</option>
+</select>
+<input id="e_phone" placeholder="555 0000" style="flex:1;" type="tel"/>
+</div>
+<div class="dup-msg" id="edup_phone"><span class="dup-icon">⚠️</span><span id="edup_phone_text">This phone number is already linked to another contact.</span></div>
+</div>
+<div class="form-group">
+<label>WhatsApp</label>
+<div style="display:flex;gap:6px;">
+<select id="e_whatsapp_cc" style="width:110px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;padding:10px 8px;outline:none;">
+<option value="+1868">🇹🇹 +1868</option><option value="+1876">🇯🇲 +1876</option>
+<option value="+1246">🇧🇧 +1246</option><option value="+592">🇬🇾 +592</option>
+<option value="+1758">🇱🇨 +1758</option><option value="+1767">🇩🇲 +1767</option>
+<option value="+1784">🇻🇨 +1784</option><option value="+1473">🇬🇩 +1473</option>
+<option value="+1869">🇰🇳 +1869</option><option value="+1268">🇦🇬 +1268</option>
+<option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option>
+<option value="+1416">🇨🇦 +1416</option><option value="+52">🇲🇽 +52</option>
+<option value="+55">🇧🇷 +55</option><option value="+other">🌍 Other</option>
+</select>
+<input id="e_whatsapp" placeholder="555 0000" style="flex:1;" type="tel"/>
+</div>
+</div>
+<div class="form-group">
+<label>Location</label>
+<select id="e_island">
+<option value="">Select island...</option>
+<option>Trinidad</option><option>Barbados</option><option>Jamaica</option><option>Antigua</option>
+<option>St. Lucia</option><option>Grenada</option><option>Guyana</option><option>Belize</option>
+<option>Bahamas</option><option>Cayman Islands</option>
+</select>
+</div>
+<div class="form-group full"><label>Notes</label><textarea id="e_notes" placeholder="Any notes about this contact..." rows="3"></textarea></div>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+<button class="btn btn-primary" id="saveEditBtn" onclick="saveEditContact()">Save Changes</button>
+</div>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 
@@ -440,7 +521,7 @@ function renderTable(){
       <td onclick="event.stopPropagation()"><div class="action-btns">
         ${c.email?`<div class="action-btn" title="Email" onclick="emailContact('${c.email}')">📧</div>`:''}
         ${waNum?`<div class="action-btn" title="WhatsApp" onclick="waContact('${waNum}')">💬</div>`:''}
-        <div class="action-btn" title="Edit" onclick="openPanel('${c.id}')">✏️</div>
+        
       </div></td>
     </tr>`;
   }).join('');
@@ -552,19 +633,7 @@ function renderPanelTab(){
     </div>
   </div>`;
 
-  if(currentTab==='overview'){
-    document.getElementById('panelFooter').style.display='none';
-    document.getElementById('panelBody').innerHTML=header+`<div style="padding:0 24px 24px;">
-      <div class="panel-section"><div class="panel-section-title">Contact Info</div>
-        <div class="detail-row"><div class="detail-icon">📧</div><div><div class="detail-label">Email</div><div class="detail-value">${c.email?`<a href="mailto:${c.email}">${c.email}</a>`:'—'}</div></div></div>
-        <div class="detail-row"><div class="detail-icon">📞</div><div><div class="detail-label">Phone</div><div class="detail-value">${c.phone||'—'}</div></div></div>
-        <div class="detail-row"><div class="detail-icon">💬</div><div><div class="detail-label">WhatsApp</div><div class="detail-value">${c.whatsapp||'—'}</div></div></div>
-        <div class="detail-row"><div class="detail-icon">🏢</div><div><div class="detail-label">Business</div><div class="detail-value">${sanitise(c.business_name||'—')}</div></div></div>
-        <div class="detail-row"><div class="detail-icon">🌴</div><div><div class="detail-label">Location</div><div class="detail-value">${c.location||c.island||'—'}</div></div></div>
-        <div class="detail-row"><div class="detail-icon">📅</div><div><div class="detail-label">Added</div><div class="detail-value">${fmtDate(c.created_at)}</div></div></div>
-      </div>
-    </div>`;
-  } else if(currentTab==='activity'){
+   else if(currentTab==='activity'){
     document.getElementById('panelFooter').style.display='none';
     const groups=groupByDate(contactActivities);
     let tlHTML='';
@@ -841,6 +910,196 @@ async function updateContactStatusPanel(newStatus, contactId){
   showToast('Status updated: '+newStatus+' ✓','success');
   updateStats();
   applyFilters();
+}
+
+// ── EDIT CONTACT MODAL ───────────────────────────────────────────────────────
+
+const editDupState = { name: false, email: false, phone: false };
+let editingContactId = null;
+
+function parsePhone(full){
+  if(!full) return {cc:'+1868', num:''};
+  const ccOptions=['+1868','+1876','+1246','+592','+1758','+1767','+1784','+1473','+1869','+1268','+1416','+44','+55','+52','+1'];
+  for(const cc of ccOptions){
+    if(full.startsWith(cc)) return {cc, num:full.slice(cc.length).trim()};
+  }
+  return {cc:'+1868', num:full};
+}
+
+function openEditModalById(id){
+  const contact=allCustomers.find(c=>c.id===id);
+  if(contact) openEditModal(contact);
+}
+
+function openEditModal(contact){
+  editingContactId=contact.id;
+  clearEditDupState();
+  document.getElementById('e_name').value    =contact.full_name||'';
+  document.getElementById('e_status').value  =contact.status||'Lead';
+  document.getElementById('e_business').value=contact.business_name||'';
+  document.getElementById('e_email').value   =contact.email||'';
+  document.getElementById('e_notes').value   =contact.notes||'';
+  document.getElementById('e_island').value  =contact.island||contact.location||'';
+  const ph=parsePhone(contact.phone);
+  const pccEl=document.getElementById('e_phone_cc');
+  if(pccEl){pccEl.value=ph.cc;if(!pccEl.value)pccEl.value='+1868';}
+  document.getElementById('e_phone').value=ph.num;
+  const wa=parsePhone(contact.whatsapp);
+  const wccEl=document.getElementById('e_whatsapp_cc');
+  if(wccEl){wccEl.value=wa.cc;if(!wccEl.value)wccEl.value='+1868';}
+  document.getElementById('e_whatsapp').value=wa.num;
+  document.getElementById('editModalOverlay').classList.add('open');
+}
+
+function closeEditModal(){
+  document.getElementById('editModalOverlay').classList.remove('open');
+  editingContactId=null;
+  clearEditDupState();
+  ['e_name','e_business','e_email','e_phone','e_whatsapp','e_notes'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+}
+
+function clearEditDupState(){
+  editDupState.name=false;editDupState.email=false;editDupState.phone=false;
+  ['e_name','e_email','e_phone'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.remove('dup-error','dup-checking');
+  });
+  ['edup_name','edup_email','edup_phone'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.remove('show');
+  });
+}
+
+function showEditDupMsg(field, matchName){
+  editDupState[field]=true;
+  const msgEl=document.getElementById('edup_'+field);
+  const inputEl=document.getElementById('e_'+(field==='phone'?'phone':field));
+  const labels={
+    name:`Another contact named "<strong>${sanitise(matchName)}</strong>" already exists. Please use a different name or find the existing contact.`,
+    email:`This email is already registered to <strong>${sanitise(matchName)}</strong>. Use a different email or update the existing contact instead.`,
+    phone:`This phone number is already linked to <strong>${sanitise(matchName)}</strong>. Please use a different number.`
+  };
+  if(msgEl){const t=msgEl.querySelector('span:last-child');if(t)t.innerHTML=labels[field];msgEl.classList.add('show');}
+  if(inputEl){inputEl.classList.remove('dup-checking');inputEl.classList.add('dup-error');inputEl.focus();}
+}
+
+function clearEditDupField(field){
+  editDupState[field]=false;
+  const msgEl=document.getElementById('edup_'+field);
+  const inputEl=document.getElementById('e_'+(field==='phone'?'phone':field));
+  if(msgEl)msgEl.classList.remove('show');
+  if(inputEl)inputEl.classList.remove('dup-error','dup-checking');
+}
+
+async function checkEditDuplicate(field, value){
+  if(!value||!editingContactId)return;
+  const inputEl=document.getElementById('e_'+(field==='phone'?'phone':field));
+  if(inputEl)inputEl.classList.add('dup-checking');
+  if(field==='phone'){
+    const cc=document.getElementById('e_phone_cc')?.value||'';
+    const fullPhone=cc+value.trim();
+    const [r1,r2]=await Promise.all([
+      db.from('contacts').select('id,full_name').eq('phone',fullPhone).neq('id',editingContactId).limit(1),
+      db.from('contacts').select('id,full_name').eq('whatsapp',fullPhone).neq('id',editingContactId).limit(1)
+    ]);
+    if(inputEl)inputEl.classList.remove('dup-checking');
+    const match=(r1.data?.length>0)?r1.data[0]:(r2.data?.length>0)?r2.data[0]:null;
+    if(match)showEditDupMsg('phone',match.full_name||'another contact');
+    else clearEditDupField('phone');
+    return;
+  }
+  const col=field==='name'?'full_name':'email';
+  const {data,error}=await db.from('contacts').select('id,full_name')
+    .ilike(col,value.trim()).neq('id',editingContactId).limit(1);
+  if(inputEl)inputEl.classList.remove('dup-checking');
+  if(!error&&data&&data.length>0)showEditDupMsg(field,data[0].full_name||'another contact');
+  else clearEditDupField(field);
+}
+
+(function attachEditDupListeners(){
+  const nameEl=document.getElementById('e_name');
+  if(nameEl){
+    nameEl.addEventListener('blur',()=>{if(nameEl.value.trim())checkEditDuplicate('name',nameEl.value);else clearEditDupField('name');});
+    nameEl.addEventListener('input',()=>{if(editDupState.name){editDupState.name=false;nameEl.classList.remove('dup-error');document.getElementById('edup_name').classList.remove('show');}});
+  }
+  const emailEl=document.getElementById('e_email');
+  if(emailEl){
+    emailEl.addEventListener('blur',()=>{if(emailEl.value.trim())checkEditDuplicate('email',emailEl.value);else clearEditDupField('email');});
+    emailEl.addEventListener('input',()=>{if(editDupState.email){editDupState.email=false;emailEl.classList.remove('dup-error');document.getElementById('edup_email').classList.remove('show');}});
+  }
+  const phoneEl=document.getElementById('e_phone');
+  if(phoneEl){
+    phoneEl.addEventListener('blur',()=>{if(phoneEl.value.trim())checkEditDuplicate('phone',phoneEl.value);else clearEditDupField('phone');});
+    phoneEl.addEventListener('input',()=>{if(editDupState.phone){editDupState.phone=false;phoneEl.classList.remove('dup-error');document.getElementById('edup_phone').classList.remove('show');}});
+  }
+})();
+
+async function saveEditContact(){
+  if(!editingContactId){showToast('No contact selected','error');return;}
+  const name=document.getElementById('e_name').value.trim();
+  if(!name){showToast('Full name is required','error');document.getElementById('e_name').focus();return;}
+
+  // Block if any duplicate flag is set
+  if(editDupState.name||editDupState.email||editDupState.phone){
+    const fields=[];
+    if(editDupState.name)fields.push('name');
+    if(editDupState.email)fields.push('email');
+    if(editDupState.phone)fields.push('phone number');
+    showToast(`⚠️ Duplicate ${fields.join(', ')} detected — please correct before saving`,'error');
+    if(editDupState.name)document.getElementById('e_name').focus();
+    else if(editDupState.email)document.getElementById('e_email').focus();
+    else if(editDupState.phone)document.getElementById('e_phone').focus();
+    return;
+  }
+
+  // Final live re-check (catches paste-without-blur)
+  const emailVal=document.getElementById('e_email').value.trim();
+  const checks=[
+    db.from('contacts').select('id,full_name').ilike('full_name',name).neq('id',editingContactId).limit(1)
+  ];
+  if(emailVal)checks.push(db.from('contacts').select('id,full_name').ilike('email',emailVal).neq('id',editingContactId).limit(1));
+  const results=await Promise.all(checks);
+  const nameDup=results[0]?.data?.length>0?results[0].data[0]:null;
+  const emailDup=(emailVal&&results[1]?.data?.length>0)?results[1].data[0]:null;
+  if(nameDup){showEditDupMsg('name',nameDup.full_name);showToast('⚠️ Duplicate name — please correct','error');return;}
+  if(emailDup){showEditDupMsg('email',emailDup.full_name);showToast('⚠️ Duplicate email — please correct','error');return;}
+
+  // Build update payload
+  const phoneNum=document.getElementById('e_phone').value.trim();
+  const waNum=document.getElementById('e_whatsapp').value.trim();
+  const updates={
+    full_name:name,
+    status:document.getElementById('e_status').value||'Lead',
+    business_name:document.getElementById('e_business').value.trim()||null,
+    email:emailVal||null,
+    phone:phoneNum?(document.getElementById('e_phone_cc').value+phoneNum):null,
+    whatsapp:waNum?(document.getElementById('e_whatsapp_cc').value+waNum):null,
+    island:document.getElementById('e_island').value||null,
+    notes:document.getElementById('e_notes').value.trim()||null,
+  };
+
+  const btn=document.getElementById('saveEditBtn');
+  btn.disabled=true;btn.textContent='Saving...';
+  const{error}=await db.from('contacts').update(updates).eq('id',editingContactId);
+  btn.disabled=false;btn.textContent='Save Changes';
+  if(error){showToast('Save failed: '+error.message,'error');return;}
+
+  // Update local cache
+  const idx=allCustomers.findIndex(c=>c.id===editingContactId);
+  if(idx>-1)allCustomers[idx]={...allCustomers[idx],...updates};
+  if(currentContact?.id===editingContactId)currentContact={...currentContact,...updates};
+
+  showToast(`✅ ${name} updated successfully`,'success');
+  closeEditModal();
+  updateStats();
+  applyFilters();
+  // Refresh open panel if it was showing this contact
+  if(document.getElementById('detailPanel').classList.contains('open')&&currentContact?.id===editingContactId){
+    document.getElementById('panelTitle').textContent=name;
+    renderPanelTab();
+  }
 }
 
 </script>
