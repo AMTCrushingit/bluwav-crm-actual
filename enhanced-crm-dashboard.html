@@ -598,7 +598,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <span class="logo-wm"><span class="blu">Blu</span><span class="wav">Wav</span></span>
 <span class="logo-sub">One Platform. Better Business.</span>
 </a>
-<button class="collapse-btn" onclick="toggleSidebar()">☰</button>
+<button type="button" class="collapse-btn" onclick="toggleSidebar()">☰</button>
 </div>
 <nav aria-label="Main navigation" class="sidebar-nav" role="navigation">
 <div class="ns" data-tooltip="Operations">Operations</div>
@@ -643,7 +643,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="role-badge" id="roleBadge"></div>
 </div>
 </div>
-<button onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-md);color:var(--error);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🚪 Sign Out</button>
+<button type="button" onclick="signOut()" style="width:100%;margin-top:8px;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-md);color:var(--error);font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🚪 Sign Out</button>
 </div>
 </aside>
 <!-- ══ MAIN ══ -->
@@ -655,16 +655,16 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <h1 id="dashGreeting">Loading...</h1>
 </div>
 <div class="tb-actions">
-<button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
+<button type="button" aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
 <div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="off" autocorrect="off" id="globalSearch" name="crm_global_search" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" onkeydown="handleSearchKey(event)" placeholder="Search contacts, opportunities..." spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);" type="search"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
-<button class="ib" onclick="loadData();showToast('Refreshed ✓','success')" title="Refresh data">↻</button>
-<button class="ib" onclick="toggleNotif()" title="Notifications">🔔<span class="ndot"></span></button>
-<button class="ib" onclick="showView('settings')" title="Workspace Settings">⚙️</button>
-<button class="ib" id="themeToggleBtn" onclick="toggleTheme()" style="font-size:15px;" title="Toggle light/dark mode">🌙</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
+<button type="button" class="ib" onclick="loadData();showToast('Refreshed ✓','success')" title="Refresh data">↻</button>
+<button type="button" class="ib" onclick="toggleNotif()" title="Notifications">🔔<span class="ndot"></span></button>
+<button type="button" class="ib" onclick="showView('settings')" title="Workspace Settings">⚙️</button>
+<button type="button" class="ib" id="themeToggleBtn" onclick="toggleTheme()" style="font-size:15px;" title="Toggle light/dark mode">🌙</button>
 <div class="user-chip" onclick="showView('settings')">
 <div class="avatar" id="topAvatar" style="width:26px;height:26px;font-size:0.65rem;">—</div>
 <div>
@@ -687,7 +687,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <!-- Dashboard layout reset control -->
-<div id="dashLayoutResetBar" style="display:flex;justify-content:flex-end;margin-bottom:-8px;"><button onclick="if(typeof resetDashboardLayout==='function')resetDashboardLayout()" style="background:none;border:none;color:var(--text3);font-size:0.68rem;cursor:pointer;padding:2px 4px;font-family:var(--font-body);opacity:0.45;transition:opacity 0.15s;" title="Reset dashboard to default layout" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.45'">&#x21BA; Reset layout</button></div>
+<div id="dashLayoutResetBar" style="display:flex;justify-content:flex-end;margin-bottom:-8px;"><button type="button" onclick="if(typeof resetDashboardLayout==='function')resetDashboardLayout()" style="background:none;border:none;color:var(--text3);font-size:0.68rem;cursor:pointer;padding:2px 4px;font-family:var(--font-body);opacity:0.45;transition:opacity 0.15s;" title="Reset dashboard to default layout" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.45'">&#x21BA; Reset layout</button></div>
 <!-- Stats -->
 <div class="stats-grid">
 <div class="stat c" onclick="showView('contacts')" style="cursor:pointer;" title="View all customers"><div class="stat-hd"><span class="stat-lbl">Total Customers</span><span>👥</span></div><div class="stat-val" id="metricCustomers">—</div><div class="stat-chg up" id="contactTrend">Click to view →</div></div>
@@ -715,7 +715,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd">
 <div class="panel-title">💼 Sales Pipeline</div>
-<button class="btn btn-ghost btn-sm" onclick="showView('deals')">View All →</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="showView('deals')">View All →</button>
 </div>
 <div class="panel-body">
 <div class="pipe-cols">
@@ -727,7 +727,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="panel" id="rightPanel">
-<div class="panel-hd"><div class="panel-title" id="rightPanelTitle">🚨 Needs Attention</div><button class="btn btn-ghost btn-sm" onclick="showView('activities')">View Activities →</button></div>
+<div class="panel-hd"><div class="panel-title" id="rightPanelTitle">🚨 Needs Attention</div><button type="button" class="btn btn-ghost btn-sm" onclick="showView('activities')">View Activities →</button></div>
 <div class="panel-body" id="rightPanelBody" style="padding:0 20px;">
 <div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">No data yet</div>
 </div>
@@ -742,7 +742,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd">
 <div class="panel-title">👥 Recent Customers</div>
-<button class="btn btn-ghost btn-sm" onclick="showView('contacts')">View All →</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="showView('contacts')">View All →</button>
 </div>
 <div style="overflow-x:auto;">
 <table class="tbl">
@@ -758,23 +758,23 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
 <div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">All Customers</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Customer Management</h1><p style="font-size:0.78rem;color:var(--text3);margin-top:3px;font-weight:400;">Manage relationships, opportunities, and customer activity.</p></div>
 <div style="display:flex;gap:8px;">
-<button class="btn btn-outline btn-sm" onclick="openCSVImport()">📥 Import CSV</button>
-<button class="btn btn-outline btn-sm" onclick="exportCustomersCSV()">📤 Export</button>
-<button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ New Contact</button>
+<button type="button" class="btn btn-outline btn-sm" onclick="openCSVImport()">📥 Import CSV</button>
+<button type="button" class="btn btn-outline btn-sm" onclick="exportCustomersCSV()">📤 Export</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ New Contact</button>
 </div>
 </div>
 <div class="panel">
 <div class="panel-hd">
 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-<button class="btn btn-outline btn-sm" onclick="filterByStatus('')" style="border-color:var(--cyan);color:var(--cyan);">All (<span id="countAll">—</span>)</button>
-<button class="btn btn-ghost btn-sm" onclick="filterByStatus('Lead')">Leads (<span id="countLead">0</span>)</button>
-<button class="btn btn-ghost btn-sm" onclick="filterByStatus('Qualified')">Qualified (<span id="countQualified">0</span>)</button>
-<button class="btn btn-ghost btn-sm" onclick="filterByStatus('Proposal')">Proposal (<span id="countProposal">0</span>)</button>
-<button class="btn btn-ghost btn-sm" onclick="filterByStatus('Won')">Won (<span id="countWon">0</span>)</button>
+<button type="button" class="btn btn-outline btn-sm" onclick="filterByStatus('')" style="border-color:var(--cyan);color:var(--cyan);">All (<span id="countAll">—</span>)</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="filterByStatus('Lead')">Leads (<span id="countLead">0</span>)</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="filterByStatus('Qualified')">Qualified (<span id="countQualified">0</span>)</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="filterByStatus('Proposal')">Proposal (<span id="countProposal">0</span>)</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="filterByStatus('Won')">Won (<span id="countWon">0</span>)</button>
 </div>
 </div>
 <div class="sort-controls">
-<input autocapitalize="none" autocomplete="new-password" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly="" spellcheck="false"/>
+<input autocapitalize="none" autocomplete="off" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly="" spellcheck="false"/>
 <select class="sort-select" id="contactSortField" onchange="sortCustomers()">
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
@@ -797,12 +797,12 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div id="contactBulkBar" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--cyan-glow);border-bottom:1px solid rgba(0,200,224,0.2);">
 <span id="contactSelectedCount" style="font-size:0.75rem;color:var(--cyan);font-weight:700;margin-right:auto;">0 selected</span>
-<button class="btn btn-ghost btn-sm" onclick="exportSelectedCustomers()">📤 Export Selected</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="exportSelectedCustomers()">📤 Export Selected</button>
 <select class="sort-select" id="bulkStatusSelect" onchange="bulkUpdateStatus(this.value)">
 <option value="">Update Status</option><option value="Lead">Lead</option><option value="Qualified">Qualified</option><option value="Proposal">Proposal</option><option value="Won">Won</option><option value="Inactive">Inactive</option>
 </select>
-<button class="btn btn-ghost btn-sm" onclick="openBulkEmailModal()">📧 Email Selected</button>
-<button class="btn btn-ghost btn-sm" onclick="clearCustomerSelection()">Clear</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="openBulkEmailModal()">📧 Email Selected</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="clearCustomerSelection()">Clear</button>
 </div>
 <div style="overflow-x:auto;">
 <table class="tbl" id="contactsTable">
@@ -822,9 +822,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--navy-border);">
 <span id="contactCount" style="font-size:0.73rem;color:var(--text3);">Loading...</span>
 <div style="display:flex;gap:6px;">
-<button class="btn btn-ghost btn-sm" onclick="prevPage()">← Prev</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="prevPage()">← Prev</button>
 <span id="pageIndicator" style="font-size:0.75rem;color:var(--text3);padding:6px 10px;"></span>
-<button class="btn btn-ghost btn-sm" onclick="nextPage()">Next →</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="nextPage()">Next →</button>
 </div>
 </div>
 </div>
@@ -835,10 +835,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Opportunity Pipeline</h1><p style="font-size:0.78rem;color:var(--text3);margin-top:3px;font-weight:400;">Track and manage revenue opportunities across your business.</p></div>
 <div style="display:flex;gap:8px;align-items:center;">
 <div style="display:flex;background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);padding:3px;gap:2px;">
-<button id="dealViewKanban" onclick="setOpportunitiesView('kanban')" style="padding:5px 12px;border-radius:6px;border:none;background:var(--cyan);color:var(--navy-deep);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;">Kanban</button>
-<button id="dealViewList" onclick="setOpportunitiesView('list')" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;">List</button>
+<button type="button" id="dealViewKanban" onclick="setOpportunitiesView('kanban')" style="padding:5px 12px;border-radius:6px;border:none;background:var(--cyan);color:var(--navy-deep);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;">Kanban</button>
+<button type="button" id="dealViewList" onclick="setOpportunitiesView('list')" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;">List</button>
 </div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addDeal')">+ New Opportunity</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('addDeal')">+ New Opportunity</button>
 </div>
 </div>
 <div class="stats-grid">
@@ -851,9 +851,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel-hd"><div class="panel-title">💼 All Opportunities — Kanban View</div></div>
 <div class="panel-body">
 <div class="pipe-cols" style="grid-template-columns:repeat(4,1fr);">
-<div class="pipe-col" data-stage="lead"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="dColLead">0</span></div><div id="dOpportunitiesLead"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
-<div class="pipe-col" data-stage="qualified"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="dColQualified">0</span></div><div id="dOpportunitiesQualified"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
-<div class="pipe-col" data-stage="proposal"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="dColProposal">0</span></div><div id="dOpportunitiesProposal"></div><button class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="lead"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--text3);">Lead</span><span class="pipe-cnt" id="dColLead">0</span></div><div id="dOpportunitiesLead"></div><button type="button" class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="qualified"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--cyan);">Qualified</span><span class="pipe-cnt" id="dColQualified">0</span></div><div id="dOpportunitiesQualified"></div><button type="button" class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
+<div class="pipe-col" data-stage="proposal"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--gold);">Proposal</span><span class="pipe-cnt" id="dColProposal">0</span></div><div id="dOpportunitiesProposal"></div><button type="button" class="btn btn-ghost btn-sm" onclick="openModal('addDeal')" style="width:100%;margin-top:4px;">+ Add Opportunity</button></div>
 <div class="pipe-col" data-stage="won"><div class="pipe-col-hd"><span class="pipe-col-lbl" style="color:var(--success);">Won ✓</span><span class="pipe-cnt" id="dColWon">0</span></div><div id="dOpportunitiesWon"></div></div>
 </div>
 </div>
@@ -903,11 +903,11 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
 <span style="font-size:0.75rem;color:var(--text3);font-weight:600;">Period:</span>
 <div style="display:flex;background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);padding:3px;gap:2px;">
-<button class="rng-btn active" onclick="setReportRange(3,this)" style="padding:5px 12px;border-radius:6px;border:none;background:var(--cyan);color:var(--navy-deep);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">3 Months</button>
-<button class="rng-btn" onclick="setReportRange(6,this)" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">6 Months</button>
-<button class="rng-btn" onclick="setReportRange(12,this)" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">12 Months</button>
+<button type="button" class="rng-btn active" onclick="setReportRange(3,this)" style="padding:5px 12px;border-radius:6px;border:none;background:var(--cyan);color:var(--navy-deep);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">3 Months</button>
+<button type="button" class="rng-btn" onclick="setReportRange(6,this)" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">6 Months</button>
+<button type="button" class="rng-btn" onclick="setReportRange(12,this)" style="padding:5px 12px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:0.73rem;font-weight:700;cursor:pointer;font-family:inherit;">12 Months</button>
 </div>
-<button class="btn btn-outline btn-sm" onclick="exportReportsCSV()">📥 Export CSV</button>
+<button type="button" class="btn btn-outline btn-sm" onclick="exportReportsCSV()">📥 Export CSV</button>
 </div>
 <!-- KPI Stats -->
 <div class="stats-grid">
@@ -966,7 +966,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div><label class="fl">Message</label>
 <textarea class="fi" id="wa-message-input" placeholder="Type your message..." rows="5" style="margin-top:6px;resize:vertical;"></textarea>
 </div>
-<button class="btn btn-primary" onclick="sendWhatsAppFromView()" style="background:#25D366;border-color:#25D366;">💬 Open WhatsApp</button>
+<button type="button" class="btn btn-primary" onclick="sendWhatsAppFromView()" style="background:#25D366;border-color:#25D366;">💬 Open WhatsApp</button>
 <p style="font-size:0.75rem;color:var(--text3);">Opens WhatsApp with your message pre-filled. Send from WhatsApp then return to CRM.</p>
 </div>
 </div>
@@ -982,7 +982,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="view" id="view-tasks">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
 <div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Productivity</div><h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Action Center</h1><p style="font-size:0.78rem;color:var(--text3);margin-top:3px;">Your next actions, follow-ups, and priorities in one place.</p></div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Action</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ New Action</button>
 </div>
 <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Open Actions</span><span>📋</span></div><div class="stat-val" id="actionMetricOpen">0</div><div class="stat-chg nt">Needs completion</div></div>
@@ -997,7 +997,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:2.5rem;margin-bottom:12px;">✅</div>
 <div style="font-size:0.9rem;font-weight:600;color:var(--text2);margin-bottom:6px;">No tasks yet</div>
 <div style="font-size:0.78rem;margin-bottom:20px;">Add your first task to stay on top of your pipeline.</div>
-<button class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ Add Task</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('addTask')">+ Add Task</button>
 </div>
 </div>
 </div>
@@ -1007,7 +1007,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
 <div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">CRM</div>
 <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Activities</h1></div>
-<button class="btn btn-primary btn-sm" onclick="openLogActivity()">+ Log Activity</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openLogActivity()">+ Log Activity</button>
 </div>
 <!-- Activity filters -->
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1033,7 +1033,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- Log Activity Modal -->
 <div class="modal-overlay" id="logActivityModal" onclick="if(event.target.id==='logActivityModal')closeLogActivity()">
 <div class="modal" style="max-width:480px;">
-<button class="modal-close" onclick="closeLogActivity()">✕</button>
+<button type="button" class="modal-close" onclick="closeLogActivity()">✕</button>
 <div class="modal-hd"><h3>📝 Log Activity</h3></div>
 <div class="modal-body">
 <div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
@@ -1071,8 +1071,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
-<button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
+<button type="button" class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
 </div>
 </div>
 </div>
@@ -1096,11 +1096,11 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel" style="margin-bottom:16px;">
 <div class="panel-hd"><div class="panel-title">Personal Information</div></div>
 <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
-<div class="fg"><label class="fl">Full Name</label><input class="fi" id="settingsName" placeholder="Your name"/></div>
+<div class="fg"><label class="fl">Full Name</label><input class="fi" id="settingsName" placeholder="Your name" autocomplete="name"/></div>
 <div class="fg"><label class="fl">Email Address</label><input class="fi" id="settingsEmail" readonly="" style="opacity:0.6;cursor:not-allowed;" type="email"/></div>
 <div class="fg"><label class="fl">Role / Title</label><input class="fi" id="settingsRole" readonly="" style="opacity:0.6;cursor:not-allowed;"/></div>
-<div class="fg"><label class="fl">Phone</label><input class="fi" id="settingsPhone" placeholder="+1 (xxx) xxx-xxxx" type="tel"/></div>
-<button class="btn btn-primary btn-sm" id="settingsSaveBtn" onclick="saveProfileSettings()" style="align-self:flex-start;">Save Changes</button>
+<div class="fg"><label class="fl">Phone</label><input class="fi" id="settingsPhone" placeholder="+1 (xxx) xxx-xxxx" type="tel" autocomplete="tel"/></div>
+<button type="button" class="btn btn-primary btn-sm" id="settingsSaveBtn" onclick="saveProfileSettings()" style="align-self:flex-start;">Save Changes</button>
 </div>
 </div>
 <div class="panel" style="margin-bottom:16px;">
@@ -1123,9 +1123,9 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd"><div class="panel-title">Change Password</div></div>
 <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
-<div class="fg"><label class="fl">New Password</label><input class="fi" id="settingsNewPw" placeholder="Min 8 characters" type="password"/></div>
-<div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="settingsConfirmPw" placeholder="Repeat new password" type="password"/></div>
-<button class="btn btn-ghost btn-sm" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
+<div class="fg"><label class="fl">New Password</label><input class="fi" id="settingsNewPw" placeholder="Min 8 characters" type="password" autocomplete="new-password"/></div>
+<div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="settingsConfirmPw" placeholder="Repeat new password" type="password" autocomplete="new-password"/></div>
+<button type="button" class="btn btn-ghost btn-sm" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
 </div>
 </div>
 </div>
@@ -1134,7 +1134,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-hd">
 <div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
-<button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
+<button type="button" class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
 </div>
 <div class="panel-body">
 <div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
@@ -1179,7 +1179,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div><!-- /settings -->
 <div class="modal-overlay" id="modal-inviteMember">
 <div class="modal">
-<div class="modal-hd"><h3>👤 Invite Sales Agent</h3><button class="modal-close" onclick="closeModal('inviteMember')">✕</button></div>
+<div class="modal-hd"><h3>👤 Invite Sales Agent</h3><button type="button" class="modal-close" onclick="closeModal('inviteMember')">✕</button></div>
 <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
 <p style="font-size:0.78rem;color:var(--text3);">Send a secure invitation so a new salesperson can set their password and access BluWav CRM.</p>
 <div id="inviteFormFields">
@@ -1189,7 +1189,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
 <div id="inviteSuccess" style="display:none;color:var(--success);font-size:0.75rem;line-height:1.5;"></div>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('inviteMember')">Close</button><button class="btn btn-primary" id="sendInviteBtn" onclick="handleInviteButton()">Send Invitation</button></div>
+<div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeModal('inviteMember')">Close</button><button type="button" class="btn btn-primary" id="sendInviteBtn" onclick="handleInviteButton()">Send Invitation</button></div>
 </div>
 </div>
 <!-- AGENT DASHBOARD VIEW -->
@@ -1198,7 +1198,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
 <div><div style="font-size:0.78rem;color:var(--text3);margin-bottom:3px;">Communications</div>
 <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Email Log</h1></div>
-<button class="btn btn-primary btn-sm" onclick="openModal('sendEmail')">+ Compose Email</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="openModal('sendEmail')">+ Compose Email</button>
 </div>
 <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Emails Sent</span><span>📧</span></div><div class="stat-val" id="emailMetricSent">0</div><div class="stat-chg nt">Total</div></div>
@@ -1250,7 +1250,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div><div style="font-size:0.68rem;color:var(--text3);font-weight:600;margin-bottom:2px;">After trial</div><div id="billingAfterTrial" style="font-size:1.2rem;font-weight:800;color:var(--text);">$179/mo</div></div>
 <div><div style="font-size:0.68rem;color:var(--text3);font-weight:600;margin-bottom:2px;">Billing starts</div><div id="billingStartDate" style="font-size:0.85rem;font-weight:700;color:var(--text);">—</div></div>
 </div>
-<button id="billingCTA" onclick="openPaymentModal('premium','monthly')" style="background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:10px 22px;font-size:0.85rem;font-weight:800;cursor:pointer;font-family:var(--font-body);">Add payment method to keep access</button>
+<button type="button" id="billingCTA" onclick="openPaymentModal('premium','monthly')" style="background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:10px 22px;font-size:0.85rem;font-weight:800;cursor:pointer;font-family:var(--font-body);">Add payment method to keep access</button>
 <div style="font-size:0.72rem;color:var(--text3);margin-top:8px;">No charge today · Cancel anytime · Secure payment via Stripe</div>
 </div>
 <div style="text-align:right;">
@@ -1271,14 +1271,14 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:1.4rem;font-weight:800;color:var(--text);">$59<span style="font-size:0.72rem;color:var(--text3);">/mo</span></div>
 <div style="font-size:0.68rem;color:var(--text3);margin-bottom:12px;">+ $99 setup</div>
 <div style="font-size:0.72rem;color:var(--text3);margin-bottom:12px;">25 contacts · 1 user</div>
-<button onclick="openPaymentModal('starter','monthly')" style="width:100%;background:transparent;border:1px solid var(--navy-border);color:var(--text2);border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">Choose Starter</button>
+<button type="button" onclick="openPaymentModal('starter','monthly')" style="width:100%;background:transparent;border:1px solid var(--navy-border);color:var(--text2);border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">Choose Starter</button>
 </div>
 <div style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-lg);padding:16px;">
 <div style="font-size:0.78rem;font-weight:700;color:var(--text3);margin-bottom:4px;">Lite</div>
 <div style="font-size:1.4rem;font-weight:800;color:var(--text);">$99<span style="font-size:0.72rem;color:var(--text3);">/mo</span></div>
 <div style="font-size:0.68rem;color:var(--text3);margin-bottom:12px;">+ $199 setup</div>
 <div style="font-size:0.72rem;color:var(--text3);margin-bottom:12px;">Pipeline · 3 users</div>
-<button onclick="openPaymentModal('lite','monthly')" style="width:100%;background:transparent;border:1px solid var(--navy-border);color:var(--text2);border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">Choose Lite</button>
+<button type="button" onclick="openPaymentModal('lite','monthly')" style="width:100%;background:transparent;border:1px solid var(--navy-border);color:var(--text2);border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">Choose Lite</button>
 </div>
 <div style="background:rgba(201,168,76,0.06);border:2px solid var(--gold);border-radius:var(--radius-lg);padding:16px;position:relative;">
 <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy-deep);font-size:0.6rem;font-weight:800;padding:2px 10px;border-radius:9999px;white-space:nowrap;">CURRENT TRIAL</div>
@@ -1286,7 +1286,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:1.4rem;font-weight:800;color:var(--text);">$179<span style="font-size:0.72rem;color:var(--text3);">/mo</span></div>
 <div style="font-size:0.68rem;color:var(--text3);margin-bottom:12px;">+ $299 setup</div>
 <div style="font-size:0.72rem;color:var(--text3);margin-bottom:12px;">Unlimited · 5 users</div>
-<button onclick="openPaymentModal('premium','monthly')" style="width:100%;background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:var(--font-body);">Activate Premium</button>
+<button type="button" onclick="openPaymentModal('premium','monthly')" style="width:100%;background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:7px;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:var(--font-body);">Activate Premium</button>
 </div>
 </div>
 </div>
@@ -1311,24 +1311,24 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <!-- ══ MODALS ══ -->
 <div class="modal-overlay" id="modal-emailChooser">
 <div class="modal" style="max-width:420px;">
-<div class="modal-hd"><h3>✉️ Send Email</h3><button class="modal-close" onclick="closeEmailChooser()">✕</button></div>
+<div class="modal-hd"><h3>✉️ Send Email</h3><button type="button" class="modal-close" onclick="closeEmailChooser()">✕</button></div>
 <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
 <div style="font-size:0.78rem;color:var(--text3);margin-bottom:4px;">Choose how to email <strong id="emailChooserAddress" style="color:var(--text2);"></strong></div>
-<button class="btn btn-ghost" onclick="openEmailProvider('gmail')" style="justify-content:flex-start;">📧 Open Gmail</button>
-<button class="btn btn-ghost" onclick="openEmailProvider('outlook')" style="justify-content:flex-start;">📨 Open Outlook</button>
-<button class="btn btn-ghost" onclick="openEmailProvider('default')" style="justify-content:flex-start;">💻 Use default email app</button>
-<button class="btn btn-ghost" onclick="copyEmailAddress()" style="justify-content:flex-start;">📋 Copy email address</button>
+<button type="button" class="btn btn-ghost" onclick="openEmailProvider('gmail')" style="justify-content:flex-start;">📧 Open Gmail</button>
+<button type="button" class="btn btn-ghost" onclick="openEmailProvider('outlook')" style="justify-content:flex-start;">📨 Open Outlook</button>
+<button type="button" class="btn btn-ghost" onclick="openEmailProvider('default')" style="justify-content:flex-start;">💻 Use default email app</button>
+<button type="button" class="btn btn-ghost" onclick="copyEmailAddress()" style="justify-content:flex-start;">📋 Copy email address</button>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeEmailChooser()">Cancel</button></div>
+<div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeEmailChooser()">Cancel</button></div>
 </div>
 </div>
 <div class="drawer-overlay" id="addContactBackdrop" onclick="closeDrawer('modal-addContact')"></div>
 <div class="modal-overlay drawer" id="modal-addContact">
 <div class="modal">
-<div class="modal-hd"><h3>👥 Add New Contact</h3><button class="modal-close" onclick="closeModal('addContact')">✕</button></div>
+<div class="modal-hd"><h3>👥 Add New Contact</h3><button type="button" class="modal-close" onclick="closeModal('addContact')">✕</button></div>
 <div class="modal-body">
-<div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
-<div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
+<div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name" autocomplete="given-name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name" autocomplete="family-name"/></div></div>
+<div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email" autocomplete="email"/></div>
 <div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country prefix, then enter the local number only (no country code).</div>
 <div style="display:flex;gap:6px;">
 <select class="fs" id="mc-phone-cc" onchange="onPhoneCcChange()" style="width:130px;flex-shrink:0;">
@@ -1349,10 +1349,10 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <input class="fi" id="mc-phone" oninput="formatPhoneLocal(this)" placeholder="XXX XXXX" style="flex:1;" type="tel"/>
 </div>
 </div>
-<div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
+<div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name" autocomplete="organization"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Status</label><select class="fs" id="mc-status"><option value="Lead">Lead</option><option value="Qualified">Qualified</option><option value="Proposal">Proposal</option><option value="Won">Won</option></select></div>
-<div class="fg"><label class="fl">Location</label><input class="fi" id="mc-location" placeholder="City, Country"/></div>
+<div class="fg"><label class="fl">Location</label><input class="fi" id="mc-location" placeholder="City, Country" autocomplete="address-level2"/></div>
 </div>
 <div class="fg"><label class="fl">Source</label>
 <select class="fs" id="mc-source">
@@ -1376,15 +1376,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="mc-notes" placeholder="Any notes about this contact" rows="3"></textarea></div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" id="addContactCancelBtn" onclick="closeModal('addContact')">Cancel</button>
-<button class="btn btn-primary" id="addContactSaveBtn" onclick="saveContact()">Save Contact</button>
+<button type="button" class="btn btn-ghost" id="addContactCancelBtn" onclick="closeModal('addContact')">Cancel</button>
+<button type="button" class="btn btn-primary" id="addContactSaveBtn" onclick="saveContact()">Save Contact</button>
 </div>
 </div>
 </div>
 <div class="drawer-overlay" id="addDealBackdrop" onclick="closeDrawer('modal-addDeal')"></div>
 <div class="modal-overlay drawer" id="modal-addDeal">
 <div class="modal">
-<div class="modal-hd"><h3>💼 Add New Opportunity</h3><button class="modal-close" onclick="closeModal('addDeal')">✕</button></div>
+<div class="modal-hd"><h3>💼 Add New Opportunity</h3><button type="button" class="modal-close" onclick="closeModal('addDeal')">✕</button></div>
 <div class="modal-body">
 <div class="fg">
 <label class="fl">Client <span class="req">*</span></label>
@@ -1395,7 +1395,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
     Don't see the client? <a href="#" onclick="closeModal('addDeal');openModal('addContact');return false;" style="color:var(--cyan);text-decoration:none;font-weight:600;">+ Add New Contact first</a>
 </div>
 </div>
-<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="md-name" placeholder="e.g. Website Redesign" autocomplete="off"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="md-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -1440,14 +1440,14 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="modal-footer">
 <div id="dealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
-<button class="btn btn-ghost" onclick="closeModal('addDeal')">Cancel</button>
-<button class="btn btn-primary" onclick="saveDeal()">Save Opportunity</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('addDeal')">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="saveDeal()">Save Opportunity</button>
 </div>
 </div>
 </div>
 <div class="modal-overlay" id="modal-sendEmail">
 <div class="modal">
-<div class="modal-hd"><h3>📧 Send Email</h3><button class="modal-close" onclick="closeModal('sendEmail')">✕</button></div>
+<div class="modal-hd"><h3>📧 Send Email</h3><button type="button" class="modal-close" onclick="closeModal('sendEmail')">✕</button></div>
 <div class="modal-body">
 <div class="fg"><label class="fl">To</label><input class="fi" id="email-to" placeholder="recipient@email.com" type="email"/></div>
 <div class="fg"><label class="fl">Subject</label><input class="fi" id="email-subject" placeholder="Email subject"/></div>
@@ -1455,29 +1455,29 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:0.72rem;color:var(--text3);margin-top:4px;">📧 Sent from <strong>info@bluwavgrowth.com</strong> — clients can reply directly to you</div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeModal('sendEmail')">Cancel</button>
-<button class="btn btn-primary" onclick="sendEmailFromModal()">Send Email</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('sendEmail')">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="sendEmailFromModal()">Send Email</button>
 </div>
 </div>
 <div class="modal-overlay" id="modal-bulkEmail">
 <div class="modal">
-<div class="modal-hd"><h3>📧 Email Selected Customers</h3><button class="modal-close" onclick="closeModal('bulkEmail')">✕</button></div>
+<div class="modal-hd"><h3>📧 Email Selected Customers</h3><button type="button" class="modal-close" onclick="closeModal('bulkEmail')">✕</button></div>
 <div class="modal-body">
 <div id="bulkEmailRecipients" style="font-size:0.75rem;color:var(--text3);margin-bottom:12px;"></div>
 <div class="fg"><label class="fl">Subject</label><input class="fi" id="bulk-email-subject" placeholder="Email subject"/></div>
 <div class="fg"><label class="fl">Message</label><textarea class="fi fta" id="bulk-email-message" placeholder="Your message..." style="min-height:140px;resize:vertical;"></textarea></div>
 <div style="font-size:0.72rem;color:var(--text3);">This sends one email per selected customer and records each send in Email Log.</div>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('bulkEmail')">Cancel</button><button class="btn btn-primary" id="bulkEmailSendBtn" onclick="sendBulkEmail()">Send Emails</button></div>
+<div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeModal('bulkEmail')">Cancel</button><button type="button" class="btn btn-primary" id="bulkEmailSendBtn" onclick="sendBulkEmail()">Send Emails</button></div>
 </div>
 </div>
 </div>
 <div class="drawer-overlay" id="addTaskBackdrop" onclick="closeDrawer('modal-addTask')"></div>
 <div class="modal-overlay drawer" id="modal-addTask">
 <div class="modal">
-<div class="modal-hd"><h3>✅ Add Task</h3><button class="modal-close" onclick="closeModal('addTask')">✕</button></div>
+<div class="modal-hd"><h3>✅ Add Task</h3><button type="button" class="modal-close" onclick="closeModal('addTask')">✕</button></div>
 <div class="modal-body">
-<div class="fg"><label class="fl">Task Title <span class="req">*</span></label><input class="fi" id="task-title-input" placeholder="Task description"/></div>
+<div class="fg"><label class="fl">Task Title <span class="req">*</span></label><input class="fi" id="task-title-input" placeholder="Task description" autocomplete="off"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Due Date</label><input class="fi" id="task-due-date" style="cursor:pointer;" type="date"/></div>
 <div class="fg"><label class="fl">Due Time <span style="font-size:10px;color:var(--text3);">(optional)</span></label><input class="fi" id="task-due-time" placeholder="HH:MM" type="time"/></div>
@@ -1487,14 +1487,14 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeModal('addTask')">Cancel</button>
-<button class="btn btn-primary" onclick="saveTask()">Add Task</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('addTask')">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="saveTask()">Add Task</button>
 </div>
 </div>
 </div>
 <div class="modal-overlay" id="modal-completeTask">
 <div class="modal" style="max-width:480px;">
-<div class="modal-hd"><h3>✅ Complete Action</h3><button class="modal-close" onclick="closeTaskCompletion()">✕</button></div>
+<div class="modal-hd"><h3>✅ Complete Action</h3><button type="button" class="modal-close" onclick="closeTaskCompletion()">✕</button></div>
 <div class="modal-body">
 <div style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Record what happened so it remains available in the activity history.</div>
 <div class="fg"><label class="fl">Outcome <span class="req">*</span></label><select class="fs" id="completionOutcome"><option value="">Select outcome...</option><option value="positive">Successful</option><option value="neutral">No outcome / informational</option><option value="negative">Unsuccessful</option><option value="awaiting_customer">Awaiting customer</option><option value="qualified">Opportunity qualified</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
@@ -1506,7 +1506,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div id="completionError" style="display:none;color:var(--error);font-size:0.76rem;font-weight:600;padding:8px 0;"></div>
 </div>
-<div class="modal-footer"><button class="btn btn-ghost" onclick="closeTaskCompletion()">Cancel</button><button class="btn btn-primary" id="completeTaskBtn" onclick="saveTaskCompletion()">Complete Action</button></div>
+<div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeTaskCompletion()">Cancel</button><button type="button" class="btn btn-primary" id="completeTaskBtn" onclick="saveTaskCompletion()">Complete Action</button></div>
 </div>
 </div>
 <!-- Notifications panel -->
@@ -1865,11 +1865,11 @@ async function loadTeam(myName){
   allTeam = data||[];
   const switcher = document.getElementById('teamSwitcherBtns');
   let html = `<span class="team-switcher-label">Viewing:</span>
-    <button class="rep-btn active" onclick="switchRep(null,this)">
+    <button type="button" class="rep-btn active" onclick="switchRep(null,this)">
       <div class="rep-avatar" style="background:var(--cyan);">${ini(myName)}</div> All Team
     </button>`;
   allTeam.forEach(rep=>{
-    html+=`<button class="rep-btn" onclick="switchRep('${rep.id}',this)">
+    html+=`<button type="button" class="rep-btn" onclick="switchRep('${rep.id}',this)">
       <div class="rep-avatar" style="background:${getColor(rep.full_name||'')};">${ini(rep.full_name||rep.id)}</div>
       ${rep.full_name||'User'}
     </button>`;
@@ -2025,7 +2025,7 @@ function renderPipeline(){
       if(!el) return;
       el.innerHTML=deals.slice(0,5).map(d=>`
         <div class="deal" data-id="${d.id}" data-stage="${(d.stage||'lead').toLowerCase()}" draggable="true" style="cursor:grab;position:relative;" onclick="openEditDeal('${d.id}')">
-          <button onclick="event.stopPropagation();openEditDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit">✏️</button>
+          <button type="button" onclick="event.stopPropagation();openEditDeal('${d.id}')" style="position:absolute;top:4px;right:4px;background:none;border:none;color:var(--cyan);cursor:pointer;font-size:13px;padding:2px;" title="Edit opportunity" aria-label="Edit opportunity">✏️</button>
           <div class="deal-name">${d.deal_name||d.title||'Untitled'}</div>
           <div class="deal-co">${d.contact_name||'—'}</div>
           <div class="deal-val">${fmt(d.deal_value||d.value||0)}</div>
@@ -2237,7 +2237,7 @@ async function loadActivityFeed(){
     body.innerHTML=alerts.slice(0,5).map(a=>`<div class="attention-item">
       <span class="attention-dot ${a.severity}"></span>
       <div class="attention-copy"><div class="attention-title">${a.icon} ${a.title}</div><div class="attention-detail">${a.detail}</div>${a.meta?`<div class="attention-meta">${a.meta}</div>`:''}</div>
-      ${a.action?`<button class="attention-action" onclick="handleAttentionAction('${a.action}','${a.id||''}')">${a.actionLabel||'Open'} →</button>`:''}
+      ${a.action?`<button type="button" class="attention-action" onclick="handleAttentionAction('${a.action}','${a.id||''}')">${a.actionLabel||'Open'} →</button>`:''}
     </div>`).join('');
   }
   async function loadNeedsAttention(){
@@ -2331,8 +2331,8 @@ function renderCustomersTable(){
       <td style="color:var(--text3);font-size:0.75rem;">${date}</td>
       <td style="color:${valColor};font-weight:600;">${val?fmt(val):'—'}</td>
       <td><div style="display:flex;gap:4px;">
-        <button class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
       </div></td>
     </tr>`;
   }).join('');
@@ -2590,7 +2590,7 @@ function globalSearchFn(q){
       <div style="font-size:20px;margin-bottom:6px;">🔍</div>
       No contacts or opportunities found for "<strong style="color:var(--text2);">${q}</strong>"
       <div style="margin-top:10px;">
-        <button onclick="openModal('addContact');document.getElementById('mc-first').value='${q.split(' ')[0]}';document.getElementById('searchResults').style.display='none';" 
+        <button type="button" onclick="openModal('addContact');document.getElementById('mc-first').value='${q.split(' ')[0]}';document.getElementById('searchResults').style.display='none';" 
           style="background:var(--cyan);color:var(--navy-deep);border:none;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;">
           + Add as New Contact
         </button>
@@ -3290,9 +3290,9 @@ function createDatePicker(inputId, label){
     const prevDays = new Date(dpYear, dpMonth, 0).getDate();
 
     let html = `<div class="dp-nav">
-      <button onclick="dpPrev('${inputId}')">&#8249;</button>
+      <button type="button" onclick="dpPrev('${inputId}')">&#8249;</button>
       <span>${DP_MONTHS[dpMonth]} ${dpYear}</span>
-      <button onclick="dpNext('${inputId}')">&#8250;</button>
+      <button type="button" onclick="dpNext('${inputId}')">&#8250;</button>
     </div><div class="dp-grid">`;
     DP_DAYS.forEach(d=>{ html+=`<div class="dp-day-hd">${d}</div>`; });
 
@@ -3310,7 +3310,7 @@ function createDatePicker(inputId, label){
     }
     const remaining=(7-(firstDay+daysInMonth)%7)%7;
     for(let i=1;i<=remaining;i++) html+=`<div class="dp-day other-month">${i}</div>`;
-    html+=`</div><div class="dp-clear"><button onclick="dpClear('${inputId}')">✕ Clear</button></div>`;
+    html+=`</div><div class="dp-clear"><button type="button" onclick="dpClear('${inputId}')">✕ Clear</button></div>`;
     cal.innerHTML=html;
   }
 
@@ -3779,7 +3779,7 @@ async function loadTeamMembers(){
         <td><span class="badge ${roleColors[m.role]||'badge-muted'}">${roleLabels[m.role]||m.role||'Salesperson'}</span></td>
         <td><span class="presence-status ${isOnline(m.last_seen)?'online':'offline'}"><span class="presence-dot"></span>${isOnline(m.last_seen)?'Online':'Offline'}</span></td>
         <td style="color:var(--text3);font-size:0.75rem;">${timeAgo(m.last_seen)}</td>
-        ${isManager && m.id !== currentUser?.id ? `<td><button onclick="requestTeamMemberRemoval('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
+        ${isManager && m.id !== currentUser?.id ? `<td><button type="button" onclick="requestTeamMemberRemoval('${m.id}','${(m.full_name||'').replace(/'/g,"\'")}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;font-family:inherit;">Remove</button></td>` : (isManager?'<td>—</td>':'')}
       </tr>`).join('')+'</tbody></table>';
   }catch(e){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);">Could not load team</div>';}
 }
@@ -3989,7 +3989,7 @@ function signOut(){
         <input id="lockEmail" type="email" placeholder="Email" style="width:100%;background:var(--navy-deep);border:1px solid var(--navy-border);border-radius:10px;color:#fff;font-size:0.85rem;padding:10px 14px;outline:none;margin-bottom:10px;font-family:inherit;" readonly/>
         <input id="lockPassword" type="password" placeholder="Password" style="width:100%;background:var(--navy-deep);border:1px solid var(--navy-border);border-radius:10px;color:#fff;font-size:0.85rem;padding:10px 14px;outline:none;margin-bottom:16px;font-family:inherit;"/>
         <div id="lockError" style="color:#ef4444;font-size:0.78rem;margin-bottom:10px;display:none;"></div>
-        <button id="lockUnlockBtn" style="width:100%;background:#00C8E0;color:#0a0e1a;border:none;border-radius:10px;padding:12px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:inherit;">Unlock →</button>
+        <button type="button" id="lockUnlockBtn" style="width:100%;background:#00C8E0;color:#0a0e1a;border:none;border-radius:10px;padding:12px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:inherit;">Unlock →</button>
       </div>`;
     document.body.appendChild(overlay);
     // Pre-fill email
@@ -4313,7 +4313,7 @@ function renderTasks(){
       const ds = document.createElement('div');
       ds.id = 'tasksDoneSection';
       ds.style.cssText = 'display:none;border-top:1px solid var(--navy-border);';
-      ds.innerHTML = '<button onclick="toggleDoneTasks()" style="width:100%;background:none;border:none;padding:10px 20px;color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;"><span id="tasksDoneToggleIcon">&#x25B6;</span><span id="tasksDoneLabel">Done (0)</span></button><div id="tasksDoneList" style="display:none;"></div>';
+      ds.innerHTML = '<button type="button" onclick="toggleDoneTasks()" style="width:100%;background:none;border:none;padding:10px 20px;color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;"><span id="tasksDoneToggleIcon">&#x25B6;</span><span id="tasksDoneLabel">Done (0)</span></button><div id="tasksDoneList" style="display:none;"></div>';
       panel.appendChild(ds);
     }
   }
@@ -4358,8 +4358,8 @@ function renderTasks(){
         ${t.due_date?`<div style="font-size:0.7rem;color:var(--text3);margin-top:2px;">Due: ${fmtDate(t.due_date)}</div>`:''}
       </div>
       <span style="font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:100px;color:${priColor(t.priority)};border:1px solid ${priColor(t.priority)};white-space:nowrap;">${t.priority||'Medium'}</span>
-      ${!isDone?`<button onclick="editTask('${t.id}')" style="background:none;border:none;color:var(--cyan);cursor:pointer;font-size:0.8rem;padding:4px;" title="Edit">&#x270f;&#xfe0f;</button>`:''}
-      <button onclick="deleteTask('${t.id}')" style="background:none;border:none;color:var(--error);cursor:pointer;font-size:0.8rem;padding:4px;" title="Delete">&#x1f5d1;</button>
+      ${!isDone?`<button type="button" onclick="editTask('${t.id}')" style="background:none;border:none;color:var(--cyan);cursor:pointer;font-size:0.8rem;padding:4px;" title="Edit">&#x270f;&#xfe0f;</button>`:''}
+      <button type="button" onclick="deleteTask('${t.id}')" style="background:none;border:none;color:var(--error);cursor:pointer;font-size:0.8rem;padding:4px;" title="Delete">&#x1f5d1;</button>
     </div>`;
 
   // Active tasks
@@ -4859,8 +4859,8 @@ function renderOpportunitiesList(){
       <td style="color:${closeDateColor};font-size:0.75rem;font-weight:${daysLeftD!==null&&daysLeftD<=7?'700':'400'};">${urgencyIconD}${closeDateDisplay}</td>
       <td style="color:var(--text3);font-size:0.75rem;">${d.probability?d.probability+'%':'—'}</td>
       <td><div style="display:flex;gap:4px;">
-        <button class="btn btn-ghost btn-sm" onclick="openEditDeal('${d.id}')" title="Edit">&#x270F;&#xFE0F;</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteDeal('${d.id}')" title="Delete">&#x1F5D1;</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openEditDeal('${d.id}')" title="Edit opportunity" aria-label="Edit opportunity">&#x270F;&#xFE0F;</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteDeal('${d.id}')" title="Delete">&#x1F5D1;</button>
       </div></td>
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3);">No opportunities found</td></tr>';
@@ -6132,7 +6132,7 @@ globalSearchFn = function(q){
 <div id="contactProfileBackdrop" onclick="closeContactProfile()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1999;backdrop-filter:blur(2px);"></div>
 <div id="contactProfileModal" style="position:fixed;top:0;right:0;bottom:0;width:480px;max-width:95vw;background:#0F1628;border-left:1px solid var(--navy-border);z-index:2000;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);box-shadow:-8px 0 40px rgba(0,0,0,0.5);">
 <div style="background:linear-gradient(135deg,#0a0e1a,#0d1526);padding:24px 28px 18px;position:relative;flex-shrink:0;border-bottom:1px solid var(--navy-border);">
-<button onclick="closeContactProfile()" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">✕</button>
+<button type="button" onclick="closeContactProfile()" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.08);border:none;color:rgba(255,255,255,0.6);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">✕</button>
 <div style="display:flex;align-items:center;gap:16px;">
 <div id="cpInitials" style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0099B0);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0a0e1a;flex-shrink:0;">—</div>
 <div style="flex:1;min-width:0;">
@@ -6144,16 +6144,16 @@ globalSearchFn = function(q){
 </div>
 </div>
 <div style="display:flex;gap:6px;flex-shrink:0;">
-<button id="cpWhatsAppBtn" style="background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.25);border-radius:8px;padding:7px 12px;color:#25D366;font-size:12px;font-weight:600;cursor:pointer;">📱 WhatsApp</button>
-<button id="cpEmailBtn" style="background:var(--cyan-glow);border:1px solid rgba(0,200,224,0.25);border-radius:8px;padding:7px 12px;color:var(--cyan);font-size:12px;font-weight:600;cursor:pointer;">📧 Email</button>
+<button type="button" id="cpWhatsAppBtn" style="background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.25);border-radius:8px;padding:7px 12px;color:#25D366;font-size:12px;font-weight:600;cursor:pointer;">📱 WhatsApp</button>
+<button type="button" id="cpEmailBtn" style="background:var(--cyan-glow);border:1px solid rgba(0,200,224,0.25);border-radius:8px;padding:7px 12px;color:var(--cyan);font-size:12px;font-weight:600;cursor:pointer;">📧 Email</button>
 </div>
 </div>
 </div>
 <div style="display:flex;gap:2px;padding:12px 28px 0;border-bottom:1px solid var(--navy-border);flex-shrink:0;">
-<button class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
-<button class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
-<button class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
-<button class="cp-tab" data-tab="timeline" onclick="switchCpTab('timeline',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Timeline</button>
+<button type="button" class="cp-tab active" data-tab="overview" onclick="switchCpTab('overview',this)" style="padding:8px 16px;border:none;background:none;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid var(--cyan);font-family:inherit;">Overview</button>
+<button type="button" class="cp-tab" data-tab="opportunities" onclick="switchCpTab('opportunities',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Opportunities <span id="cpOpportunitiesCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button type="button" class="cp-tab" data-tab="activity" onclick="switchCpTab('activity',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Activity <span id="cpActivityCount" style="font-size:11px;background:var(--navy-light);padding:1px 6px;border-radius:100px;margin-left:3px;">0</span></button>
+<button type="button" class="cp-tab" data-tab="timeline" onclick="switchCpTab('timeline',this)" style="padding:8px 16px;border:none;background:none;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;">Timeline</button>
 </div>
 <div style="padding:20px 28px;flex:1;overflow-y:auto;">
 <div id="cpTab-overview">
@@ -6191,31 +6191,31 @@ globalSearchFn = function(q){
 <option value="task">Task</option>
 </select>
 <input id="cpActivityNote" placeholder="What happened?" style="flex:1;min-width:160px;background:var(--navy-deep);border:1px solid var(--navy-border);border-radius:8px;color:var(--text);font-size:12px;padding:7px 10px;outline:none;font-family:inherit;"/>
-<button onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
+<button type="button" onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
 </div>
 </div>
 </div>
 <div id="cpTab-timeline" style="display:none;">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
-<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="note" onclick="filterCustomerTimeline('note')">Notes</button>
-<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="activity" onclick="filterCustomerTimeline('activity')">Activities</button>
-<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="task" onclick="filterCustomerTimeline('task')">Tasks</button>
-<button class="btn btn-ghost btn-sm" data-cp-timeline-filter="opportunity" onclick="filterCustomerTimeline('opportunity')">Opportunities</button>
+<button type="button" class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
+<button type="button" class="btn btn-ghost btn-sm" data-cp-timeline-filter="note" onclick="filterCustomerTimeline('note')">Notes</button>
+<button type="button" class="btn btn-ghost btn-sm" data-cp-timeline-filter="activity" onclick="filterCustomerTimeline('activity')">Activities</button>
+<button type="button" class="btn btn-ghost btn-sm" data-cp-timeline-filter="task" onclick="filterCustomerTimeline('task')">Tasks</button>
+<button type="button" class="btn btn-ghost btn-sm" data-cp-timeline-filter="opportunity" onclick="filterCustomerTimeline('opportunity')">Opportunities</button>
 </div>
 <div id="cpTimeline"><div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">Loading timeline...</div></div>
 </div>
 </div>
 <div style="padding:14px 28px;border-top:1px solid var(--navy-border);display:flex;gap:8px;flex-shrink:0;">
-<button id="cpEditBtn" style="flex:1;background:var(--navy-light);border:1px solid var(--navy-border);border-radius:10px;padding:10px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">✏️ Edit Contact</button>
-<button onclick="cpAddDeal()" style="flex:1;background:var(--cyan);border:none;border-radius:10px;padding:10px;color:var(--navy-deep);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">+ Add Opportunity</button>
+<button type="button" id="cpEditBtn" style="flex:1;background:var(--navy-light);border:1px solid var(--navy-border);border-radius:10px;padding:10px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">✏️ Edit Contact</button>
+<button type="button" onclick="cpAddDeal()" style="flex:1;background:var(--cyan);border:none;border-radius:10px;padding:10px;color:var(--navy-deep);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">+ Add Opportunity</button>
 </div>
 </div>
 <!-- EDIT DEAL MODAL -->
 <div class="drawer-overlay" id="editDealBackdrop" onclick="closeDrawer('modal-editDeal')"></div>
 <div class="modal-overlay drawer" id="modal-editDeal">
 <div class="modal">
-<div class="modal-hd"><h3>✏️ Edit Opportunity</h3><button class="modal-close" onclick="closeModal('editDeal')">✕</button></div>
+<div class="modal-hd"><h3>✏️ Edit Opportunity</h3><button type="button" class="modal-close" onclick="closeModal('editDeal')">✕</button></div>
 <div class="modal-body">
 <input id="ed-id" type="hidden"/>
 <div class="fg">
@@ -6224,7 +6224,7 @@ globalSearchFn = function(q){
 <option value="">-- Select existing client --</option>
 </select>
 </div>
-<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign"/></div>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="ed-name" placeholder="e.g. Website Redesign" autocomplete="off"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Value ($)</label><input class="fi" id="ed-value" placeholder="0" type="number"/></div>
 <div class="fg"><label class="fl">Stage</label>
@@ -6290,8 +6290,8 @@ globalSearchFn = function(q){
 </div>
 <div class="modal-footer">
 <div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
-<button class="btn btn-ghost" onclick="closeModal('editDeal')">Cancel</button>
-<button class="btn btn-primary" onclick="updateDeal()">Update Opportunity</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('editDeal')">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="updateDeal()">Update Opportunity</button>
 </div>
 </div>
 </div>
@@ -6299,31 +6299,31 @@ globalSearchFn = function(q){
 <div class="drawer-overlay" id="editContactBackdrop" onclick="closeDrawer('modal-editContact')"></div>
 <div class="modal-overlay drawer" id="modal-editContact">
 <div class="modal">
-<div class="modal-hd"><h3>✏️ Edit Contact</h3><button class="modal-close" onclick="closeModal('editContact')">✕</button></div>
+<div class="modal-hd"><h3>✏️ Edit Contact</h3><button type="button" class="modal-close" onclick="closeModal('editContact')">✕</button></div>
 <div class="modal-body">
 <input id="ec-id" type="hidden"/>
-<div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="ec-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="ec-last" placeholder="Last name"/></div></div>
-<div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="ec-email" placeholder="email@company.com" type="email"/></div>
-<div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" id="ec-phone" placeholder="+1 (xxx) xxx-xxxx" type="tel"/></div>
-<div class="fg"><label class="fl">Business Name</label><input class="fi" id="ec-biz" placeholder="Company name"/></div>
+<div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="ec-first" placeholder="First name" autocomplete="given-name"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="ec-last" placeholder="Last name" autocomplete="family-name"/></div></div>
+<div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="ec-email" placeholder="email@company.com" type="email" autocomplete="email"/></div>
+<div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" id="ec-phone" placeholder="+1 (xxx) xxx-xxxx" type="tel" autocomplete="tel"/></div>
+<div class="fg"><label class="fl">Business Name</label><input class="fi" id="ec-biz" placeholder="Company name" autocomplete="organization"/></div>
 <div class="fg-row">
 <div class="fg"><label class="fl">Status</label><select class="fs" id="ec-status"><option value="Lead">Lead</option><option value="Qualified">Qualified</option><option value="Proposal">Proposal</option><option value="Won">Won</option><option value="Inactive">Inactive</option></select></div>
-<div class="fg"><label class="fl">Location</label><input class="fi" id="ec-location" placeholder="City, Country"/></div>
+<div class="fg"><label class="fl">Location</label><input class="fi" id="ec-location" placeholder="City, Country" autocomplete="address-level2"/></div>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ec-notes" placeholder="Any notes..."></textarea></div>
 </div>
 <div class="modal-footer">
 <div id="editContactError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
-<button class="btn btn-ghost" onclick="closeModal('editContact')">Cancel</button>
-<button class="btn btn-ghost btn-sm" onclick="closeModal('editContact');openLogActivity(document.getElementById('ec-id')?.value||'')" style="color:var(--cyan);">📝 Log Activity</button>
-<button class="btn btn-primary" onclick="saveEditContact()">Save Changes</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('editContact')">Cancel</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('editContact');openLogActivity(document.getElementById('ec-id')?.value||'')" style="color:var(--cyan);">📝 Log Activity</button>
+<button type="button" class="btn btn-primary" onclick="saveEditContact()">Save Changes</button>
 </div>
 </div>
 </div>
 <!-- CSV IMPORT MODAL -->
 <div class="modal-overlay" id="modal-csvImport">
 <div class="modal" style="max-width:600px;">
-<div class="modal-hd"><h3>📥 Import Customers from CSV</h3><button class="modal-close" onclick="closeModal('csvImport')">✕</button></div>
+<div class="modal-hd"><h3>📥 Import Customers from CSV</h3><button type="button" class="modal-close" onclick="closeModal('csvImport')">✕</button></div>
 <div class="modal-body">
 <!-- Step 1: Upload -->
 <div id="csvStep1">
@@ -6350,7 +6350,7 @@ globalSearchFn = function(q){
 <div id="csvStep2" style="display:none;">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
 <div id="csvPreviewTitle" style="font-size:0.85rem;font-weight:600;color:var(--text);">Preview</div>
-<button class="btn btn-ghost btn-sm" onclick="resetCSVImport()">← Back</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="resetCSVImport()">← Back</button>
 </div>
 <div id="csvPreviewErrors" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:12px;font-size:0.78rem;color:#f87171;"></div>
 <div style="overflow-x:auto;max-height:280px;overflow-y:auto;border:1px solid var(--navy-border);border-radius:var(--radius-md);">
@@ -6364,8 +6364,8 @@ globalSearchFn = function(q){
 </div>
 <div class="modal-footer">
 <div id="csvImportError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
-<button class="btn btn-ghost" onclick="closeModal('csvImport')">Cancel</button>
-<button class="btn btn-primary" id="csvImportBtn" onclick="importCSVCustomers()" style="display:none;">📥 Import Customers</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('csvImport')">Cancel</button>
+<button type="button" class="btn btn-primary" id="csvImportBtn" onclick="importCSVCustomers()" style="display:none;">📥 Import Customers</button>
 </div>
 </div>
 </div>
@@ -6374,7 +6374,7 @@ globalSearchFn = function(q){
 <div style="background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-xl);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;">
 <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0;">
 <h3 id="payModalTitle" style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">Activate Plan</h3>
-<button onclick="closePaymentModal()" style="background:none;border:none;color:var(--text3);font-size:1.2rem;cursor:pointer;padding:4px;">✕</button>
+<button type="button" onclick="closePaymentModal()" style="background:none;border:none;color:var(--text3);font-size:1.2rem;cursor:pointer;padding:4px;">✕</button>
 </div>
 <div style="padding:16px 24px;border-bottom:1px solid var(--navy-border);margin-top:12px;">
 <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -6406,7 +6406,7 @@ globalSearchFn = function(q){
 </div>
 </div>
 <div id="payError" style="color:#ef4444;font-size:0.78rem;font-weight:600;display:none;"></div>
-<button id="payBtn" onclick="processPayment()" style="width:100%;background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:12px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:var(--font-body);">🔒 Activate Plan</button>
+<button type="button" id="payBtn" onclick="processPayment()" style="width:100%;background:var(--gold);color:var(--navy-deep);border:none;border-radius:var(--radius-md);padding:12px;font-size:0.88rem;font-weight:800;cursor:pointer;font-family:var(--font-body);">🔒 Activate Plan</button>
 <div style="text-align:center;font-size:0.68rem;color:var(--text3);">No charge today · Cancel anytime · Secure payment via Stripe</div>
 </div>
 </div>
@@ -6415,7 +6415,7 @@ globalSearchFn = function(q){
 <div class="drawer-overlay" id="addEventBackdrop" onclick="closeDrawer('modal-addEvent')"></div>
 <div class="modal-overlay drawer" id="modal-addEvent">
 <div class="modal">
-<div class="modal-hd"><h3>📅 New Event</h3><button class="modal-close" onclick="closeModal('addEvent')">✕</button></div>
+<div class="modal-hd"><h3>📅 New Event</h3><button type="button" class="modal-close" onclick="closeModal('addEvent')">✕</button></div>
 <div class="modal-body" style="display:grid;gap:14px;">
 <div><label class="fl">Event Title *</label><input class="fi" id="ev-title" placeholder="e.g. Client Meeting" style="margin-top:6px;"/></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -6434,8 +6434,8 @@ globalSearchFn = function(q){
 <div><label class="fl">Notes</label><textarea class="fi" id="ev-notes" placeholder="Optional notes..." rows="3" style="margin-top:6px;resize:vertical;"></textarea></div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeModal('addEvent')">Cancel</button>
-<button class="btn btn-primary" onclick="saveEvent()">Add Event</button>
+<button type="button" class="btn btn-ghost" onclick="closeModal('addEvent')">Cancel</button>
+<button type="button" class="btn btn-primary" onclick="saveEvent()">Add Event</button>
 </div>
 </div>
 </div>
@@ -6523,7 +6523,7 @@ function renderWhatsAppContacts(){
         html2+='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--navy-border);">';
         html2+='<div><div style="font-size:0.85rem;font-weight:600;color:var(--text);">'+(ct.full_name||'Unknown')+'</div>';
         html2+='<div style="font-size:0.75rem;color:var(--text3);">'+(ct.phone||ct.whatsapp||'—')+'</div></div>';
-        html2+='<button onclick="quickWA(\''+ct.id+'\')" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.75rem;font-weight:600;cursor:pointer;">💬</button>';
+        html2+='<button type="button" onclick="quickWA(\''+ct.id+'\')" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.75rem;font-weight:600;cursor:pointer;">💬</button>';
         html2+='</div>';
       });
       list.innerHTML=html2;
@@ -6629,60 +6629,81 @@ function wireContactDraftSaving(){
 let _dragDealId = null;
 let _dragDealStage = null;
 
+// ── KANBAN DRAG & DROP ────────────────────────────────────────────────────────
+// Uses event delegation on stable .pipe-col containers so cards are never
+// cloned and inline onclick handlers on cards/buttons always fire correctly.
+// _kanbanDndInit tracks whether column listeners have been attached.
+let _kanbanDndInit = false;
+
 function initKanbanDrag(){
-  // Make cards draggable — re-attach to all current cards
+  // Set draggable=true on all current deal cards (safe to repeat)
   document.querySelectorAll('.deal[data-id]').forEach(card => {
     card.setAttribute('draggable', 'true');
-    // Remove old listeners by cloning
-    const newCard = card.cloneNode(true);
-    card.parentNode.replaceChild(newCard, card);
-    newCard.addEventListener('dragstart', e => {
-      _dragDealId = newCard.dataset.id;
-      _dragDealStage = newCard.dataset.stage;
-      newCard.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.stopPropagation();
-    });
-    newCard.addEventListener('dragend', () => {
-      newCard.classList.remove('dragging');
-      document.querySelectorAll('.pipe-col-drop').forEach(c => c.classList.remove('pipe-col-drop'));
-    });
-    // Prevent click from firing after drag
-    newCard.addEventListener('click', e => {
-      if(_dragDealId) { e.stopPropagation(); return; }
-    });
   });
 
-  // Make columns drop targets
-  document.querySelectorAll('.pipe-col').forEach(col => {
-    col.addEventListener('dragover', e => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      col.classList.add('pipe-col-drop');
-    });
-    col.addEventListener('dragleave', e => {
-      if(!col.contains(e.relatedTarget)) col.classList.remove('pipe-col-drop');
-    });
-    col.addEventListener('drop', async e => {
-      e.preventDefault();
-      col.classList.remove('pipe-col-drop');
-      const newStage = col.dataset.stage;
-      if(!_dragDealId || !newStage || newStage === _dragDealStage) return;
+  // Column-level listeners are attached once via delegation — not per-card
+  if(_kanbanDndInit) return;
+  _kanbanDndInit = true;
 
-      // Update in Supabase
-      const {error} = await db.from('deals').update({stage: newStage}).eq('id', _dragDealId);
-      if(error){ showToast('Could not move opportunity: ' + error.message, ''); return; }
+  // Use the document as the drag event target so we catch all .deal cards
+  // regardless of which column they are in or when they were rendered.
+  document.addEventListener('dragstart', e => {
+    const card = e.target.closest('.deal[data-id]');
+    if(!card) return;
+    _dragDealId    = card.dataset.id;
+    _dragDealStage = card.dataset.stage;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.stopPropagation();
+  }, true);
 
-      showToast('Moved to ' + newStage.charAt(0).toUpperCase() + newStage.slice(1) + ' ✓', 'success');
-      _dragDealId = null;
-      _dragDealStage = null;
+  document.addEventListener('dragend', e => {
+    const card = e.target.closest('.deal[data-id]');
+    if(!card) return;
+    card.classList.remove('dragging');
+    document.querySelectorAll('.pipe-col-drop').forEach(c => c.classList.remove('pipe-col-drop'));
+    // Always clear drag state on dragend — prevents stale state blocking clicks
+    _dragDealId    = null;
+    _dragDealStage = null;
+  }, true);
 
-      // Reload data and refresh all views
-      await loadData();
-      if(typeof renderPipeline === 'function'){ renderPipeline(); setTimeout(initKanbanDrag,200); }
-      if(typeof renderOpportunitiesList === 'function') renderOpportunitiesList();
-      if(_cpContactId && typeof openContactProfile === 'function') openContactProfile(_cpContactId);
-    });
+  // Column drop targets — delegated from document
+  document.addEventListener('dragover', e => {
+    const col = e.target.closest('.pipe-col');
+    if(!col || !_dragDealId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    col.classList.add('pipe-col-drop');
+  });
+
+  document.addEventListener('dragleave', e => {
+    const col = e.target.closest('.pipe-col');
+    if(!col) return;
+    if(!col.contains(e.relatedTarget)) col.classList.remove('pipe-col-drop');
+  });
+
+  document.addEventListener('drop', async e => {
+    const col = e.target.closest('.pipe-col');
+    if(!col) return;
+    e.preventDefault();
+    col.classList.remove('pipe-col-drop');
+    const newStage = col.dataset.stage;
+    if(!_dragDealId || !newStage || newStage === _dragDealStage) return;
+
+    const movedId    = _dragDealId;
+    const movedStage = _dragDealStage;
+    _dragDealId    = null;
+    _dragDealStage = null;
+
+    const {error} = await db.from('deals').update({stage: newStage}).eq('id', movedId);
+    if(error){ showToast('Could not move opportunity: ' + error.message, ''); return; }
+
+    showToast('Moved to ' + newStage.charAt(0).toUpperCase() + newStage.slice(1) + ' ✓', 'success');
+    _loadDataInFlight = false;
+    await loadData();
+    if(typeof renderPipeline === 'function') renderPipeline();
+    if(typeof renderOpportunitiesList === 'function') renderOpportunitiesList();
+    if(_cpContactId && typeof openContactProfile === 'function') openContactProfile(_cpContactId);
   });
 }
 
