@@ -1329,24 +1329,24 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body">
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name"/></div></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email"/></div>
-<div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country, then enter the local number only.</div>
+<div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country prefix, then enter the local number only (no country code).</div>
 <div style="display:flex;gap:6px;">
-<select class="fs" id="mc-phone-cc" style="width:110px;flex-shrink:0;">
-<option value="+1">🇨🇦 +1 CA</option>
-<option value="+1">🇺🇸 +1 US</option>
-<option value="+1868">🇹🇹 +1868 TT</option>
-<option value="+1876">🇯🇲 +1876 JM</option>
-<option value="+1246">🇧🇧 +1246 BB</option>
-<option value="+1473">🇬🇩 +1473 GD</option>
-<option value="+1784">🇻🇨 +1784 VC</option>
-<option value="+1758">🇱🇨 +1758 LC</option>
-<option value="+1767">🇩🇲 +1767 DM</option>
-<option value="+1869">🇰🇳 +1869 KN</option>
-<option value="+592">🇬🇾 +592 GY</option>
-<option value="+44">🇬🇧 +44 UK</option>
-<option value="+52">🇲🇽 +52 MX</option>
+<select class="fs" id="mc-phone-cc" onchange="onPhoneCcChange()" style="width:130px;flex-shrink:0;">
+<option value="+1" data-local-len="10" data-fmt="nanp">🇨🇦 +1 CA</option>
+<option value="+1" data-local-len="10" data-fmt="nanp">🇺🇸 +1 US</option>
+<option value="+1868" data-local-len="7" data-fmt="plain">🇹🇹 +1-868 TT</option>
+<option value="+1876" data-local-len="7" data-fmt="plain">🇯🇲 +1-876 JM</option>
+<option value="+1246" data-local-len="7" data-fmt="plain">🇧🇧 +1-246 BB</option>
+<option value="+1473" data-local-len="7" data-fmt="plain">🇬🇩 +1-473 GD</option>
+<option value="+1784" data-local-len="7" data-fmt="plain">🇻🇨 +1-784 VC</option>
+<option value="+1758" data-local-len="7" data-fmt="plain">🇱🇨 +1-758 LC</option>
+<option value="+1767" data-local-len="7" data-fmt="plain">🇩🇲 +1-767 DM</option>
+<option value="+1869" data-local-len="7" data-fmt="plain">🇰🇳 +1-869 KN</option>
+<option value="+592" data-local-len="7" data-fmt="plain">🇬🇾 +592 GY</option>
+<option value="+44" data-local-len="10" data-fmt="plain">🇬🇧 +44 UK</option>
+<option value="+52" data-local-len="10" data-fmt="plain">🇲🇽 +52 MX</option>
 </select>
-<input class="fi" id="mc-phone" oninput="formatPhoneInput(this)" placeholder="555 0000" style="flex:1;" type="tel"/>
+<input class="fi" id="mc-phone" oninput="formatPhoneLocal(this)" placeholder="XXX XXXX" style="flex:1;" type="tel"/>
 </div>
 </div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"/></div>
@@ -3018,8 +3018,11 @@ async function saveContact(){
 
   const phoneEl = document.getElementById('mc-phone');
   const phone   = phoneEl?.value.trim();
-  if(phone && !validatePhone(phone)){
-    showFieldError(phoneEl,'Please enter a valid phone (e.g. +1 868 555 0000)');
+  const phoneCc = document.getElementById('mc-phone-cc')?.value || '+1';
+  const phoneCfg = getPhonePrefixConfig(phoneCc);
+  if(phone && !validatePhone(phone, phoneCc)){
+    const example = phoneCfg.localLen === 7 ? '735 1234' : phoneCfg.fmt === 'nanp' ? '(868) 735-1234' : 'local number';
+    showFieldError(phoneEl, 'Enter the local number only (' + phoneCfg.localLen + ' digits, e.g. ' + example + ')');
     return;
   } else if(phoneEl) clearFieldError(phoneEl);
 
@@ -3068,7 +3071,7 @@ async function saveContact(){
     const srcEl = document.getElementById('mc-source');
     if(srcEl) srcEl.value = '';
     const ccEl = document.getElementById('mc-phone-cc');
-    if(ccEl) ccEl.selectedIndex = 0;
+    if(ccEl){ ccEl.selectedIndex = 0; onPhoneCcChange(); }
     // Clear any field-level validation messages
     ['mc-email','mc-phone'].forEach(id=>{
       const el = document.getElementById(id);
@@ -3394,40 +3397,141 @@ function closeDrawer(id){
 }
 
 // ── VALIDATION HELPERS ──────────────────────────────────────────
-function formatPhoneInput(input){
-  // Format as (xxx) xxx-xxxx as user types
-  let v=input.value.replace(/\D/g,'').substring(0,10);
-  if(v.length>=6) v='('+v.substring(0,3)+') '+v.substring(3,6)+'-'+v.substring(6);
-  else if(v.length>=3) v='('+v.substring(0,3)+') '+v.substring(3);
-  input.value=v;
+// ── PHONE NUMBER UTILITIES ────────────────────────────────────────────────────
+// Model: selector holds the FULL international prefix (e.g. +1868 for TT).
+// Local field holds ONLY the remaining subscriber digits (e.g. 7 digits for TT).
+// Stored value: prefix + localDigits, e.g. +18687351234
+
+// Per-prefix configuration: localLen = expected local subscriber digit count
+// fmt = 'nanp' (format as NXX-XXXX) | 'plain' (format as groups of 3-4)
+const PHONE_PREFIX_CONFIG = {
+  '+1':    { localLen: 10, fmt: 'nanp'  }, // CA/US: 10-digit NXX NXX-XXXX
+  '+1868': { localLen:  7, fmt: 'plain' }, // TT: 7-digit XXX-XXXX
+  '+1876': { localLen:  7, fmt: 'plain' }, // JM
+  '+1246': { localLen:  7, fmt: 'plain' }, // BB
+  '+1473': { localLen:  7, fmt: 'plain' }, // GD
+  '+1784': { localLen:  7, fmt: 'plain' }, // VC
+  '+1758': { localLen:  7, fmt: 'plain' }, // LC
+  '+1767': { localLen:  7, fmt: 'plain' }, // DM
+  '+1869': { localLen:  7, fmt: 'plain' }, // KN
+  '+592':  { localLen:  7, fmt: 'plain' }, // GY
+  '+44':   { localLen: 10, fmt: 'plain' }, // UK
+  '+52':   { localLen: 10, fmt: 'plain' }, // MX
+};
+
+function getPhonePrefixConfig(cc){
+  return PHONE_PREFIX_CONFIG[cc] || { localLen: 10, fmt: 'plain' };
 }
 
+// Called when country selector changes — update placeholder
+function onPhoneCcChange(){
+  const sel = document.getElementById('mc-phone-cc');
+  const inp = document.getElementById('mc-phone');
+  if(!sel || !inp) return;
+  const cc  = sel.value;
+  const cfg = getPhonePrefixConfig(cc);
+  // Clear local field and set appropriate placeholder
+  inp.value = '';
+  if(cfg.localLen === 7)       inp.placeholder = 'XXX XXXX';
+  else if(cfg.fmt === 'nanp')  inp.placeholder = '(XXX) XXX-XXXX';
+  else                         inp.placeholder = 'Local number';
+}
+
+// Format the local-number field as the user types
+// Uses the currently selected prefix to determine format and max length
+function formatPhoneLocal(input){
+  const sel = document.getElementById('mc-phone-cc');
+  const cc  = sel ? sel.value : '+1';
+  const cfg = getPhonePrefixConfig(cc);
+  let digits = input.value.replace(/\D/g, '').substring(0, cfg.localLen);
+
+  if(cfg.fmt === 'nanp' && cfg.localLen === 10){
+    // North American: (XXX) XXX-XXXX
+    if(digits.length >= 6)
+      input.value = '(' + digits.substring(0,3) + ') ' + digits.substring(3,6) + '-' + digits.substring(6);
+    else if(digits.length >= 3)
+      input.value = '(' + digits.substring(0,3) + ') ' + digits.substring(3);
+    else
+      input.value = digits;
+  } else if(cfg.localLen === 7){
+    // 7-digit Caribbean: XXX XXXX
+    if(digits.length >= 3)
+      input.value = digits.substring(0,3) + ' ' + digits.substring(3);
+    else
+      input.value = digits;
+  } else {
+    // Generic: groups of 3 or 4
+    input.value = digits.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+  }
+}
+
+// Legacy alias — kept so any existing callers don't break
+function formatPhoneInput(input){ formatPhoneLocal(input); }
+
+// Construct the full international phone number for storage
+// Prefix (from selector) + local digits only — no duplication
 function getFullPhone(){
-  const cc = document.getElementById('mc-phone-cc')?.value||'+1';
-  let raw = (document.getElementById('mc-phone')?.value||'').trim();
-  let num = raw.replace(/\D/g,'');
-  if(!num) return null;
-  const ccDigits = cc.replace(/\D/g,'');
-  if(num.startsWith(ccDigits)) return '+'+num;
-  // Accept a 10-digit NANP number when a Caribbean +1xxx selector is chosen.
-  const areaCode=ccDigits.startsWith('1')?ccDigits.substring(1):'';
-  if(areaCode && num.length===10 && num.startsWith(areaCode)) return '+'+ccDigits+num.substring(3);
-  return cc+num;
+  const sel = document.getElementById('mc-phone-cc');
+  const inp = document.getElementById('mc-phone');
+  if(!sel || !inp) return null;
+  const cc     = sel.value || '+1';
+  const local  = inp.value.replace(/\D/g, '').trim();
+  if(!local) return null;
+  // Construct: cc already contains the full prefix (e.g. +1868)
+  // Just concatenate — no area-code deduplication needed
+  return cc + local;
+}
+
+// Parse a stored full international number back into { cc, local }
+// Used when loading an existing contact into the Add/Edit form
+function parseStoredPhone(stored){
+  if(!stored) return { cc: '+1', local: '' };
+  const digits = stored.replace(/[^0-9+]/g, '');
+  // Try each known prefix, longest first (so +1868 matches before +1)
+  const prefixes = Object.keys(PHONE_PREFIX_CONFIG)
+    .sort((a, b) => b.length - a.length);
+  for(const prefix of prefixes){
+    const prefixDigits = prefix; // e.g. "+1868"
+    if(digits.startsWith(prefixDigits)){
+      return { cc: prefix, local: digits.slice(prefixDigits.length) };
+    }
+    // Also try without the leading + (e.g. stored as "18687351234")
+    const prefixNoPlus = prefixDigits.replace('+','');
+    if(digits.replace('+','').startsWith(prefixNoPlus)){
+      return { cc: prefix, local: digits.replace('+','').slice(prefixNoPlus.length) };
+    }
+  }
+  // Unknown prefix — return as-is in local field with default CC
+  return { cc: '+1', local: digits.replace(/^\+/,'') };
 }
 
 function formatPhoneDisplay(phone){
-  const raw=String(phone||'').trim();
-  const digits=raw.replace(/\D/g,'');
-  const duplicateNanp=digits.match(/^1(\d{3})\1(\d{7})$/);
-  return duplicateNanp?'+'+digits.slice(0,4)+digits.slice(7):raw;
+  if(!phone) return '';
+  const raw    = String(phone).trim();
+  const digits = raw.replace(/\D/g, '');
+  // Detect and fix legacy duplicate-area-code storage (e.g. +1868868XXXXXXX)
+  const dupNanp = digits.match(/^1(\d{3})\1(\d{7})$/);
+  if(dupNanp) return '+' + digits.slice(0,4) + digits.slice(7);
+  return raw;
 }
 
 function validateEmail(email){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
-function validatePhone(phone){
+function validatePhone(phone, cc){
+  // Validate the LOCAL subscriber portion (not the full number)
   const cleaned = phone.replace(/[\s\-\(\)\.]/g,'');
-  return /^\+?[0-9]{7,15}$/.test(cleaned);
+  if(!cleaned) return true; // empty is OK (optional field)
+  const digits = cleaned.replace(/\D/g,'');
+  if(!digits) return false;
+  // If a country code is provided, validate against expected local length
+  if(cc){
+    const cfg = getPhonePrefixConfig(cc);
+    // Allow ±1 digit tolerance for flexibility
+    return digits.length >= cfg.localLen - 1 && digits.length <= cfg.localLen + 1;
+  }
+  // Fallback: accept 7–15 digits
+  return digits.length >= 7 && digits.length <= 15;
 }
 function validateDate(dateStr){
   if(!dateStr) return true; // optional
@@ -3939,7 +4043,7 @@ function editContact(id){
   document.getElementById('ec-first').value = nameParts[0]||'';
   document.getElementById('ec-last').value = nameParts.slice(1).join(' ')||'';
   document.getElementById('ec-email').value = c.email||'';
-  document.getElementById('ec-phone').value = c.phone||c.whatsapp||'';
+  document.getElementById('ec-phone').value = formatPhoneDisplay(c.phone||c.whatsapp||'');
   document.getElementById('ec-biz').value = c.business_name||'';
   document.getElementById('ec-location').value = c.island||'';
   document.getElementById('ec-notes').value = c.notes||'';
