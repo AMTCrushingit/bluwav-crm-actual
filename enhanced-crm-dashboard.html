@@ -415,30 +415,30 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .view.active{display:flex;}
 
 /* ══ DASHBOARD DRAG & DROP ══ */
-.dash-dragging{
+/* Wrapper divs that contain each logical dashboard section */
+.dnd-section-wrapper{
+  /* display:block by default so wrappers stack normally in the flex column */
+}
+.dnd-section-wrapper.dash-dragging{
   opacity:0.45;
   outline:2px dashed var(--cyan);
-  outline-offset:3px;
+  outline-offset:4px;
   border-radius:var(--radius-lg);
 }
-.dash-drop-target{
+.dnd-section-wrapper.dash-drop-target{
   outline:2px solid var(--cyan);
-  outline-offset:3px;
+  outline-offset:4px;
   border-radius:var(--radius-lg);
-  background:var(--cyan-glow)!important;
-  transition:background 0.15s;
+  background:var(--cyan-glow);
 }
 .dash-drag-handle{
   cursor:grab;
+  pointer-events:auto;
 }
 .dash-drag-handle:active{
   cursor:grabbing;
 }
-/* Subtle hover state on panel headers to hint draggability */
-.panel-hd:has(.dash-drag-handle):hover .dash-drag-handle{
-  color:var(--text3)!important;
-}
-/* Search hover state for keyboard navigation */
+/* Search result keyboard-navigation hover */
 [data-search-idx].search-hover{
   background:var(--navy-light)!important;
 }
@@ -686,6 +686,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <span class="team-switcher-label">Viewing:</span>
 </div>
 </div>
+<!-- Dashboard layout reset control -->
+<div id="dashLayoutResetBar" style="display:flex;justify-content:flex-end;margin-bottom:-8px;"><button onclick="if(typeof resetDashboardLayout==='function')resetDashboardLayout()" style="background:none;border:none;color:var(--text3);font-size:0.68rem;cursor:pointer;padding:2px 4px;font-family:var(--font-body);opacity:0.45;transition:opacity 0.15s;" title="Reset dashboard to default layout" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.45'">&#x21BA; Reset layout</button></div>
 <!-- Stats -->
 <div class="stats-grid">
 <div class="stat c" onclick="showView('contacts')" style="cursor:pointer;" title="View all customers"><div class="stat-hd"><span class="stat-lbl">Total Customers</span><span>👥</span></div><div class="stat-val" id="metricCustomers">—</div><div class="stat-chg up" id="contactTrend">Click to view →</div></div>
@@ -3948,28 +3950,78 @@ function editContact(id){
 }
 
 async function saveEditContact(){
-  const id = document.getElementById('ec-id').value;
+  const id    = document.getElementById('ec-id').value;
   const first = document.getElementById('ec-first').value.trim();
-  const last = document.getElementById('ec-last').value.trim();
+  const last  = document.getElementById('ec-last').value.trim();
   const email = document.getElementById('ec-email').value.trim();
   const errEl = document.getElementById('editContactError');
+
   if(!first||!email){errEl.textContent='First name and email are required.';errEl.style.display='block';return;}
+
+  // Prevent duplicate updates
+  const saveBtn = document.querySelector('#modal-editContact .btn-primary');
+  if(saveBtn && saveBtn.disabled) return;
+  if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='Saving…'; }
+
   const updates = {
-    full_name: (first+' '+last).trim(),
-    email: email,
-    phone: document.getElementById('ec-phone').value.trim()||null,
+    full_name:     (first+' '+last).trim(),
+    email:         email,
+    phone:         document.getElementById('ec-phone').value.trim()||null,
     business_name: document.getElementById('ec-biz').value.trim()||null,
-    island: document.getElementById('ec-location').value.trim()||null,
-    notes: document.getElementById('ec-notes').value.trim()||null,
-    status: document.getElementById('ec-status').value||'Lead'
+    island:        document.getElementById('ec-location').value.trim()||null,
+    notes:         document.getElementById('ec-notes').value.trim()||null,
+    status:        document.getElementById('ec-status').value||'Lead'
   };
-  const {error} = await db.from('contacts').update(updates).eq('id',id);
-  if(error){errEl.textContent='Error: '+error.message;errEl.style.display='block';return;}
-  showToast('Contact updated ✓','success');
-  closeModal('editContact');
-  await loadData();
-  filteredCustomers=allCustomers.slice();
-  sortCustomers();
+
+  try{
+    // Request the updated row back so we can patch local state immediately
+    const { data: updatedRows, error } = await db
+      .from('contacts').update(updates).eq('id', id).select();
+
+    if(error){
+      errEl.textContent='Error: '+error.message;
+      errEl.style.display='block';
+      return;
+    }
+
+    // Immediately patch local in-memory arrays so UI reflects change even
+    // if loadData() is blocked by the _loadDataInFlight guard
+    const confirmed = (updatedRows && updatedRows[0]) ? updatedRows[0] : null;
+    const existing  = allCustomers.find(c=>c.id===id) || {};
+    const patched   = Object.assign({}, existing, updates,
+      confirmed ? {
+        full_name:     confirmed.full_name,
+        email:         confirmed.email,
+        phone:         confirmed.phone,
+        business_name: confirmed.business_name,
+        island:        confirmed.island,
+        notes:         confirmed.notes,
+        status:        confirmed.status,
+      } : {}
+    );
+
+    const idx  = allCustomers.findIndex(c=>c.id===id);
+    if(idx  > -1) allCustomers[idx]  = patched;
+    const fidx = filteredCustomers.findIndex(c=>c.id===id);
+    if(fidx > -1) filteredCustomers[fidx] = patched;
+
+    // Re-render affected views immediately
+    renderCustomersTable();
+    renderRecentCustomers();
+    if(typeof renderPipeline === 'function') renderPipeline();
+
+    showToast('Contact updated ✓', 'success');
+    closeModal('editContact');
+
+    // Full reload — reset guard so it is not skipped
+    _loadDataInFlight = false;
+    await loadData();
+    filteredCustomers = allCustomers.slice();
+    sortCustomers();
+
+  } finally {
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='Save Changes'; }
+  }
 }
 
 // ── DELETE CONTACT ────────────────────────────────────────────────────────────
@@ -4030,45 +4082,86 @@ function openEditDeal(dealId){
 
 let _editDealUpdatedAt = null;
 async function updateDeal(){
-  const id = document.getElementById('ed-id').value;
-  const name = document.getElementById('ed-name').value.trim();
+  const id    = document.getElementById('ed-id').value;
+  const name  = document.getElementById('ed-name').value.trim();
   const errEl = document.getElementById('editDealError');
+
   if(!name){errEl.textContent='Opportunity name is required.';errEl.style.display='block';return;}
+
   const saveBtn = document.querySelector('#modal-editDeal .btn-primary');
-  if(saveBtn&&saveBtn.disabled) return;
-  if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='Saving...';}
-  const val = parseFloat(document.getElementById('ed-value').value)||0;
-  const stage = document.getElementById('ed-stage').value||'lead';
+  if(saveBtn && saveBtn.disabled) return;
+  if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='Saving…'; }
+
+  const val       = parseFloat(document.getElementById('ed-value').value)||0;
+  const stage     = document.getElementById('ed-stage').value||'lead';
   const contactId = document.getElementById('ed-contact').value||null;
-  const notes = document.getElementById('ed-notes').value.trim();
-  const updates = {title:name, deal_name:name, value:val, deal_value:val, stage:stage};
-  if(contactId) updates.contact_id = contactId;
-  if(notes) updates.notes = notes;
+  const notes     = document.getElementById('ed-notes').value.trim();
   const closeDate = document.getElementById('ed-close-date')?.value||null;
-  if(closeDate) updates.close_date = closeDate;
-  const probability = document.getElementById('ed-probability')?.value;
-  if(probability) updates.probability = parseInt(probability);
-  const reason = document.getElementById('ed-reason')?.value||null;
-  updates.won_lost_reason = reason; // always save, even null (allows clearing)
+  const probRaw   = document.getElementById('ed-probability')?.value;
+  const reason    = document.getElementById('ed-reason')?.value||null;
+
+  const updates = { title:name, deal_name:name, value:val, deal_value:val,
+                    stage:stage, won_lost_reason:reason };
+  if(contactId)  updates.contact_id  = contactId;
+  if(notes)      updates.notes       = notes;
+  if(closeDate)  updates.close_date  = closeDate;
+  if(probRaw)    updates.probability = parseInt(probRaw);
+
   try{
-    let q = db.from('deals').update(updates).eq('id',id);
-    if(_editDealUpdatedAt) q = q.eq('updated_at',_editDealUpdatedAt);
-    const {data,error} = await q.select();
-    if(error){errEl.textContent='Error: '+error.message;errEl.style.display='block';return;}
-    if(!data||data.length===0){
-      errEl.textContent=_editDealUpdatedAt
+    let q = db.from('deals').update(updates).eq('id', id);
+    if(_editDealUpdatedAt) q = q.eq('updated_at', _editDealUpdatedAt);
+    const { data, error } = await q.select();
+
+    if(error){
+      errEl.textContent='Error: '+error.message;
+      errEl.style.display='block';
+      return;
+    }
+
+    if(!data || data.length === 0){
+      errEl.textContent = _editDealUpdatedAt
         ? '⚠️ This deal was modified by another team member. Please close and reopen to see the latest version.'
         : '⚠️ This deal no longer exists — it may have been deleted.';
       errEl.style.display='block';
+      _loadDataInFlight = false;
       await loadData();
       return;
     }
-    showToast('Opportunity updated ✓','success');
-    _editDealUpdatedAt=null;
+
+    // Immediately patch local in-memory array so UI reflects change even
+    // if loadData() is blocked by the _loadDataInFlight guard
+    const confirmed    = data[0];
+    const existing     = allOpportunities.find(d=>d.id===id) || {};
+    const contactName  = (allCustomers.find(c=>c.id===(contactId||confirmed.contact_id))||{}).full_name || existing.contact_name || null;
+    const patched      = Object.assign({}, existing, updates, {
+      deal_name:       confirmed.deal_name    || confirmed.title || name,
+      deal_value:      confirmed.deal_value   != null ? confirmed.deal_value : val,
+      stage:           confirmed.stage        || stage,
+      contact_id:      confirmed.contact_id   || contactId,
+      contact_name:    contactName,
+      close_date:      confirmed.close_date   != null ? confirmed.close_date : closeDate,
+      probability:     confirmed.probability  != null ? confirmed.probability : (probRaw ? parseInt(probRaw) : null),
+      won_lost_reason: confirmed.won_lost_reason != null ? confirmed.won_lost_reason : reason,
+      notes:           confirmed.notes        != null ? confirmed.notes : notes,
+    });
+
+    const idx = allOpportunities.findIndex(d=>d.id===id);
+    if(idx > -1) allOpportunities[idx] = patched;
+
+    // Re-render pipeline and list views immediately
+    if(typeof renderPipeline === 'function') renderPipeline();
+    if(typeof renderOpportunitiesList === 'function') renderOpportunitiesList();
+
+    showToast('Opportunity updated ✓', 'success');
+    _editDealUpdatedAt = null;
     closeModal('editDeal');
+
+    // Full reload — reset guard so it is not skipped
+    _loadDataInFlight = false;
     await loadData();
+
   } finally {
-    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='Update Opportunity';}
+    if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent='Update Opportunity'; }
   }
 }
 
@@ -5675,226 +5768,255 @@ globalSearchFn = function(q){
 
 (function initDashboardDnD(){
 
-  const STORAGE_KEY = 'bw_dash_layout';
-  const DRAG_HANDLE_CLASS = 'dash-drag-handle';
+  // ── Constants ────────────────────────────────────────────────────────────────
+  const STORAGE_KEY    = 'bw_dash_layout';
+  const LAYOUT_VERSION = 2; // bump when default section set changes
+  const HANDLE_CLASS   = 'dash-drag-handle';
 
-  // The sections we allow to be reordered — identified by their immediate
-  // wrapper element IDs or stable selectors within #view-dashboard.
-  // We wrap each top-level child of #view-dashboard that is a panel/grid.
-  function getDashSections(){
+  // ── Canonical section order ──────────────────────────────────────────────────
+  // These wrapper IDs are stable identifiers for each logical dashboard section.
+  const SECTION_DEFS = [
+    { id: 'dnd-kpi',      label: 'KPI Cards'     },
+    { id: 'dnd-qa',       label: 'Quick Actions'  },
+    { id: 'dnd-pipeline', label: 'Sales Pipeline' },
+    { id: 'dnd-bottom',   label: 'Pipeline Trend' },
+  ];
+  const DEFAULT_ORDER = SECTION_DEFS.map(s => s.id);
+
+  // ── Wrap original sections in stable containers (idempotent) ─────────────────
+  // Each logical section gets a wrapper div. The wrapper is the drag target.
+  // The inner grid/panel elements are NEVER touched, so CSS grid layout is
+  // preserved exactly — no grid items are added or removed.
+  function wrapSections(){
     const view = document.getElementById('view-dashboard');
-    if(!view) return [];
-    // Return direct children that are meaningful layout blocks
-    return Array.from(view.children).filter(el=>{
-      // Skip the team switcher (it's a control, not a content section)
-      if(el.id === 'teamSwitcher') return false;
-      return true;
+    if(!view) return;
+    if(document.getElementById('dnd-kpi')) return; // already wrapped
+
+    const statsGrid  = view.querySelector(':scope > .stats-grid');
+    const qaGrid     = view.querySelector(':scope > .qa-grid');
+    const twoCol     = view.querySelector(':scope > .two-col');
+    const bottomGrid = view.querySelector(':scope > .bottom-grid');
+
+    [
+      ['dnd-kpi',      statsGrid ],
+      ['dnd-qa',       qaGrid    ],
+      ['dnd-pipeline', twoCol    ],
+      ['dnd-bottom',   bottomGrid],
+    ].forEach(([wrapId, original]) => {
+      if(!original) return;
+      const wrapper = document.createElement('div');
+      wrapper.id = wrapId;
+      wrapper.className = 'dnd-section-wrapper';
+      original.parentNode.insertBefore(wrapper, original);
+      wrapper.appendChild(original);
     });
   }
 
-  function saveDashLayout(){
-    const sections = getDashSections();
-    const order = sections.map(el => el.dataset.dashId || el.id || el.className.split(' ')[0]);
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(order)); }catch(e){}
+  // ── Get wrappers in current DOM order ────────────────────────────────────────
+  function getWrappers(){
+    return SECTION_DEFS.map(s => document.getElementById(s.id)).filter(Boolean);
   }
 
-  function loadDashLayout(){
+  // ── Persist layout ───────────────────────────────────────────────────────────
+  function saveLayout(){
+    const view = document.getElementById('view-dashboard');
+    if(!view) return;
+    const order = Array.from(view.querySelectorAll(':scope > .dnd-section-wrapper'))
+      .map(el => el.id)
+      .filter(id => DEFAULT_ORDER.includes(id));
     try{
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-      if(!saved || !Array.isArray(saved)) return;
-      const view = document.getElementById('view-dashboard');
-      if(!view) return;
-      const sections = getDashSections();
-      if(sections.length < 2) return;
-
-      // Build a map of dashId → element
-      const map = {};
-      sections.forEach(el=>{
-        const id = el.dataset.dashId;
-        if(id) map[id] = el;
-      });
-
-      // Re-insert in saved order (skip unknown ids)
-      let insertRef = null; // we'll insert before teamSwitcher's next sibling
-      // Find the first draggable section's position
-      const firstSection = sections[0];
-      saved.forEach(id=>{
-        const el = map[id];
-        if(el && el.parentNode === view){
-          view.insertBefore(el, insertRef);
-          insertRef = el.nextSibling;
-        }
-      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: LAYOUT_VERSION, order }));
     }catch(e){}
   }
 
-  function assignDashIds(){
-    const sections = getDashSections();
-    sections.forEach((el, i)=>{
-      if(!el.dataset.dashId){
-        // Generate a stable id from content fingerprint
-        const fp = (el.id || el.querySelector('[id]')?.id || el.className || String(i));
-        el.dataset.dashId = 'ds_' + fp.replace(/[^a-zA-Z0-9_]/g,'_').slice(0,32) + '_' + i;
+  // ── Restore layout from localStorage ────────────────────────────────────────
+  function loadLayout(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const saved = JSON.parse(raw);
+
+      // Version check — discard incompatible layouts
+      if(!saved || saved.v !== LAYOUT_VERSION){
+        localStorage.removeItem(STORAGE_KEY);
+        return;
       }
-    });
-  }
+      const order = saved.order;
+      if(!Array.isArray(order)) return;
 
-  function addDragHandles(){
-    const sections = getDashSections();
-    sections.forEach(el=>{
-      // Don't add a second handle
-      if(el.querySelector('.'+DRAG_HANDLE_CLASS)) return;
-
-      // Find the panel header if it exists, otherwise use the element itself
-      const hd = el.querySelector('.panel-hd') || el.querySelector('.stats-grid') ? null : el;
-
-      // For panel elements: inject handle into panel-hd
-      const panelHd = el.querySelector('.panel-hd');
-      if(panelHd){
-        const handle = document.createElement('span');
-        handle.className = DRAG_HANDLE_CLASS;
-        handle.title = 'Drag to reorder';
-        handle.innerHTML = '⠿';
-        handle.style.cssText = [
-          'cursor:grab',
-          'color:var(--navy-border)',
-          'font-size:1.1rem',
-          'line-height:1',
-          'padding:0 6px 0 0',
-          'flex-shrink:0',
-          'transition:color 0.15s',
-          'user-select:none',
-          '-webkit-user-select:none',
-          'order:-1',
-        ].join(';');
-        handle.addEventListener('mouseenter',()=>handle.style.color='var(--text3)');
-        handle.addEventListener('mouseleave',()=>handle.style.color='var(--navy-border)');
-        panelHd.style.display = 'flex';
-        panelHd.insertBefore(handle, panelHd.firstChild);
-      } else {
-        // For non-panel sections (stats-grid, qa-grid): wrap in a thin header bar
-        const bar = document.createElement('div');
-        bar.className = DRAG_HANDLE_CLASS + ' dash-section-bar';
-        bar.title = 'Drag to reorder this section';
-        bar.style.cssText = [
-          'display:flex',
-          'align-items:center',
-          'justify-content:flex-end',
-          'height:18px',
-          'margin-bottom:4px',
-          'cursor:grab',
-          'opacity:0',
-          'transition:opacity 0.2s',
-        ].join(';');
-        bar.innerHTML = '<span style="font-size:0.65rem;color:var(--text3);font-weight:600;letter-spacing:0.05em;user-select:none;">⠿ drag to reorder</span>';
-        el.insertBefore(bar, el.firstChild);
-        el.addEventListener('mouseenter',()=>bar.style.opacity='1');
-        el.addEventListener('mouseleave',()=>bar.style.opacity='0');
+      // Validate: saved order must contain exactly the same IDs as DEFAULT_ORDER
+      const valid = DEFAULT_ORDER.every(id => order.includes(id)) &&
+                    order.every(id => DEFAULT_ORDER.includes(id)) &&
+                    order.length === DEFAULT_ORDER.length;
+      if(!valid){
+        localStorage.removeItem(STORAGE_KEY);
+        return;
       }
-    });
+
+      const view = document.getElementById('view-dashboard');
+      if(!view) return;
+
+      const switcher = document.getElementById('teamSwitcher');
+      const resetBar = document.getElementById('dashLayoutResetBar');
+      // Anchor: insert wrappers after the last non-wrapper fixed element
+      let anchor = null;
+      if(resetBar && resetBar.nextSibling) anchor = resetBar.nextSibling;
+      else if(switcher && switcher.nextSibling) anchor = switcher.nextSibling;
+
+      order.forEach(id => {
+        const el = document.getElementById(id);
+        if(el && el.parentNode === view){
+          view.insertBefore(el, anchor);
+          anchor = el.nextSibling;
+        }
+      });
+    }catch(e){
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+    }
   }
 
-  let _dragSrc = null;
-  let _dragOver = null;
-
-  function attachDnDListeners(){
-    const sections = getDashSections();
-    sections.forEach(el=>{
-      // Remove old listeners by replacing (safe — no inline handlers on these)
-      el.setAttribute('draggable','false'); // default off
-
-      const handle = el.querySelector('.'+DRAG_HANDLE_CLASS);
-      if(!handle) return;
-
-      // Enable dragging only when mousedown is on the handle
-      handle.addEventListener('mousedown', ()=>{
-        el.setAttribute('draggable','true');
-      });
-      // Disable after drag ends or mouseup anywhere
-      el.addEventListener('dragend', ()=>{
-        el.setAttribute('draggable','false');
-        el.classList.remove('dash-dragging');
-        document.querySelectorAll('.dash-drop-target').forEach(x=>x.classList.remove('dash-drop-target'));
-        saveDashLayout();
-        _dragSrc = null;
-        _dragOver = null;
-      });
-      document.addEventListener('mouseup', ()=>{
-        el.setAttribute('draggable','false');
-      }, {once:false});
-
-      el.addEventListener('dragstart', e=>{
-        if(el.getAttribute('draggable') !== 'true') { e.preventDefault(); return; }
-        _dragSrc = el;
-        el.classList.add('dash-dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', el.dataset.dashId||'');
-      });
-
-      el.addEventListener('dragover', e=>{
-        if(!_dragSrc || _dragSrc === el) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        if(_dragOver !== el){
-          document.querySelectorAll('.dash-drop-target').forEach(x=>x.classList.remove('dash-drop-target'));
-          _dragOver = el;
-          el.classList.add('dash-drop-target');
-        }
-      });
-
-      el.addEventListener('dragleave', e=>{
-        if(!el.contains(e.relatedTarget)){
-          el.classList.remove('dash-drop-target');
-          if(_dragOver === el) _dragOver = null;
-        }
-      });
-
-      el.addEventListener('drop', e=>{
-        e.preventDefault();
-        e.stopPropagation();
-        if(!_dragSrc || _dragSrc === el) return;
-        el.classList.remove('dash-drop-target');
-        const view = document.getElementById('view-dashboard');
-        if(!view) return;
-
-        // Determine relative position and insert
-        const srcIdx = Array.from(view.children).indexOf(_dragSrc);
-        const tgtIdx = Array.from(view.children).indexOf(el);
-        if(srcIdx < tgtIdx){
-          view.insertBefore(_dragSrc, el.nextSibling);
-        } else {
-          view.insertBefore(_dragSrc, el);
-        }
-        saveDashLayout();
-      });
-    });
-  }
-
-  function initDnD(){
+  // ── Reset to default order ───────────────────────────────────────────────────
+  function resetLayout(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
     const view = document.getElementById('view-dashboard');
     if(!view) return;
-    assignDashIds();
-    loadDashLayout();
-    addDragHandles();
-    attachDnDListeners();
+    const resetBar = document.getElementById('dashLayoutResetBar');
+    const switcher = document.getElementById('teamSwitcher');
+    let anchor = null;
+    if(resetBar && resetBar.nextSibling) anchor = resetBar.nextSibling;
+    else if(switcher && switcher.nextSibling) anchor = switcher.nextSibling;
+    DEFAULT_ORDER.forEach(id => {
+      const el = document.getElementById(id);
+      if(el && el.parentNode === view){
+        view.insertBefore(el, anchor);
+        anchor = el.nextSibling;
+      }
+    });
+    showToast('Dashboard layout reset \u2713', 'success');
+  }
+  window.resetDashboardLayout = resetLayout;
+
+  // ── Add drag handles ─────────────────────────────────────────────────────────
+  // Handles are injected as the FIRST CHILD of each wrapper div — they sit
+  // ABOVE the inner grid/panel, never inside it.
+  function addHandles(){
+    getWrappers().forEach(wrapper => {
+      if(wrapper.querySelector('.' + HANDLE_CLASS)) return;
+      const def   = SECTION_DEFS.find(s => s.id === wrapper.id);
+      const label = def ? def.label : 'Section';
+      const bar   = document.createElement('div');
+      bar.className = HANDLE_CLASS;
+      bar.setAttribute('data-handle-for', wrapper.id);
+      bar.title = 'Drag to reorder \u2014 ' + label;
+      bar.style.cssText = [
+        'display:flex','align-items:center','justify-content:flex-end','gap:6px',
+        'height:20px','margin-bottom:4px','cursor:grab','opacity:0',
+        'transition:opacity 0.18s','user-select:none','-webkit-user-select:none',
+      ].join(';');
+      bar.innerHTML = '<span style="font-size:0.62rem;color:var(--text3);font-weight:600;letter-spacing:0.04em;">\u283f ' + label + '</span>';
+      wrapper.insertBefore(bar, wrapper.firstChild);
+      wrapper.addEventListener('mouseenter', () => { bar.style.opacity = '1'; });
+      wrapper.addEventListener('mouseleave', () => { bar.style.opacity = '0'; });
+    });
   }
 
-  // Run after DOM is ready and data has loaded
+  // ── Drag & drop listeners ────────────────────────────────────────────────────
+  let _src  = null;
+  let _over = null;
+
+  function attachListeners(){
+    getWrappers().forEach(wrapper => {
+      wrapper.setAttribute('draggable', 'false');
+      const handle = wrapper.querySelector('.' + HANDLE_CLASS);
+      if(!handle) return;
+
+      handle.addEventListener('mousedown', e => {
+        wrapper.setAttribute('draggable', 'true');
+        e.stopPropagation();
+      });
+      handle.addEventListener('mouseup', () => {
+        wrapper.setAttribute('draggable', 'false');
+      });
+
+      wrapper.addEventListener('dragstart', e => {
+        if(wrapper.getAttribute('draggable') !== 'true'){ e.preventDefault(); return; }
+        _src = wrapper;
+        wrapper.classList.add('dash-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', wrapper.id);
+      });
+
+      wrapper.addEventListener('dragend', () => {
+        wrapper.setAttribute('draggable', 'false');
+        wrapper.classList.remove('dash-dragging');
+        document.querySelectorAll('.dash-drop-target')
+          .forEach(x => x.classList.remove('dash-drop-target'));
+        _src  = null;
+        _over = null;
+        // saveLayout() is called in 'drop' only — not on cancelled drags
+      });
+
+      wrapper.addEventListener('dragover', e => {
+        if(!_src || _src === wrapper) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if(_over !== wrapper){
+          document.querySelectorAll('.dash-drop-target')
+            .forEach(x => x.classList.remove('dash-drop-target'));
+          _over = wrapper;
+          wrapper.classList.add('dash-drop-target');
+        }
+      });
+
+      wrapper.addEventListener('dragleave', e => {
+        if(!wrapper.contains(e.relatedTarget)){
+          wrapper.classList.remove('dash-drop-target');
+          if(_over === wrapper) _over = null;
+        }
+      });
+
+      wrapper.addEventListener('drop', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if(!_src || _src === wrapper) return;
+        wrapper.classList.remove('dash-drop-target');
+        const view = document.getElementById('view-dashboard');
+        if(!view) return;
+        const children = Array.from(view.children);
+        const srcIdx   = children.indexOf(_src);
+        const tgtIdx   = children.indexOf(wrapper);
+        if(srcIdx < tgtIdx){
+          view.insertBefore(_src, wrapper.nextSibling);
+        } else {
+          view.insertBefore(_src, wrapper);
+        }
+        saveLayout(); // only on completed valid drop
+      });
+    });
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  function init(){
+    const view = document.getElementById('view-dashboard');
+    if(!view) return;
+    wrapSections();
+    loadLayout();
+    addHandles();
+    attachListeners();
+  }
+
   if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', ()=>setTimeout(initDnD, 800));
+    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 600));
   } else {
-    setTimeout(initDnD, 800);
+    setTimeout(init, 600);
   }
 
-  // Re-init handles after view switches (in case DOM was modified)
+  // Re-init when returning to dashboard view
   const _origShowViewDnD = showView;
   showView = function(name){
     _origShowViewDnD(name);
     if(name === 'dashboard'){
-      setTimeout(()=>{
-        addDragHandles();
-        attachDnDListeners();
-      }, 200);
+      setTimeout(() => { addHandles(); attachListeners(); }, 150);
     }
   };
 
