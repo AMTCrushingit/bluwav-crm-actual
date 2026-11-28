@@ -1328,6 +1328,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-hd"><h3>👥 Add New Contact</h3><button type="button" class="modal-close" onclick="closeModal('addContact')">✕</button></div>
 <div class="modal-body">
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="mc-first" placeholder="First name" autocomplete="given-name"/></div><div class="fg"><label class="fl">Last Name <span class="req">*</span></label><input class="fi" id="mc-last" placeholder="Last name" autocomplete="family-name"/></div></div>
+<div class="fg"><label class="fl">Job Title / Role</label><input class="fi" id="mc-jobtitle" placeholder="e.g. CEO, Sales Manager" autocomplete="organization-title"/></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="mc-email" placeholder="email@company.com" type="email" autocomplete="email"/></div>
 <div class="fg"><label class="fl">Phone / WhatsApp</label><div style="font-size:0.68rem;color:var(--text3);margin-bottom:4px;">Select the country prefix, then enter the local number only (no country code).</div>
 <div style="display:flex;gap:6px;">
@@ -1342,6 +1343,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <option value="+1758" data-local-len="7" data-fmt="plain">🇱🇨 +1-758 LC</option>
 <option value="+1767" data-local-len="7" data-fmt="plain">🇩🇲 +1-767 DM</option>
 <option value="+1869" data-local-len="7" data-fmt="plain">🇰🇳 +1-869 KN</option>
+<option value="+1242" data-local-len="7" data-fmt="plain">🇧🇸 +1-242 BS</option>
 <option value="+592" data-local-len="7" data-fmt="plain">🇬🇾 +592 GY</option>
 <option value="+44" data-local-len="10" data-fmt="plain">🇬🇧 +44 UK</option>
 <option value="+52" data-local-len="10" data-fmt="plain">🇲🇽 +52 MX</option>
@@ -1374,6 +1376,66 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </select>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="mc-notes" placeholder="Any notes about this contact" rows="3"></textarea></div>
+</div>
+<!-- Contact Person 2 -->
+<div id="mc-person-2" style="display:none;border-top:1px solid var(--navy-border);padding-top:14px;margin-top:4px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+<div style="font-size:0.75rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;">Contact 2</div>
+<button type="button" onclick="removePerson(2)" style="background:none;border:none;color:var(--error);font-size:0.75rem;cursor:pointer;padding:0;font-family:var(--font-body);">✕ Remove</button>
+</div>
+<div class="fg-row"><div class="fg"><label class="fl">First Name</label><input class="fi" id="mc-p2-first" placeholder="First name" autocomplete="off"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="mc-p2-last" placeholder="Last name" autocomplete="off"/></div></div>
+<div class="fg"><label class="fl">Job Title / Role</label><input class="fi" id="mc-p2-jobtitle" placeholder="e.g. Operations Manager" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Email</label><input class="fi" id="mc-p2-email" placeholder="email@company.com" type="email" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Phone / WhatsApp</label>
+<div style="display:flex;gap:6px;">
+<select class="fs" id="mc-p2-phone-cc" onchange="onPersonPhoneCcChange(2)" style="width:130px;flex-shrink:0;"><option value="+1" data-local-len="10" data-fmt="nanp">🇨🇦 +1 CA</option>
+<option value="+1" data-local-len="10" data-fmt="nanp">🇺🇸 +1 US</option>
+<option value="+1868" data-local-len="7" data-fmt="plain">🇹🇹 +1-868 TT</option>
+<option value="+1876" data-local-len="7" data-fmt="plain">🇯🇲 +1-876 JM</option>
+<option value="+1246" data-local-len="7" data-fmt="plain">🇧🇧 +1-246 BB</option>
+<option value="+1473" data-local-len="7" data-fmt="plain">🇬🇩 +1-473 GD</option>
+<option value="+1784" data-local-len="7" data-fmt="plain">🇻🇨 +1-784 VC</option>
+<option value="+1758" data-local-len="7" data-fmt="plain">🇱🇨 +1-758 LC</option>
+<option value="+1767" data-local-len="7" data-fmt="plain">🇩🇲 +1-767 DM</option>
+<option value="+1869" data-local-len="7" data-fmt="plain">🇰🇳 +1-869 KN</option>
+<option value="+1242" data-local-len="7" data-fmt="plain">🇧🇸 +1-242 BS</option>
+<option value="+592" data-local-len="7" data-fmt="plain">🇬🇾 +592 GY</option>
+<option value="+44" data-local-len="10" data-fmt="plain">🇬🇧 +44 UK</option>
+<option value="+52" data-local-len="10" data-fmt="plain">🇲🇽 +52 MX</option></select>
+<input class="fi" id="mc-p2-phone" oninput="formatPersonPhoneLocal(2,this)" placeholder="XXX XXXX" style="flex:1;" type="tel" autocomplete="off"/>
+</div></div>
+</div>
+<!-- Contact Person 3 -->
+<div id="mc-person-3" style="display:none;border-top:1px solid var(--navy-border);padding-top:14px;margin-top:4px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+<div style="font-size:0.75rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;">Contact 3</div>
+<button type="button" onclick="removePerson(3)" style="background:none;border:none;color:var(--error);font-size:0.75rem;cursor:pointer;padding:0;font-family:var(--font-body);">✕ Remove</button>
+</div>
+<div class="fg-row"><div class="fg"><label class="fl">First Name</label><input class="fi" id="mc-p3-first" placeholder="First name" autocomplete="off"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="mc-p3-last" placeholder="Last name" autocomplete="off"/></div></div>
+<div class="fg"><label class="fl">Job Title / Role</label><input class="fi" id="mc-p3-jobtitle" placeholder="e.g. Operations Manager" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Email</label><input class="fi" id="mc-p3-email" placeholder="email@company.com" type="email" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Phone / WhatsApp</label>
+<div style="display:flex;gap:6px;">
+<select class="fs" id="mc-p3-phone-cc" onchange="onPersonPhoneCcChange(3)" style="width:130px;flex-shrink:0;"><option value="+1" data-local-len="10" data-fmt="nanp">🇨🇦 +1 CA</option>
+<option value="+1" data-local-len="10" data-fmt="nanp">🇺🇸 +1 US</option>
+<option value="+1868" data-local-len="7" data-fmt="plain">🇹🇹 +1-868 TT</option>
+<option value="+1876" data-local-len="7" data-fmt="plain">🇯🇲 +1-876 JM</option>
+<option value="+1246" data-local-len="7" data-fmt="plain">🇧🇧 +1-246 BB</option>
+<option value="+1473" data-local-len="7" data-fmt="plain">🇬🇩 +1-473 GD</option>
+<option value="+1784" data-local-len="7" data-fmt="plain">🇻🇨 +1-784 VC</option>
+<option value="+1758" data-local-len="7" data-fmt="plain">🇱🇨 +1-758 LC</option>
+<option value="+1767" data-local-len="7" data-fmt="plain">🇩🇲 +1-767 DM</option>
+<option value="+1869" data-local-len="7" data-fmt="plain">🇰🇳 +1-869 KN</option>
+<option value="+1242" data-local-len="7" data-fmt="plain">🇧🇸 +1-242 BS</option>
+<option value="+592" data-local-len="7" data-fmt="plain">🇬🇾 +592 GY</option>
+<option value="+44" data-local-len="10" data-fmt="plain">🇬🇧 +44 UK</option>
+<option value="+52" data-local-len="10" data-fmt="plain">🇲🇽 +52 MX</option></select>
+<input class="fi" id="mc-p3-phone" oninput="formatPersonPhoneLocal(3,this)" placeholder="XXX XXXX" style="flex:1;" type="tel" autocomplete="off"/>
+</div></div>
+</div>
+<!-- Add person button -->
+<div id="mc-add-person-bar" style="margin-top:10px;">
+<button type="button" id="mc-add-person-btn" onclick="addPersonSection()" style="background:none;border:1px dashed var(--navy-border);border-radius:var(--radius-md);color:var(--text3);font-size:0.78rem;cursor:pointer;padding:8px 14px;width:100%;font-family:var(--font-body);transition:var(--transition);" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--navy-border)';this.style.color='var(--text3)'">+ Add another person</button>
 </div>
 <div class="modal-footer">
 <button type="button" class="btn btn-ghost" id="addContactCancelBtn" onclick="closeModal('addContact')">Cancel</button>
@@ -1895,7 +1957,7 @@ async function loadData(){
   try {
   // Load contacts — matches dashboard.html exactly (contacts table, RLS-filtered)
   let contacts=[], cCount=0;
-  let cq = db.from('contacts').select('id,full_name,email,phone,whatsapp,business_name,island,notes,user_id,created_at,status,deal_value,last_contacted').order('created_at',{ascending:false});
+  let cq = db.from('contacts').select('id,full_name,email,phone,whatsapp,business_name,island,notes,user_id,created_at,status,deal_value,last_contacted,job_title').order('created_at',{ascending:false});
   if(viewingUserId && viewingUserId !== 'all' && viewingUserId !== null){
     cq = cq.eq('user_id', viewingUserId);
   }
@@ -1913,7 +1975,8 @@ async function loadData(){
     user_id:c.user_id,
     deal_value:c.deal_value||0,
     last_contacted:c.last_contacted||null,
-    notes:c.notes||null
+    notes:c.notes||null,
+    job_title:c.job_title||null
   }));
   cCount = cc||contacts.length;
   allCustomers = contacts;
@@ -1988,6 +2051,8 @@ async function loadData(){
   renderPipeline();
   renderRecentCustomers();
   renderCustomersTable();
+  // Load additional contact people (for search + list display)
+  loadAllContactPeople();
   // Refresh leaderboard now that allOpportunities is populated
   loadNeedsAttention();
   loadNotifications();
@@ -2315,7 +2380,7 @@ function renderCustomersTable(){
     return `<tr>
       <td><input type="checkbox" data-contact-id="${c.id}" ${selectedCustomerIds.has(c.id)?'checked':''} onchange="toggleCustomerSelection('${c.id}',this.checked)"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
-      <div><div class="cn">${name}</div><div class="ce">${c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
+      <div><div class="cn">${name}${(c._people&&c._people.length)?'<span style="font-size:0.62rem;color:var(--text3);margin-left:5px;font-weight:400;">+'+c._people.length+' contact'+(c._people.length>1?'s':'')+'</span>':''}</div><div class="ce">${c.job_title?'<span style="color:var(--text3);font-size:0.68rem;">'+sanitize(c.job_title)+'</span>':c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
       <td style="font-size:0.75rem;"><a href="tel:${formatPhoneDisplay(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${formatPhoneDisplay(c.phone||c.whatsapp||'')||'—'}</a></td>
       <td>
@@ -2577,12 +2642,20 @@ function globalSearchFn(q){
   const results=document.getElementById('searchResults');
   if(!q||q.length<2){results.style.display='none';return;}
   const ql=q.toLowerCase();
-  const fc=allCustomers.filter(c=>
-    (c.full_name||'').toLowerCase().includes(ql)||
-    (c.email||'').toLowerCase().includes(ql)||
-    (c.business_name||'').toLowerCase().includes(ql)||
-    (c.phone||'').toLowerCase().includes(ql)
-  );
+  const fc=allCustomers.filter(c=>{
+    if((c.full_name||'').toLowerCase().includes(ql)) return true;
+    if((c.email||'').toLowerCase().includes(ql)) return true;
+    if((c.business_name||'').toLowerCase().includes(ql)) return true;
+    if((c.phone||'').toLowerCase().includes(ql)) return true;
+    if((c.job_title||'').toLowerCase().includes(ql)) return true;
+    // Also search additional people cached on the contact
+    const people = c._people || [];
+    return people.some(p=>
+      (p.first_name+' '+(p.last_name||'')).toLowerCase().includes(ql)||
+      (p.email||'').toLowerCase().includes(ql)||
+      (p.job_title||'').toLowerCase().includes(ql)
+    );
+  });
   const fd=allOpportunities.filter(d=>(d.deal_name||d.title||'').toLowerCase().includes(ql));
 
   if(!fc.length&&!fd.length){
@@ -3036,6 +3109,7 @@ async function saveContact(){
   try{
     // ── Build contact object ──────────────────────────────────
     const sourceEl = document.getElementById('mc-source');
+    const jobTitle = document.getElementById('mc-jobtitle')?.value.trim() || null;
     const contact = {
       full_name:     (first+' '+last).trim(),
       email:         email,
@@ -3046,11 +3120,12 @@ async function saveContact(){
       island:        document.getElementById('mc-location')?.value.trim() || null,
       notes:         document.getElementById('mc-notes')?.value.trim()    || null,
       status:        document.getElementById('mc-status')?.value          || 'Lead',
+      job_title:     jobTitle,
       user_id:       currentUser?.id
     };
 
-    // ── Insert — only proceed on confirmed success ────────────
-    const { error } = await db.from('contacts').insert(contact);
+    // ── Insert parent contact ─────────────────────────────────
+    const { data: insertedRows, error } = await db.from('contacts').insert(contact).select('id');
 
     if(error){
       // ── FAILED: preserve form, show error, re-enable ──────
@@ -3059,12 +3134,54 @@ async function saveContact(){
       return; // finally block re-enables the button
     }
 
+    const newContactId = insertedRows?.[0]?.id;
+
+    // ── Save additional people (Contact 2 & 3) ────────────────
+    if(newContactId){
+      const peopleToSave = [];
+      for(let n = 2; n <= 3; n++){
+        const section = document.getElementById('mc-person-'+n);
+        if(!section || section.style.display === 'none') continue;
+        const pFirst = document.getElementById('mc-p'+n+'-first')?.value.trim();
+        const pLast  = document.getElementById('mc-p'+n+'-last')?.value.trim();
+        const pEmail = document.getElementById('mc-p'+n+'-email')?.value.trim();
+        const pPhone = getPersonFullPhone(n);
+        if(!pFirst && !pEmail && !pPhone) continue; // skip empty
+        if(!pFirst){ showToast('Contact '+n+': first name is required',''); return; }
+        if(pEmail && !validateEmail(pEmail)){ showToast('Contact '+n+': invalid email',''); return; }
+        peopleToSave.push({
+          contact_id:    newContactId,
+          user_id:       currentUser?.id,
+          first_name:    pFirst,
+          last_name:     pLast || null,
+          job_title:     document.getElementById('mc-p'+n+'-jobtitle')?.value.trim() || null,
+          email:         pEmail || null,
+          phone:         pPhone || null,
+          contact_order: n,
+          is_primary:    false,
+        });
+      }
+      if(peopleToSave.length){
+        const { error: pErr } = await db.from('contact_people').insert(peopleToSave);
+        if(pErr) console.warn('contact_people insert:', pErr.message);
+      }
+    }
+
     // ── SUCCESS: clear form BEFORE closing drawer ─────────────
     // Clear all text/textarea inputs
-    ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes'].forEach(id=>{
+    ['mc-first','mc-last','mc-jobtitle','mc-email','mc-phone','mc-biz','mc-location','mc-notes'].forEach(id=>{
       const el = document.getElementById(id);
       if(el) el.value = '';
     });
+    // Reset additional person fields
+    for(let n=2;n<=3;n++){
+      ['first','last','jobtitle','email','phone'].forEach(f=>{
+        const el=document.getElementById('mc-p'+n+'-'+f); if(el) el.value='';
+      });
+      const sec=document.getElementById('mc-person-'+n);
+      if(sec) sec.style.display='none';
+    }
+    document.getElementById('mc-add-person-btn') && (document.getElementById('mc-add-person-btn').style.display='');
     // Reset select/dropdown fields to their defaults
     const statusEl = document.getElementById('mc-status');
     if(statusEl) statusEl.value = 'Lead';
@@ -3415,6 +3532,7 @@ const PHONE_PREFIX_CONFIG = {
   '+1767': { localLen:  7, fmt: 'plain' }, // DM
   '+1869': { localLen:  7, fmt: 'plain' }, // KN
   '+592':  { localLen:  7, fmt: 'plain' }, // GY
+  '+1242': { localLen:  7, fmt: 'plain' }, // BS (Bahamas)
   '+44':   { localLen: 10, fmt: 'plain' }, // UK
   '+52':   { localLen: 10, fmt: 'plain' }, // MX
 };
@@ -4047,9 +4165,13 @@ function editContact(id){
   document.getElementById('ec-biz').value = c.business_name||'';
   document.getElementById('ec-location').value = c.island||'';
   document.getElementById('ec-notes').value = c.notes||'';
+  const jtEl = document.getElementById('ec-jobtitle');
+  if(jtEl) jtEl.value = c.job_title||'';
   const statusEl = document.getElementById('ec-status');
   if(statusEl) statusEl.value = c.status||'Lead';
   document.getElementById('editContactError').style.display='none';
+  // Load additional people for this contact
+  loadContactPeopleForEdit(id);
   document.getElementById('modal-editContact').classList.add('open');
 }
 
@@ -4074,7 +4196,8 @@ async function saveEditContact(){
     business_name: document.getElementById('ec-biz').value.trim()||null,
     island:        document.getElementById('ec-location').value.trim()||null,
     notes:         document.getElementById('ec-notes').value.trim()||null,
-    status:        document.getElementById('ec-status').value||'Lead'
+    status:        document.getElementById('ec-status').value||'Lead',
+    job_title:     document.getElementById('ec-jobtitle')?.value.trim()||null
   };
 
   try{
@@ -4114,12 +4237,16 @@ async function saveEditContact(){
     renderRecentCustomers();
     if(typeof renderPipeline === 'function') renderPipeline();
 
+    // Save additional people
+    await saveEditContactPeople(id);
+
     showToast('Contact updated ✓', 'success');
     closeModal('editContact');
 
     // Full reload — reset guard so it is not skipped
     _loadDataInFlight = false;
     await loadData();
+    await loadAllContactPeople();
     filteredCustomers = allCustomers.slice();
     sortCustomers();
 
@@ -6303,6 +6430,7 @@ globalSearchFn = function(q){
 <div class="modal-body">
 <input id="ec-id" type="hidden"/>
 <div class="fg-row"><div class="fg"><label class="fl">First Name <span class="req">*</span></label><input class="fi" id="ec-first" placeholder="First name" autocomplete="given-name"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi" id="ec-last" placeholder="Last name" autocomplete="family-name"/></div></div>
+<div class="fg"><label class="fl">Job Title / Role</label><input class="fi" id="ec-jobtitle" placeholder="e.g. CEO, Sales Manager" autocomplete="organization-title"/></div>
 <div class="fg"><label class="fl">Email <span class="req">*</span></label><input class="fi" id="ec-email" placeholder="email@company.com" type="email" autocomplete="email"/></div>
 <div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" id="ec-phone" placeholder="+1 (xxx) xxx-xxxx" type="tel" autocomplete="tel"/></div>
 <div class="fg"><label class="fl">Business Name</label><input class="fi" id="ec-biz" placeholder="Company name" autocomplete="organization"/></div>
@@ -6311,6 +6439,14 @@ globalSearchFn = function(q){
 <div class="fg"><label class="fl">Location</label><input class="fi" id="ec-location" placeholder="City, Country" autocomplete="address-level2"/></div>
 </div>
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ec-notes" placeholder="Any notes..."></textarea></div>
+</div>
+<!-- Edit: Multi-contact section -->
+<div id="ec-people-section" style="margin-top:4px;">
+<!-- People loaded dynamically by loadContactPeople() -->
+<div id="ec-people-list"></div>
+<div id="ec-add-person-bar" style="margin-top:10px;">
+<button type="button" id="ec-add-person-btn" onclick="addEditPersonSection()" style="background:none;border:1px dashed var(--navy-border);border-radius:var(--radius-md);color:var(--text3);font-size:0.78rem;cursor:pointer;padding:8px 14px;width:100%;font-family:var(--font-body);transition:var(--transition);" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--navy-border)';this.style.color='var(--text3)'">+ Add another person</button>
+</div>
 </div>
 <div class="modal-footer">
 <div id="editContactError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
@@ -6888,6 +7024,289 @@ async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage
 }
 
 // Stage change handled inside saveActivity directly
+
+
+// ── MULTI-CONTACT PEOPLE ──────────────────────────────────────────────────────
+
+// Cache of contact_people per contact ID (populated on demand)
+const _contactPeopleCache = {};
+
+// Get full phone for an additional person section (n=2 or 3)
+function getPersonFullPhone(n){
+  const sel = document.getElementById('mc-p'+n+'-phone-cc');
+  const inp = document.getElementById('mc-p'+n+'-phone');
+  if(!sel || !inp) return null;
+  const cc    = sel.value || '+1';
+  const local = inp.value.replace(/\D/g,'').trim();
+  if(!local) return null;
+  return cc + local;
+}
+
+// Format local phone field for additional person sections
+function formatPersonPhoneLocal(n, input){
+  const sel = document.getElementById('mc-p'+n+'-phone-cc');
+  const cc  = sel ? sel.value : '+1';
+  const cfg = getPhonePrefixConfig(cc);
+  let digits = input.value.replace(/\D/g,'').substring(0, cfg.localLen);
+  if(cfg.fmt === 'nanp' && cfg.localLen === 10){
+    if(digits.length >= 6) input.value = '('+digits.substring(0,3)+') '+digits.substring(3,6)+'-'+digits.substring(6);
+    else if(digits.length >= 3) input.value = '('+digits.substring(0,3)+') '+digits.substring(3);
+    else input.value = digits;
+  } else if(cfg.localLen === 7){
+    if(digits.length >= 3) input.value = digits.substring(0,3)+' '+digits.substring(3);
+    else input.value = digits;
+  } else {
+    input.value = digits.replace(/(\d{3})(?=\d)/g,'$1 ').trim();
+  }
+}
+
+// Update placeholder when CC changes for additional person
+function onPersonPhoneCcChange(n){
+  const sel = document.getElementById('mc-p'+n+'-phone-cc');
+  const inp = document.getElementById('mc-p'+n+'-phone');
+  if(!sel || !inp) return;
+  const cfg = getPhonePrefixConfig(sel.value);
+  inp.value = '';
+  inp.placeholder = cfg.localLen === 7 ? 'XXX XXXX' : cfg.fmt === 'nanp' ? '(XXX) XXX-XXXX' : 'Local number';
+}
+
+// Show the next hidden person section (Add Contact form)
+let _mcPeopleShown = 1; // tracks how many person sections are visible
+function addPersonSection(){
+  if(_mcPeopleShown >= 3){ showToast('Maximum 3 contacts per company',''); return; }
+  _mcPeopleShown++;
+  const sec = document.getElementById('mc-person-'+_mcPeopleShown);
+  if(sec) sec.style.display = 'block';
+  if(_mcPeopleShown >= 3){
+    const btn = document.getElementById('mc-add-person-btn');
+    if(btn) btn.style.display = 'none';
+  }
+}
+
+// Remove a person section (Add Contact form)
+function removePerson(n){
+  const sec = document.getElementById('mc-person-'+n);
+  if(sec){
+    sec.style.display = 'none';
+    ['first','last','jobtitle','email','phone'].forEach(f=>{
+      const el = document.getElementById('mc-p'+n+'-'+f);
+      if(el) el.value = '';
+    });
+  }
+  _mcPeopleShown = Math.max(1, _mcPeopleShown - 1);
+  const btn = document.getElementById('mc-add-person-btn');
+  if(btn) btn.style.display = '';
+}
+
+// ── EDIT CONTACT: load and render contact_people ──────────────────────────────
+let _ecPeopleData = []; // people currently loaded in edit form
+
+async function loadContactPeopleForEdit(contactId){
+  const listEl = document.getElementById('ec-people-list');
+  const addBtn = document.getElementById('ec-add-person-btn');
+  if(!listEl) return;
+  listEl.innerHTML = '';
+  _ecPeopleData = [];
+
+  try{
+    const { data, error } = await db.from('contact_people')
+      .select('*')
+      .eq('contact_id', contactId)
+      .order('contact_order', { ascending: true });
+    if(error) throw error;
+    _ecPeopleData = data || [];
+  }catch(e){
+    console.warn('loadContactPeopleForEdit:', e.message);
+    _ecPeopleData = [];
+  }
+
+  renderEditPeopleSections();
+  if(addBtn) addBtn.style.display = _ecPeopleData.length >= 2 ? 'none' : '';
+}
+
+function renderEditPeopleSections(){
+  const listEl = document.getElementById('ec-people-list');
+  const addBtn = document.getElementById('ec-add-person-btn');
+  if(!listEl) return;
+
+  const PHONE_CC_OPTS = `<option value="+1">🇨🇦 +1 CA</option>
+<option value="+1">🇺🇸 +1 US</option>
+<option value="+1868">🇹🇹 +1-868 TT</option>
+<option value="+1876">🇯🇲 +1-876 JM</option>
+<option value="+1246">🇧🇧 +1-246 BB</option>
+<option value="+1473">🇬🇩 +1-473 GD</option>
+<option value="+1784">🇻🇨 +1-784 VC</option>
+<option value="+1758">🇱🇨 +1-758 LC</option>
+<option value="+1767">🇩🇲 +1-767 DM</option>
+<option value="+1869">🇰🇳 +1-869 KN</option>
+<option value="+1242">🇧🇸 +1-242 BS</option>
+<option value="+592">🇬🇾 +592 GY</option>
+<option value="+44">🇬🇧 +44 UK</option>
+<option value="+52">🇲🇽 +52 MX</option>`;
+
+  listEl.innerHTML = _ecPeopleData.map((p, i) => {
+    const label = 'Contact ' + (i + 2);
+    const parsed = parseStoredPhone(p.phone || '');
+    // Build CC options with correct selection
+    const ccOpts = PHONE_CC_OPTS.replace(
+      'value="' + parsed.cc + '"',
+      'value="' + parsed.cc + '" selected'
+    );
+    return `<div class="ec-person-section" data-person-idx="${i}" style="border-top:1px solid var(--navy-border);padding-top:14px;margin-top:4px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+<div style="font-size:0.75rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;">${label}</div>
+<button type="button" onclick="removeEditPerson(${i})" style="background:none;border:none;color:var(--error);font-size:0.75rem;cursor:pointer;padding:0;font-family:var(--font-body);">✕ Remove</button>
+</div>
+<input type="hidden" class="ec-p-id" value="${p.id || ''}"/>
+<div class="fg-row"><div class="fg"><label class="fl">First Name</label><input class="fi ec-p-first" value="${sanitize(p.first_name||'')}" placeholder="First name" autocomplete="off"/></div><div class="fg"><label class="fl">Last Name</label><input class="fi ec-p-last" value="${sanitize(p.last_name||'')}" placeholder="Last name" autocomplete="off"/></div></div>
+<div class="fg"><label class="fl">Job Title / Role</label><input class="fi ec-p-jobtitle" value="${sanitize(p.job_title||'')}" placeholder="e.g. Operations Manager" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Email</label><input class="fi ec-p-email" value="${sanitize(p.email||'')}" placeholder="email@company.com" type="email" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Phone / WhatsApp</label>
+<div style="display:flex;gap:6px;">
+<select class="fs ec-p-phone-cc" style="width:130px;flex-shrink:0;">${ccOpts}</select>
+<input class="fi ec-p-phone" value="${sanitize(parsed.local)}" placeholder="XXX XXXX" style="flex:1;" type="tel" autocomplete="off"/>
+</div></div>
+</div>`;
+  }).join('');
+
+  if(addBtn) addBtn.style.display = _ecPeopleData.length >= 2 ? 'none' : '';
+}
+
+function addEditPersonSection(){
+  if(_ecPeopleData.length >= 2){ showToast('Maximum 3 contacts per company',''); return; }
+  _ecPeopleData.push({ id: null, first_name:'', last_name:'', job_title:'', email:'', phone:'', contact_order: _ecPeopleData.length + 2, is_primary: false });
+  renderEditPeopleSections();
+}
+
+function removeEditPerson(idx){
+  const person = _ecPeopleData[idx];
+  if(person && person.id){
+    // Mark for deletion — will be deleted on save
+    person._delete = true;
+  }
+  _ecPeopleData.splice(idx, 1);
+  renderEditPeopleSections();
+}
+
+// Save additional people when editing a contact
+async function saveEditContactPeople(contactId){
+  const sections = document.querySelectorAll('#ec-people-list .ec-person-section');
+  const toUpsert = [];
+  const toDelete = [];
+
+  // Collect deletions from removed people
+  _ecPeopleData.filter(p => p._delete && p.id).forEach(p => toDelete.push(p.id));
+
+  sections.forEach((sec, i) => {
+    const pId    = sec.querySelector('.ec-p-id')?.value || null;
+    const pFirst = sec.querySelector('.ec-p-first')?.value.trim() || '';
+    const pLast  = sec.querySelector('.ec-p-last')?.value.trim() || '';
+    const pJt    = sec.querySelector('.ec-p-jobtitle')?.value.trim() || null;
+    const pEmail = sec.querySelector('.ec-p-email')?.value.trim() || null;
+    const pCc    = sec.querySelector('.ec-p-phone-cc')?.value || '+1';
+    const pLocal = sec.querySelector('.ec-p-phone')?.value.replace(/\D/g,'') || '';
+    const pPhone = pLocal ? (pCc + pLocal) : null;
+
+    if(!pFirst && !pEmail && !pPhone) return; // skip empty
+
+    const row = {
+      contact_id:    contactId,
+      user_id:       currentUser?.id,
+      first_name:    pFirst || 'Contact',
+      last_name:     pLast || null,
+      job_title:     pJt,
+      email:         pEmail,
+      phone:         pPhone,
+      contact_order: i + 2,
+      is_primary:    false,
+    };
+    if(pId) row.id = pId;
+    toUpsert.push(row);
+  });
+
+  // Delete removed people
+  if(toDelete.length){
+    await db.from('contact_people').delete().in('id', toDelete);
+  }
+
+  // Upsert remaining people
+  if(toUpsert.length){
+    const { error } = await db.from('contact_people').upsert(toUpsert, { onConflict: 'id' });
+    if(error) console.warn('saveEditContactPeople:', error.message);
+  }
+}
+
+// Load contact_people for all contacts in bulk (for search + list display)
+async function loadAllContactPeople(){
+  try{
+    let q = db.from('contact_people').select('contact_id,first_name,last_name,job_title,email,phone,contact_order');
+    if(typeof userRole !== 'undefined' && userRole === 'salesperson' && currentUser){
+      q = q.eq('user_id', currentUser.id);
+    }
+    const { data } = await q;
+    if(!data) return;
+    // Group by contact_id and attach to allCustomers
+    const byContact = {};
+    data.forEach(p => {
+      if(!byContact[p.contact_id]) byContact[p.contact_id] = [];
+      byContact[p.contact_id].push(p);
+    });
+    allCustomers.forEach(c => {
+      c._people = byContact[c.id] || [];
+    });
+    filteredCustomers.forEach(c => {
+      c._people = byContact[c.id] || [];
+    });
+  }catch(e){ console.warn('loadAllContactPeople:', e.message); }
+}
+
+// WhatsApp/Email recipient chooser for contacts with multiple people
+function openMultiPersonEmailChooser(contactId){
+  const c = allCustomers.find(x => x.id === contactId);
+  if(!c) return;
+  const people = c._people || [];
+  const allPeople = [];
+  // Primary contact (from contacts table)
+  if(c.email) allPeople.push({ name: c.full_name, job_title: c.job_title||'', email: c.email, phone: c.phone });
+  // Additional people
+  people.forEach(p => {
+    if(p.email || p.phone) allPeople.push({
+      name: (p.first_name+' '+(p.last_name||'')).trim(),
+      job_title: p.job_title||'',
+      email: p.email||'',
+      phone: p.phone||''
+    });
+  });
+  if(allPeople.length === 0){ showToast('No email address on file',''); return; }
+  if(allPeople.length === 1){ openEmailChooser(allPeople[0].email); return; }
+  // Show chooser
+  const chooserEl = document.getElementById('modal-emailChooser');
+  const bodyEl    = chooserEl?.querySelector('.modal-body');
+  if(!bodyEl) return;
+  bodyEl.innerHTML = '<div style="font-size:0.78rem;color:var(--text3);margin-bottom:10px;">Choose recipient:</div>' +
+    allPeople.map(p => `<button type="button" class="btn btn-ghost" onclick="openEmailChooser('${p.email}');closeEmailChooser();" style="justify-content:flex-start;margin-bottom:6px;width:100%;">
+      <div style="text-align:left;"><div style="font-weight:600;color:var(--text);">${sanitize(p.name)}</div>
+      ${p.job_title?'<div style="font-size:0.7rem;color:var(--text3);">'+sanitize(p.job_title)+'</div>':''}
+      <div style="font-size:0.72rem;color:var(--cyan);">${sanitize(p.email)}</div></div>
+    </button>`).join('');
+  chooserEl.classList.add('open');
+}
+
+function openMultiPersonWhatsApp(contactId){
+  const c = allCustomers.find(x => x.id === contactId);
+  if(!c) return;
+  const people = c._people || [];
+  const allPeople = [];
+  if(c.phone || c.whatsapp) allPeople.push({ name: c.full_name, job_title: c.job_title||'', phone: c.phone||c.whatsapp });
+  people.forEach(p => {
+    if(p.phone) allPeople.push({ name: (p.first_name+' '+(p.last_name||'')).trim(), job_title: p.job_title||'', phone: p.phone });
+  });
+  if(allPeople.length === 0){ showToast('No phone number on file',''); return; }
+  if(allPeople.length === 1){ whatsappContact(contactId); return; }
+  // Show chooser toast — simple approach
+  showToast('Multiple contacts — opening WhatsApp for primary contact','');
+  whatsappContact(contactId);
+}
 
 </script>
 </body></html>
