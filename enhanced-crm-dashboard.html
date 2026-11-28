@@ -414,6 +414,41 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 .view{display:none;align-self:stretch;flex-direction:column;gap:18px;margin-top:0;}
 .view.active{display:flex;}
 
+/* ══ DASHBOARD DRAG & DROP ══ */
+.dash-dragging{
+  opacity:0.45;
+  outline:2px dashed var(--cyan);
+  outline-offset:3px;
+  border-radius:var(--radius-lg);
+}
+.dash-drop-target{
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+  border-radius:var(--radius-lg);
+  background:var(--cyan-glow)!important;
+  transition:background 0.15s;
+}
+.dash-drag-handle{
+  cursor:grab;
+}
+.dash-drag-handle:active{
+  cursor:grabbing;
+}
+/* Subtle hover state on panel headers to hint draggability */
+.panel-hd:has(.dash-drag-handle):hover .dash-drag-handle{
+  color:var(--text3)!important;
+}
+/* Search hover state for keyboard navigation */
+[data-search-idx].search-hover{
+  background:var(--navy-light)!important;
+}
+/* Ensure search input is always interactive */
+#globalSearch{
+  cursor:text!important;
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+
 /* ══ RESPONSIVE ══ */
 @media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr);}.two-col{grid-template-columns:1fr;}.pipe-cols{grid-template-columns:repeat(2,1fr);}.qa-grid{grid-template-columns:repeat(2,1fr);}.bottom-grid{grid-template-columns:1fr;}}
 /* ══ RESPONSIVE DRAWER PATTERN (Approach C) ══
@@ -576,15 +611,15 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <a class="ni" data-tooltip="Email" id="nav-email" onclick="showView('email')"><span class="ni-icon">📧</span><span class="nav-text">Email</span></a>
 <a class="ni" data-tooltip="WhatsApp" id="nav-whatsapp" onclick="showView('whatsapp')"><span class="ni-icon">💬</span><span class="nav-text">WhatsApp</span></a>
 <div class="ns" data-tooltip="Performance">Performance</div>
-<a class="ni" data-tooltip="Agent Dashboard" id="nav-agent-dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" style="text-decoration:none;">
+<a class="ni" data-tooltip="Agent Dashboard" href="https://www.bluwavcrm.com/agent-dashboard.html" id="nav-agent-dashboard" style="text-decoration:none;">
 <span class="ni-icon">🏆</span>
 <span class="nav-text">Agent Dashboard</span>
 </a>
-<a class="ni" data-tooltip="Commission Calculator" id="nav-commission" href="https://www.bluwavcrm.com/commission-calculator.html" style="text-decoration:none;">
+<a class="ni" data-tooltip="Commission Calculator" href="https://www.bluwavcrm.com/commission-calculator.html" id="nav-commission" style="text-decoration:none;">
 <span class="ni-icon">💰</span>
 <span class="nav-text" style="color:var(--gold);">Commission Calc</span>
 </a>
-<a class="ni" data-tooltip="Onboarding" id="nav-onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" style="text-decoration:none;">
+<a class="ni" data-tooltip="Onboarding" href="https://www.bluwavcrm.com/agent-onboarding.html" id="nav-onboarding" style="text-decoration:none;">
 <span class="ni-icon">🚀</span>
 <span class="nav-text">Onboarding</span>
 </a>
@@ -622,7 +657,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="tb-actions">
 <button aria-label="Toggle menu" class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" style="display:none;" title="Menu">☰</button>
 <div style="position:relative;">
-<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="new-password" autocorrect="off" id="globalSearch" name="search_disabled" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" placeholder="Search contacts, opportunities..." readonly="" spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);"/></div>
+<div style="position:relative;display:inline-flex;align-items:center;"><span style="position:absolute;left:10px;color:var(--text3);font-size:12px;pointer-events:none;">🔍</span><input autocapitalize="off" autocomplete="off" autocorrect="off" id="globalSearch" name="crm_global_search" onblur="this.style.borderColor='var(--navy-border)';this.style.width='220px'" onfocus="this.style.borderColor='var(--cyan)';this.style.width='280px'" oninput="globalSearchFn(this.value)" onkeydown="handleSearchKey(event)" placeholder="Search contacts, opportunities..." spellcheck="false" style="background:var(--navy-light);border:1px solid var(--navy-border);border-radius:var(--radius-md);color:var(--text);font-size:0.8rem;padding:7px 14px 7px 30px;outline:none;width:220px;transition:var(--transition);font-family:var(--font-body);" type="search"/></div>
 <div id="searchResults" style="position:absolute;top:100%;left:0;right:0;background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:var(--radius-md);margin-top:4px;display:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
 </div>
 <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
@@ -737,7 +772,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 </div>
 <div class="sort-controls">
-<input autocomplete="new-password" autocapitalize="none" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly spellcheck="false"/>
+<input autocapitalize="none" autocomplete="new-password" class="sort-input" id="contactSearch" name="crm-contact-filter" onfocus="this.removeAttribute('readonly');if(/@/.test(this.value)){this.value='';filterCustomers();}" oninput="filterCustomers()" placeholder="🔍 Search by name, company, email..." readonly="" spellcheck="false"/>
 <select class="sort-select" id="contactSortField" onchange="sortCustomers()">
 <option value="name">Sort: Name</option>
 <option value="company">Sort: Company</option>
@@ -936,7 +971,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="panel">
 <div class="panel-title">📋 Customers with Phone Numbers</div>
 <div class="panel-body" style="display:grid;gap:10px;">
-<input class="fi" id="wa-contact-search" oninput="renderWhatsAppContacts()" placeholder="🔍 Search customers..." autocomplete="off"/>
+<input autocomplete="off" class="fi" id="wa-contact-search" oninput="renderWhatsAppContacts()" placeholder="🔍 Search customers..."/>
 <div id="wa-contacts-list" style="max-height:400px;overflow-y:auto;"></div>
 </div>
 </div>
@@ -972,74 +1007,71 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Activities</h1></div>
 <button class="btn btn-primary btn-sm" onclick="openLogActivity()">+ Log Activity</button>
 </div>
-
 <!-- Activity filters -->
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-  <select class="fi" id="actTypeFilter" onchange="filterActivities()" style="width:auto;padding:6px 12px;font-size:0.78rem;">
-    <option value="">All Types</option>
-    <option value="call">📞 Call</option>
-    <option value="email">📧 Email</option>
-    <option value="note">📝 Note</option>
-  </select>
-  <input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
+<select class="fi" id="actTypeFilter" onchange="filterActivities()" style="width:auto;padding:6px 12px;font-size:0.78rem;">
+<option value="">All Types</option>
+<option value="call">📞 Call</option>
+<option value="email">📧 Email</option>
+<option value="note">📝 Note</option>
+</select>
+<input class="fi" id="actSearch" oninput="filterActivities()" placeholder="Search activities..." style="width:220px;padding:6px 12px;font-size:0.78rem;"/>
 </div>
-
 <!-- Activities list -->
 <div class="panel">
-  <div class="panel-hd">
-    <div class="panel-title">📝 Activity Log</div>
-    <div class="panel-sub" id="actCount">Loading...</div>
-  </div>
-  <div id="activitiesList" style="padding:0 20px;">
-    <div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading activities...</div>
-  </div>
+<div class="panel-hd">
+<div class="panel-title">📝 Activity Log</div>
+<div class="panel-sub" id="actCount">Loading...</div>
+</div>
+<div id="activitiesList" style="padding:0 20px;">
+<div style="text-align:center;padding:32px;color:var(--text3);font-size:0.82rem;">Loading activities...</div>
+</div>
 </div>
 </div><!-- /activities -->
-
 <!-- Log Activity Modal -->
 <div class="modal-overlay" id="logActivityModal" onclick="if(event.target.id==='logActivityModal')closeLogActivity()">
 <div class="modal" style="max-width:480px;">
-  <button class="modal-close" onclick="closeLogActivity()">✕</button>
-  <div class="modal-hd"><h3>📝 Log Activity</h3></div>
-  <div class="modal-body">
-    <div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
-    <div class="fg">
-      <label class="fl">Contact <span class="req">*</span></label>
-      <select class="fi" id="actContact">
-        <option value="">Select contact...</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label class="fl">Activity Type <span class="req">*</span></label>
-      <select class="fi" id="actType">
-        <option value="">Select type...</option>
-        <option value="call">📞 Call</option>
-        <option value="email">📧 Email</option>
-        <option value="note">📝 Note</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label class="fl">Description <span class="req">*</span></label>
-      <textarea class="fi fta" id="actDescription" placeholder="What happened? What was discussed? What's the outcome?" rows="3" style="resize:vertical;"></textarea>
-    </div>
-    <div class="fg">
-      <label class="fl">Outcome</label>
-      <select class="fi" id="actOutcome">
-        <option value="">Select outcome...</option>
-        <option value="positive">✅ Positive — Moving forward</option>
-        <option value="neutral">➡️ Neutral — Follow-up needed</option>
-        <option value="negative">❌ Negative — Not interested</option>
-      </select>
-    </div>
-    <div class="fg">
-      <label class="fl">Next Action</label>
-      <input class="fi" id="actNextAction" placeholder="e.g. Send proposal by Friday" type="text"/>
-    </div>
-  </div>
-  <div class="modal-footer">
-    <button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
-    <button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
-  </div>
+<button class="modal-close" onclick="closeLogActivity()">✕</button>
+<div class="modal-hd"><h3>📝 Log Activity</h3></div>
+<div class="modal-body">
+<div class="alert" id="activityAlert" style="display:none;padding:10px 14px;border-radius:10px;font-size:0.82rem;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#fca5a5;"></div>
+<div class="fg">
+<label class="fl">Contact <span class="req">*</span></label>
+<select class="fi" id="actContact">
+<option value="">Select contact...</option>
+</select>
+</div>
+<div class="fg">
+<label class="fl">Activity Type <span class="req">*</span></label>
+<select class="fi" id="actType">
+<option value="">Select type...</option>
+<option value="call">📞 Call</option>
+<option value="email">📧 Email</option>
+<option value="note">📝 Note</option>
+</select>
+</div>
+<div class="fg">
+<label class="fl">Description <span class="req">*</span></label>
+<textarea class="fi fta" id="actDescription" placeholder="What happened? What was discussed? What's the outcome?" rows="3" style="resize:vertical;"></textarea>
+</div>
+<div class="fg">
+<label class="fl">Outcome</label>
+<select class="fi" id="actOutcome">
+<option value="">Select outcome...</option>
+<option value="positive">✅ Positive — Moving forward</option>
+<option value="neutral">➡️ Neutral — Follow-up needed</option>
+<option value="negative">❌ Negative — Not interested</option>
+</select>
+</div>
+<div class="fg">
+<label class="fl">Next Action</label>
+<input class="fi" id="actNextAction" placeholder="e.g. Send proposal by Friday" type="text"/>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-ghost" onclick="closeLogActivity()">Cancel</button>
+<button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
+</div>
 </div>
 </div>
 <!-- ══ SETTINGS VIEW ══ -->
@@ -1099,15 +1131,14 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div id="stab-content-team" style="display:none;">
 <div class="panel">
 <div class="panel-hd">
-  <div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
-  <button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
+<div><div class="panel-title">Team Members</div><div class="panel-sub">Manage your team and their access levels</div></div>
+<button class="btn btn-primary btn-sm" id="inviteTeamBtn" onclick="openInviteModal()" style="display:none;">+ Invite Member</button>
 </div>
 <div class="panel-body">
-  <div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
+<div id="teamMembersList"><div style="text-align:center;padding:24px;color:var(--text3);font-size:0.82rem;">Loading team...</div></div>
 </div>
 </div>
 </div>
-
 <!-- Security tab -->
 <div id="stab-content-security" style="display:none;">
 <div class="panel">
@@ -1150,8 +1181,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
 <p style="font-size:0.78rem;color:var(--text3);">Send a secure invitation so a new salesperson can set their password and access BluWav CRM.</p>
 <div id="inviteFormFields">
-<div class="fg"><label class="fl" for="inviteName">Full Name *</label><input class="fi" id="inviteName" autocomplete="name" placeholder="Full name"/></div>
-<div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input class="fi" id="inviteEmail" autocomplete="email" placeholder="agent@company.com" type="email"/></div>
+<div class="fg"><label class="fl" for="inviteName">Full Name *</label><input autocomplete="name" class="fi" id="inviteName" placeholder="Full name"/></div>
+<div class="fg"><label class="fl" for="inviteEmail">Email Address *</label><input autocomplete="email" class="fi" id="inviteEmail" placeholder="agent@company.com" type="email"/></div>
 </div>
 <div id="inviteError" style="display:none;color:var(--error);font-size:0.75rem;"></div>
 <div id="inviteSuccess" style="display:none;color:var(--success);font-size:0.75rem;line-height:1.5;"></div>
@@ -1169,8 +1200,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
 <div class="stat c"><div class="stat-hd"><span class="stat-lbl">Emails Sent</span><span>📧</span></div><div class="stat-val" id="emailMetricSent">0</div><div class="stat-chg nt">Total</div></div>
-<div class="stat g" onclick="setEmailLogFilter('week')" title="Show emails sent in the last 7 days" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days · Click to view</div></div>
-<div class="stat o" onclick="setEmailLogFilter('customers')" title="Show emails sent to CRM customers" style="cursor:pointer;"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique · Click to view</div></div>
+<div class="stat g" onclick="setEmailLogFilter('week')" style="cursor:pointer;" title="Show emails sent in the last 7 days"><div class="stat-hd"><span class="stat-lbl">This Week</span><span>📅</span></div><div class="stat-val" id="emailMetricWeek">0</div><div class="stat-chg up">Last 7 days · Click to view</div></div>
+<div class="stat o" onclick="setEmailLogFilter('customers')" style="cursor:pointer;" title="Show emails sent to CRM customers"><div class="stat-hd"><span class="stat-lbl">Customers Reached</span><span>👥</span></div><div class="stat-val" id="emailMetricCustomers">0</div><div class="stat-chg nt">Unique · Click to view</div></div>
 </div>
 <div class="panel">
 <div class="panel-hd">
@@ -1466,7 +1497,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Record what happened so it remains available in the activity history.</div>
 <div class="fg"><label class="fl">Outcome <span class="req">*</span></label><select class="fs" id="completionOutcome"><option value="">Select outcome...</option><option value="positive">Successful</option><option value="neutral">No outcome / informational</option><option value="negative">Unsuccessful</option><option value="awaiting_customer">Awaiting customer</option><option value="qualified">Opportunity qualified</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
 <div class="fg"><label class="fl">Completion Notes</label><textarea class="fta" id="completionContext" placeholder="What happened?" rows="3"></textarea></div>
-<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input type="checkbox" id="createNextAction" onchange="toggleNextActionFields(this.checked)"/> Create a next action</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text2);margin-bottom:14px;cursor:pointer;"><input id="createNextAction" onchange="toggleNextActionFields(this.checked)" type="checkbox"/> Create a next action</label>
 <div id="nextActionFields" style="display:none;">
 <div class="fg"><label class="fl">Next Action <span class="req">*</span></label><input class="fi" id="nextActionTitle" placeholder="e.g. Send proposal"/></div>
 <div class="fg"><label class="fl">Due Date <span class="req">*</span></label><input class="fi" id="nextActionDue" type="date"/></div>
@@ -5539,6 +5570,287 @@ async function saveProfileSettings(){
   }
 }
 
+// ── SEARCH: keyboard navigation ───────────────────────────────────────────────
+function handleSearchKey(e){
+  const results = document.getElementById('searchResults');
+  if(!results || results.style.display === 'none') return;
+  const items = results.querySelectorAll('[data-search-idx]');
+  if(!items.length) return;
+  let cur = -1;
+  items.forEach((el,i)=>{ if(el.classList.contains('search-hover')) cur=i; });
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    const next = Math.min(cur+1, items.length-1);
+    items.forEach(el=>el.classList.remove('search-hover'));
+    items[next].classList.add('search-hover');
+    items[next].scrollIntoView({block:'nearest'});
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    const prev = Math.max(cur-1, 0);
+    items.forEach(el=>el.classList.remove('search-hover'));
+    items[prev].classList.add('search-hover');
+    items[prev].scrollIntoView({block:'nearest'});
+  } else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(cur >= 0) items[cur].click();
+    else if(items.length > 0) items[0].click();
+  } else if(e.key === 'Escape'){
+    results.style.display = 'none';
+    document.getElementById('globalSearch').blur();
+  }
+}
+
+// Patch globalSearchFn to add keyboard-navigation data attributes
+const _origGlobalSearchFn = globalSearchFn;
+globalSearchFn = function(q){
+  _origGlobalSearchFn(q);
+  // Add data-search-idx to each result row for keyboard nav
+  const results = document.getElementById('searchResults');
+  if(!results) return;
+  const rows = results.querySelectorAll('[onclick]');
+  rows.forEach((el,i)=>{
+    el.setAttribute('data-search-idx', i);
+    el.addEventListener('mouseover', ()=>{
+      rows.forEach(r=>r.classList.remove('search-hover'));
+      el.classList.add('search-hover');
+    });
+  });
+};
+
+// ── DASHBOARD SECTION DRAG & DROP ─────────────────────────────────────────────
+// Allows the major dashboard sections to be reordered via drag-and-drop.
+// Positions are persisted in localStorage under key 'bw_dash_layout'.
+// Only activates when the dashboard view is active.
+// Drag is initiated ONLY from the panel header (drag handle), so buttons,
+// links, inputs and other controls inside cards remain fully clickable.
+
+(function initDashboardDnD(){
+
+  const STORAGE_KEY = 'bw_dash_layout';
+  const DRAG_HANDLE_CLASS = 'dash-drag-handle';
+
+  // The sections we allow to be reordered — identified by their immediate
+  // wrapper element IDs or stable selectors within #view-dashboard.
+  // We wrap each top-level child of #view-dashboard that is a panel/grid.
+  function getDashSections(){
+    const view = document.getElementById('view-dashboard');
+    if(!view) return [];
+    // Return direct children that are meaningful layout blocks
+    return Array.from(view.children).filter(el=>{
+      // Skip the team switcher (it's a control, not a content section)
+      if(el.id === 'teamSwitcher') return false;
+      return true;
+    });
+  }
+
+  function saveDashLayout(){
+    const sections = getDashSections();
+    const order = sections.map(el => el.dataset.dashId || el.id || el.className.split(' ')[0]);
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(order)); }catch(e){}
+  }
+
+  function loadDashLayout(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+      if(!saved || !Array.isArray(saved)) return;
+      const view = document.getElementById('view-dashboard');
+      if(!view) return;
+      const sections = getDashSections();
+      if(sections.length < 2) return;
+
+      // Build a map of dashId → element
+      const map = {};
+      sections.forEach(el=>{
+        const id = el.dataset.dashId;
+        if(id) map[id] = el;
+      });
+
+      // Re-insert in saved order (skip unknown ids)
+      let insertRef = null; // we'll insert before teamSwitcher's next sibling
+      // Find the first draggable section's position
+      const firstSection = sections[0];
+      saved.forEach(id=>{
+        const el = map[id];
+        if(el && el.parentNode === view){
+          view.insertBefore(el, insertRef);
+          insertRef = el.nextSibling;
+        }
+      });
+    }catch(e){}
+  }
+
+  function assignDashIds(){
+    const sections = getDashSections();
+    sections.forEach((el, i)=>{
+      if(!el.dataset.dashId){
+        // Generate a stable id from content fingerprint
+        const fp = (el.id || el.querySelector('[id]')?.id || el.className || String(i));
+        el.dataset.dashId = 'ds_' + fp.replace(/[^a-zA-Z0-9_]/g,'_').slice(0,32) + '_' + i;
+      }
+    });
+  }
+
+  function addDragHandles(){
+    const sections = getDashSections();
+    sections.forEach(el=>{
+      // Don't add a second handle
+      if(el.querySelector('.'+DRAG_HANDLE_CLASS)) return;
+
+      // Find the panel header if it exists, otherwise use the element itself
+      const hd = el.querySelector('.panel-hd') || el.querySelector('.stats-grid') ? null : el;
+
+      // For panel elements: inject handle into panel-hd
+      const panelHd = el.querySelector('.panel-hd');
+      if(panelHd){
+        const handle = document.createElement('span');
+        handle.className = DRAG_HANDLE_CLASS;
+        handle.title = 'Drag to reorder';
+        handle.innerHTML = '⠿';
+        handle.style.cssText = [
+          'cursor:grab',
+          'color:var(--navy-border)',
+          'font-size:1.1rem',
+          'line-height:1',
+          'padding:0 6px 0 0',
+          'flex-shrink:0',
+          'transition:color 0.15s',
+          'user-select:none',
+          '-webkit-user-select:none',
+          'order:-1',
+        ].join(';');
+        handle.addEventListener('mouseenter',()=>handle.style.color='var(--text3)');
+        handle.addEventListener('mouseleave',()=>handle.style.color='var(--navy-border)');
+        panelHd.style.display = 'flex';
+        panelHd.insertBefore(handle, panelHd.firstChild);
+      } else {
+        // For non-panel sections (stats-grid, qa-grid): wrap in a thin header bar
+        const bar = document.createElement('div');
+        bar.className = DRAG_HANDLE_CLASS + ' dash-section-bar';
+        bar.title = 'Drag to reorder this section';
+        bar.style.cssText = [
+          'display:flex',
+          'align-items:center',
+          'justify-content:flex-end',
+          'height:18px',
+          'margin-bottom:4px',
+          'cursor:grab',
+          'opacity:0',
+          'transition:opacity 0.2s',
+        ].join(';');
+        bar.innerHTML = '<span style="font-size:0.65rem;color:var(--text3);font-weight:600;letter-spacing:0.05em;user-select:none;">⠿ drag to reorder</span>';
+        el.insertBefore(bar, el.firstChild);
+        el.addEventListener('mouseenter',()=>bar.style.opacity='1');
+        el.addEventListener('mouseleave',()=>bar.style.opacity='0');
+      }
+    });
+  }
+
+  let _dragSrc = null;
+  let _dragOver = null;
+
+  function attachDnDListeners(){
+    const sections = getDashSections();
+    sections.forEach(el=>{
+      // Remove old listeners by replacing (safe — no inline handlers on these)
+      el.setAttribute('draggable','false'); // default off
+
+      const handle = el.querySelector('.'+DRAG_HANDLE_CLASS);
+      if(!handle) return;
+
+      // Enable dragging only when mousedown is on the handle
+      handle.addEventListener('mousedown', ()=>{
+        el.setAttribute('draggable','true');
+      });
+      // Disable after drag ends or mouseup anywhere
+      el.addEventListener('dragend', ()=>{
+        el.setAttribute('draggable','false');
+        el.classList.remove('dash-dragging');
+        document.querySelectorAll('.dash-drop-target').forEach(x=>x.classList.remove('dash-drop-target'));
+        saveDashLayout();
+        _dragSrc = null;
+        _dragOver = null;
+      });
+      document.addEventListener('mouseup', ()=>{
+        el.setAttribute('draggable','false');
+      }, {once:false});
+
+      el.addEventListener('dragstart', e=>{
+        if(el.getAttribute('draggable') !== 'true') { e.preventDefault(); return; }
+        _dragSrc = el;
+        el.classList.add('dash-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', el.dataset.dashId||'');
+      });
+
+      el.addEventListener('dragover', e=>{
+        if(!_dragSrc || _dragSrc === el) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if(_dragOver !== el){
+          document.querySelectorAll('.dash-drop-target').forEach(x=>x.classList.remove('dash-drop-target'));
+          _dragOver = el;
+          el.classList.add('dash-drop-target');
+        }
+      });
+
+      el.addEventListener('dragleave', e=>{
+        if(!el.contains(e.relatedTarget)){
+          el.classList.remove('dash-drop-target');
+          if(_dragOver === el) _dragOver = null;
+        }
+      });
+
+      el.addEventListener('drop', e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        if(!_dragSrc || _dragSrc === el) return;
+        el.classList.remove('dash-drop-target');
+        const view = document.getElementById('view-dashboard');
+        if(!view) return;
+
+        // Determine relative position and insert
+        const srcIdx = Array.from(view.children).indexOf(_dragSrc);
+        const tgtIdx = Array.from(view.children).indexOf(el);
+        if(srcIdx < tgtIdx){
+          view.insertBefore(_dragSrc, el.nextSibling);
+        } else {
+          view.insertBefore(_dragSrc, el);
+        }
+        saveDashLayout();
+      });
+    });
+  }
+
+  function initDnD(){
+    const view = document.getElementById('view-dashboard');
+    if(!view) return;
+    assignDashIds();
+    loadDashLayout();
+    addDragHandles();
+    attachDnDListeners();
+  }
+
+  // Run after DOM is ready and data has loaded
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', ()=>setTimeout(initDnD, 800));
+  } else {
+    setTimeout(initDnD, 800);
+  }
+
+  // Re-init handles after view switches (in case DOM was modified)
+  const _origShowViewDnD = showView;
+  showView = function(name){
+    _origShowViewDnD(name);
+    if(name === 'dashboard'){
+      setTimeout(()=>{
+        addDragHandles();
+        attachDnDListeners();
+      }, 200);
+    }
+  };
+
+})();
+
 </script>
 <!-- CONTACT PROFILE MODAL — Rich tabbed detail view -->
 <!-- Right slide-out drawer backdrop -->
@@ -5607,7 +5919,7 @@ async function saveProfileSettings(){
 <button onclick="logActivity()" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Log</button>
 </div>
 </div>
- </div>
+</div>
 <div id="cpTab-timeline" style="display:none;">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
 <button class="btn btn-ghost btn-sm" data-cp-timeline-filter="all" onclick="filterCustomerTimeline('all')">All</button>
@@ -6239,5 +6551,4 @@ async function requireActivityOnStageChange(dealId, dealName, oldStage, newStage
 // Stage change handled inside saveActivity directly
 
 </script>
-
 </body></html>
