@@ -1374,8 +1374,8 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="fg"><label class="fl">Notes</label><textarea class="fta" id="mc-notes" placeholder="Any notes about this contact" rows="3"></textarea></div>
 </div>
 <div class="modal-footer">
-<button class="btn btn-ghost" onclick="closeModal('addContact')">Cancel</button>
-<button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+<button class="btn btn-ghost" id="addContactCancelBtn" onclick="closeModal('addContact')">Cancel</button>
+<button class="btn btn-primary" id="addContactSaveBtn" onclick="saveContact()">Save Contact</button>
 </div>
 </div>
 </div>
@@ -2994,55 +2994,104 @@ function closeModal(id){
 }
 document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');});
 
+// In-flight guard — prevents concurrent/double-submit saves
+let _saveContactInFlight = false;
+
 async function saveContact(){
-  const first=document.getElementById('mc-first')?.value.trim();
-  const last=document.getElementById('mc-last')?.value.trim();
-  const email=document.getElementById('mc-email')?.value.trim();
-  if(!first||!email){showToast('Please fill in required fields','');return;}
-  // Validate email format
-  const emailEl=document.getElementById('mc-email');
-  if(email && !validateEmail(email)){showFieldError(emailEl,'Please enter a valid email (e.g. name@company.com)');return;}
-  else if(emailEl) clearFieldError(emailEl);
-  // Validate phone format
-  const phoneEl=document.getElementById('mc-phone');
-  const phone=phoneEl?.value.trim();
-  if(phone && !validatePhone(phone)){showFieldError(phoneEl,'Please enter a valid phone (e.g. +1 868 555 0000)');return;}
-  else if(phoneEl) clearFieldError(phoneEl);
-  // Build contact with only columns that exist in the contacts table
-  const sourceEl=document.getElementById('mc-source');
-  const contact={
-    full_name:(first+' '+last).trim(),
-    email:email,
-    source_code:sourceEl?.value||null,
-    phone:getFullPhone(),
-    whatsapp:getFullPhone(),
-    business_name:document.getElementById('mc-biz')?.value.trim()||null,
-    island:document.getElementById('mc-location')?.value.trim()||null,
-    notes:document.getElementById('mc-notes')?.value.trim()||null,
-    status:document.getElementById('mc-status')?.value||'Lead',
-    user_id:currentUser?.id
-  };
-  // Source tracking stored separately — not inserted into contacts table
-  const urlParams = new URLSearchParams(window.location.search);
-  const source = urlParams.get('utm_source')||urlParams.get('src')||'crm_manual';
-  const leadCode = source.toUpperCase().replace(/[^A-Z0-9]/g,'_')+'_'+Date.now().toString(36).toUpperCase();
-  const {error} = await db.from('contacts').insert(contact);
-  if(error){
-    console.error('Save contact error:',error);
-    showToast('Error: '+error.message,'');
+  // ── Double-submit guard ───────────────────────────────────────
+  if(_saveContactInFlight) return;
+
+  // ── Read & validate inputs ────────────────────────────────────
+  const first = document.getElementById('mc-first')?.value.trim();
+  const last  = document.getElementById('mc-last')?.value.trim();
+  const email = document.getElementById('mc-email')?.value.trim();
+
+  if(!first || !email){ showToast('Please fill in required fields',''); return; }
+
+  const emailEl = document.getElementById('mc-email');
+  if(email && !validateEmail(email)){
+    showFieldError(emailEl,'Please enter a valid email (e.g. name@company.com)');
     return;
+  } else if(emailEl) clearFieldError(emailEl);
+
+  const phoneEl = document.getElementById('mc-phone');
+  const phone   = phoneEl?.value.trim();
+  if(phone && !validatePhone(phone)){
+    showFieldError(phoneEl,'Please enter a valid phone (e.g. +1 868 555 0000)');
+    return;
+  } else if(phoneEl) clearFieldError(phoneEl);
+
+  // ── Lock the form while saving ────────────────────────────────
+  _saveContactInFlight = true;
+  const saveBtn   = document.getElementById('addContactSaveBtn');
+  const cancelBtn = document.getElementById('addContactCancelBtn');
+  if(saveBtn){   saveBtn.disabled   = true; saveBtn.textContent   = 'Saving…'; }
+  if(cancelBtn){ cancelBtn.disabled = true; }
+
+  try{
+    // ── Build contact object ──────────────────────────────────
+    const sourceEl = document.getElementById('mc-source');
+    const contact = {
+      full_name:     (first+' '+last).trim(),
+      email:         email,
+      source_code:   sourceEl?.value || null,
+      phone:         getFullPhone(),
+      whatsapp:      getFullPhone(),
+      business_name: document.getElementById('mc-biz')?.value.trim()      || null,
+      island:        document.getElementById('mc-location')?.value.trim() || null,
+      notes:         document.getElementById('mc-notes')?.value.trim()    || null,
+      status:        document.getElementById('mc-status')?.value          || 'Lead',
+      user_id:       currentUser?.id
+    };
+
+    // ── Insert — only proceed on confirmed success ────────────
+    const { error } = await db.from('contacts').insert(contact);
+
+    if(error){
+      // ── FAILED: preserve form, show error, re-enable ──────
+      console.error('Save contact error:', error);
+      showToast('Error saving contact: ' + error.message, '');
+      return; // finally block re-enables the button
+    }
+
+    // ── SUCCESS: clear form BEFORE closing drawer ─────────────
+    // Clear all text/textarea inputs
+    ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.value = '';
+    });
+    // Reset select/dropdown fields to their defaults
+    const statusEl = document.getElementById('mc-status');
+    if(statusEl) statusEl.value = 'Lead';
+    const srcEl = document.getElementById('mc-source');
+    if(srcEl) srcEl.value = '';
+    const ccEl = document.getElementById('mc-phone-cc');
+    if(ccEl) ccEl.selectedIndex = 0;
+    // Clear any field-level validation messages
+    ['mc-email','mc-phone'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) clearFieldError(el);
+    });
+    // Clear the mobile draft so it doesn't repopulate on next open
+    clearContactDraft();
+
+    // Close the drawer
+    closeModal('addContact');
+
+    // Confirm success
+    showToast('Contact saved successfully ✓', 'success');
+
+    // Refresh data
+    await loadData();
+    filteredCustomers = allCustomers.slice();
+    sortCustomers();
+
+  } finally {
+    // ── Always re-enable the form (success or failure) ────────
+    _saveContactInFlight = false;
+    if(saveBtn){   saveBtn.disabled   = false; saveBtn.textContent   = 'Save Contact'; }
+    if(cancelBtn){ cancelBtn.disabled = false; }
   }
-  showToast('Contact saved ✓','success');
-  // Admin notification removed per user request
-  clearContactDraft(); closeModal('addContact');
-  // Clear form
-  ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes'].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.value='';
-  });
-  await loadData();
-  // If contacts view is open, refresh it
-  filteredCustomers=allCustomers.slice();
-  sortCustomers();
 }
 
 async function saveDeal(){
@@ -6294,7 +6343,50 @@ function saveContactDraft(){
   // Also save phone country code
   const ccEl = document.getElementById('mc-phone-cc');
   if(ccEl) draft['mc-phone-cc'] = ccEl.value;
-  try{ localStorage.setItem('bw_contact_draft', JSON.stringify(draft)); }catch(e){}
+  try{ localStorage.setItem(CONTACT_DRAFT_KEY, JSON.stringify(draft)); }catch(e){}
+}
+
+function restoreContactDraft(){
+  // Don't restore if the form already has content (e.g. pre-filled from search)
+  const firstEl = document.getElementById('mc-first');
+  if(firstEl && firstEl.value.trim()) return;
+  try{
+    const raw = localStorage.getItem(CONTACT_DRAFT_KEY);
+    if(!raw) return;
+    const draft = JSON.parse(raw);
+    const fields = ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes','mc-source'];
+    fields.forEach(id=>{
+      const el = document.getElementById(id);
+      if(el && draft[id] !== undefined) el.value = draft[id];
+    });
+    const ccEl = document.getElementById('mc-phone-cc');
+    if(ccEl && draft['mc-phone-cc']) ccEl.value = draft['mc-phone-cc'];
+  }catch(e){}
+}
+
+function clearContactDraft(){
+  try{ localStorage.removeItem(CONTACT_DRAFT_KEY); }catch(e){}
+}
+
+function wireContactDraftSaving(){
+  // Save draft on every keystroke so mobile users don't lose data if the
+  // browser closes the tab. Uses passive listeners — no performance impact.
+  const fields = ['mc-first','mc-last','mc-email','mc-phone','mc-biz','mc-location','mc-notes'];
+  fields.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && !el.dataset.draftWired){
+      el.addEventListener('input', saveContactDraft);
+      el.dataset.draftWired = '1';
+    }
+  });
+  const selects = ['mc-source','mc-status','mc-phone-cc'];
+  selects.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && !el.dataset.draftWired){
+      el.addEventListener('change', saveContactDraft);
+      el.dataset.draftWired = '1';
+    }
+  });
 }
 
 // ══════════════════════════════════════════════════════════
