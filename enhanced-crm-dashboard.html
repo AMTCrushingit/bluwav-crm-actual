@@ -695,6 +695,18 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="stat o" onclick="showView('deals')" style="cursor:pointer;" title="View pipeline value"><div class="stat-hd"><span class="stat-lbl">Opportunity Value</span><span>💰</span></div><div class="stat-val" id="metricValue">$0</div><div class="stat-chg up">Click to view →</div></div>
 <div class="stat s" onclick="showView('deals')" style="cursor:pointer;" title="View won opportunities"><div class="stat-hd"><span class="stat-lbl">Revenue Closed</span><span>🏆</span></div><div class="stat-val" id="metricWon">0</div><div class="stat-chg nt">Click to view →</div></div>
 </div>
+<!-- Unvalidated Leads row (IH/CDSIA source — separate from opportunities) -->
+<div id="unvalidatedLeadsBar" style="display:none;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.2);border-radius:var(--radius-lg);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:1.1rem;">🔍</span>
+    <div>
+      <div style="font-size:0.78rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.06em;">Unvalidated Leads</div>
+      <div style="font-size:0.72rem;color:var(--text3);margin-top:1px;">Intelligence Hub signals — not included in pipeline metrics</div>
+    </div>
+    <span id="metricUnvalidatedLeads" style="font-size:1.4rem;font-weight:800;color:var(--gold);margin-left:8px;">0</span>
+  </div>
+  <button type="button" onclick="showView('contacts');filterByStatus('Lead')" style="background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);border-radius:var(--radius-md);color:var(--gold);font-size:0.75rem;font-weight:700;cursor:pointer;padding:6px 14px;font-family:var(--font-body);">Review Leads →</button>
+</div>
 <!-- Quick Actions -->
 <div class="qa-grid">
 <div class="qa" onclick="openModal('addContact')"><div class="qa-icon">➕</div><div class="qa-lbl">New Contact</div></div>
@@ -1976,7 +1988,8 @@ async function loadData(){
     deal_value:c.deal_value||0,
     last_contacted:c.last_contacted||null,
     notes:c.notes||null,
-    job_title:c.job_title||null
+    job_title:c.job_title||null,
+    cdsia_converted:c.cdsia_converted||false
   }));
   cCount = cc||contacts.length;
   allCustomers = contacts;
@@ -1986,6 +1999,12 @@ async function loadData(){
   const nb=document.getElementById('navCustomersBadge');
   if(nb)nb.textContent=cCount;
   document.getElementById('countAll').textContent=cCount;
+  // Count IH/CDSIA unvalidated leads and show bar if any exist
+  const ihCount = contacts.filter(c=>(c.source_code||'').toUpperCase()==='IH' && !c.cdsia_converted).length;
+  const uvBar = document.getElementById('unvalidatedLeadsBar');
+  const uvMetric = document.getElementById('metricUnvalidatedLeads');
+  if(uvMetric) uvMetric.textContent = ihCount;
+  if(uvBar) uvBar.style.display = ihCount > 0 ? 'flex' : 'none';
   // Update per-status counts
   const statusCounts={Lead:0,Qualified:0,Proposal:0,Won:0,Customer:0};
   contacts.forEach(ct=>{ if(statusCounts[ct.status]!==undefined) statusCounts[ct.status]++; });
@@ -2376,11 +2395,18 @@ function renderCustomersTable(){
     const badge=statusBadge[status]||'badge-muted';
     const date=c.created_at?new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
     const val=c.deal_value||0;
-    const valColor=status==='Won'?'var(--success)':val>=10000?'var(--cyan)':'var(--text3)';
+    const isIH = (c.source_code||'').toUpperCase()==='IH';
+    const valColor=isIH?'var(--gold)':status==='Won'?'var(--success)':val>=10000?'var(--cyan)':'var(--text3)';
+    const valLabel = isIH && val
+      ? '<div style="font-size:0.62rem;color:var(--gold);font-weight:600;">Reported Project Value</div><div style="color:var(--gold);font-weight:600;">'+fmt(val)+'</div>'
+      : (val?'<span style="color:'+valColor+';font-weight:600;">'+fmt(val)+'</span>':'—');
+    const ihBadge = isIH && !c.cdsia_converted
+      ? '<span style="font-size:0.58rem;font-weight:700;background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.3);padding:1px 6px;border-radius:100px;margin-left:5px;white-space:nowrap;">Unvalidated Lead</span>'
+      : (c.cdsia_converted ? '<span style="font-size:0.58rem;font-weight:700;background:rgba(34,197,94,0.1);color:var(--success);border:1px solid rgba(34,197,94,0.25);padding:1px 6px;border-radius:100px;margin-left:5px;white-space:nowrap;">Converted</span>' : '');
     return `<tr>
       <td><input type="checkbox" data-contact-id="${c.id}" ${selectedCustomerIds.has(c.id)?'checked':''} onchange="toggleCustomerSelection('${c.id}',this.checked)"/></td>
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
-      <div><div class="cn">${name}${(c._people&&c._people.length)?'<span style="font-size:0.62rem;color:var(--text3);margin-left:5px;font-weight:400;">+'+c._people.length+' contact'+(c._people.length>1?'s':'')+'</span>':''}</div><div class="ce">${c.job_title?'<span style="color:var(--text3);font-size:0.68rem;">'+sanitize(c.job_title)+'</span>':c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
+      <div><div class="cn">${name}${(c._people&&c._people.length)?'<span style="font-size:0.62rem;color:var(--text3);margin-left:5px;font-weight:400;">+'+c._people.length+' contact'+(c._people.length>1?'s':'')+'</span>':''}${ihBadge}</div><div class="ce">${c.job_title?'<span style="color:var(--text3);font-size:0.68rem;">'+sanitize(c.job_title)+'</span>':c.email?`<a href="#" onclick="event.preventDefault();openEmailChooser(decodeURIComponent('${encodeURIComponent(c.email)}'));" title="Send email" aria-label="Send email to ${c.email}" style="color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;">${c.email}</a>`:''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
       <td style="font-size:0.75rem;"><a href="tel:${formatPhoneDisplay(c.phone||c.whatsapp||'').replace(/[^0-9+]/g,'')}" style="color:var(--text3);text-decoration:none;">${formatPhoneDisplay(c.phone||c.whatsapp||'')||'—'}</a></td>
       <td>
@@ -2394,7 +2420,7 @@ function renderCustomersTable(){
         </select>
       </td>
       <td style="color:var(--text3);font-size:0.75rem;">${date}</td>
-      <td style="color:${valColor};font-weight:600;">${val?fmt(val):'—'}</td>
+      <td>${valLabel}</td>
       <td><div style="display:flex;gap:4px;">
         <button type="button" class="btn btn-ghost btn-sm" onclick="editContact('${c.id}')" title="Edit">✏️</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Delete">🗑</button>
@@ -2841,6 +2867,31 @@ async function openContactProfile(contactId, matchedPersonId){
     else srcEl.textContent = '—';
   }
   document.getElementById('cpNotes').textContent = contact.notes||'No notes';
+
+  // ── IH/CDSIA Unvalidated Lead section ────────────────────────────────────
+  const cpIhEl = document.getElementById('cpIhSection');
+  if(cpIhEl){
+    const isIH = (contact.source_code||'').toUpperCase()==='IH';
+    if(isIH && !contact.cdsia_converted){
+      const projVal = contact.deal_value||0;
+      cpIhEl.innerHTML = `
+        <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.2);border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span style="font-size:0.7rem;font-weight:700;background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.3);padding:2px 8px;border-radius:100px;">🔍 Unvalidated Lead</span>
+            <span style="font-size:0.7rem;color:var(--text3);">Intelligence Hub Signal</span>
+          </div>
+          ${projVal?'<div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Reported Project / Budget Value</div><div style="font-size:16px;font-weight:800;color:var(--gold);margin-bottom:10px;">${fmt(projVal)}</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px;">⚠️ This is an external project budget — not a BluWav pipeline value</div>':''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" onclick="openConvertLeadModal('${contactId}')" style="background:var(--cyan);border:none;border-radius:8px;padding:7px 14px;color:var(--navy-deep);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">✓ Convert to Opportunity</button>
+            <button type="button" onclick="archiveCdsiaLead('${contactId}')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:7px 14px;color:var(--error);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">✕ Reject / Archive</button>
+          </div>
+        </div>`;
+    } else if(isIH && contact.cdsia_converted){
+      cpIhEl.innerHTML = '<div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--success);">✓ Intelligence Hub lead — converted to opportunity</div>';
+    } else {
+      cpIhEl.innerHTML = '';
+    }
+  }
 
   // ── Deal Summary (uses fresh data) ────────────────────────────────────────
   document.getElementById('cpOpenOpportunities').textContent = openOpportunities.length;
@@ -6553,6 +6604,7 @@ globalSearchFn = function(q){
 <div style="font-size:13px;color:var(--text2);"><span style="color:var(--text3);">Won: </span><span id="cpWonOpportunities" style="font-weight:700;color:var(--cyan);">0</span></div>
 </div>
 </div>
+<div id="cpIhSection"></div>
 <div id="cpPeopleSection" style="margin-bottom:12px;"></div>
 <div style="background:var(--navy-light);border-radius:10px;padding:14px;">
 <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Notes</div>
@@ -7564,6 +7616,134 @@ function openMultiPersonWhatsApp(contactId){
   whatsappContact(contactId);
 }
 
+
+// ── IH/CDSIA LEAD QUALIFICATION ───────────────────────────────────────────────
+
+function openConvertLeadModal(contactId){
+  const c = allCustomers.find(x=>x.id===contactId);
+  if(!c){ showToast('Contact not found',''); return; }
+  document.getElementById('cl-contact-id').value = contactId;
+  document.getElementById('cl-name').value = (c.business_name||c.full_name||'') + ' — IH Lead';
+  document.getElementById('cl-value').value = '';
+  document.getElementById('cl-stage').value = 'lead';
+  document.getElementById('cl-close-date').value = '';
+  document.getElementById('cl-notes').value = c.notes||'';
+  const errEl = document.getElementById('cl-error');
+  if(errEl){ errEl.style.display='none'; errEl.textContent=''; }
+  const btn = document.getElementById('cl-save-btn');
+  if(btn){ btn.disabled=false; btn.textContent='Create Opportunity'; }
+  document.getElementById('modal-convertLead')?.classList.add('open');
+}
+
+async function executeConvertLead(){
+  const contactId = document.getElementById('cl-contact-id').value;
+  const name      = document.getElementById('cl-name').value.trim();
+  const valRaw    = parseFloat(document.getElementById('cl-value').value)||0;
+  const stage     = document.getElementById('cl-stage').value||'lead';
+  const closeDate = document.getElementById('cl-close-date').value||null;
+  const notes     = document.getElementById('cl-notes').value.trim();
+  const errEl     = document.getElementById('cl-error');
+  const btn       = document.getElementById('cl-save-btn');
+
+  if(!name){ errEl.textContent='Opportunity name is required.'; errEl.style.display='block'; return; }
+  if(valRaw <= 0){ errEl.textContent='Please enter a realistic BluWav opportunity value greater than $0.'; errEl.style.display='block'; return; }
+
+  // Check for existing conversion (prevent duplicates)
+  const c = allCustomers.find(x=>x.id===contactId);
+  if(c && c.cdsia_converted){
+    errEl.textContent='This lead has already been converted to an opportunity.';
+    errEl.style.display='block';
+    return;
+  }
+
+  if(btn){ btn.disabled=true; btn.textContent='Creating…'; }
+  if(errEl){ errEl.style.display='none'; }
+
+  try{
+    // 1. Create the opportunity in the deals table
+    const oppObj = {
+      title:       name,
+      deal_name:   name,
+      value:       valRaw,
+      deal_value:  valRaw,
+      stage:       stage,
+      agent_id:    currentUser?.id,
+      contact_id:  contactId,
+      notes:       notes || ('Converted from Intelligence Hub lead. Original signal: ' + (c?.notes||'')),
+    };
+    if(closeDate) oppObj.close_date = closeDate;
+
+    const { data: oppData, error: oppErr } = await db.from('deals').insert(oppObj).select('id');
+    if(oppErr) throw new Error('Could not create opportunity: ' + oppErr.message);
+
+    // 2. Mark the contact as converted (set cdsia_converted = true)
+    // We use the notes field to record conversion since cdsia_converted may not exist yet
+    // Try to set cdsia_converted; if column doesn't exist, fall back gracefully
+    try{
+      await db.from('contacts').update({ cdsia_converted: true }).eq('id', contactId);
+    }catch(e){
+      // Column may not exist — record conversion in notes instead
+      const convNote = (c?.notes||'') + '
+[Converted to Opportunity: ' + name + ' on ' + new Date().toLocaleDateString() + ']';
+      await db.from('contacts').update({ notes: convNote }).eq('id', contactId);
+    }
+
+    // 3. Update local state
+    if(c){ c.cdsia_converted = true; }
+    const fc = filteredCustomers.find(x=>x.id===contactId);
+    if(fc){ fc.cdsia_converted = true; }
+
+    closeModal('convertLead');
+    showToast('Opportunity created ✓ — now visible in pipeline', 'success');
+
+    // 4. Reload data to include new opportunity in all metrics
+    _loadDataInFlight = false;
+    await loadData();
+
+    // 5. Refresh customer panel if open
+    if(_cpContactId === contactId){
+      openContactProfile(contactId);
+    }
+
+  } catch(e){
+    if(errEl){ errEl.textContent = e.message; errEl.style.display='block'; }
+    showToast('Conversion failed: ' + e.message, '');
+  } finally {
+    if(btn){ btn.disabled=false; btn.textContent='Create Opportunity'; }
+  }
+}
+
+async function archiveCdsiaLead(contactId){
+  const c = allCustomers.find(x=>x.id===contactId);
+  const name = c ? (c.full_name||c.business_name||'this lead') : 'this lead';
+  if(!confirm('Reject and archive "' + name + '"?
+
+The record will be marked Inactive and removed from the active review queue. No data will be deleted.')) return;
+
+  try{
+    const { error } = await db.from('contacts').update({ status: 'Inactive' }).eq('id', contactId);
+    if(error) throw new Error(error.message);
+
+    // Update local state
+    if(c){ c.status = 'Inactive'; }
+    const fc = filteredCustomers.find(x=>x.id===contactId);
+    if(fc){ fc.status = 'Inactive'; }
+
+    showToast('Lead archived ✓', 'success');
+
+    // Close customer panel if open for this contact
+    if(_cpContactId === contactId) closeContactProfile();
+
+    // Refresh views
+    renderCustomersTable();
+    _loadDataInFlight = false;
+    await loadData();
+
+  } catch(e){
+    showToast('Could not archive: ' + e.message, '');
+  }
+}
+
 </script>
 
 <!-- DELETE OPPORTUNITY CONFIRMATION MODAL -->
@@ -7581,6 +7761,38 @@ function openMultiPersonWhatsApp(contactId){
 <div class="modal-footer">
 <button type="button" class="btn btn-ghost" onclick="closeDeleteOpportunityModal()">Cancel</button>
 <button type="button" class="btn btn-danger" id="confirmDeleteOppBtn" onclick="executeDeleteOpportunity()">Delete Opportunity</button>
+</div>
+</div>
+</div>
+
+<!-- CONVERT IH LEAD TO OPPORTUNITY MODAL -->
+<div class="modal-overlay" id="modal-convertLead">
+<div class="modal" style="max-width:480px;">
+<div class="modal-hd">
+<h3>✓ Convert to Opportunity</h3>
+<button type="button" class="modal-close" onclick="closeModal('convertLead')">✕</button>
+</div>
+<div class="modal-body">
+<p style="font-size:0.82rem;color:var(--text3);margin-bottom:16px;">Create a real opportunity from this Intelligence Hub lead. Enter a realistic BluWav opportunity value — not the external project budget.</p>
+<input type="hidden" id="cl-contact-id"/>
+<div class="fg"><label class="fl">Opportunity Name <span class="req">*</span></label><input class="fi" id="cl-name" placeholder="e.g. CRM Implementation — IDB Lab" autocomplete="off"/></div>
+<div class="fg-row">
+<div class="fg"><label class="fl">BluWav Opportunity Value ($) <span class="req">*</span></label><input class="fi" id="cl-value" placeholder="e.g. 15000" type="number" min="0" autocomplete="off"/></div>
+<div class="fg"><label class="fl">Stage</label>
+<select class="fs" id="cl-stage">
+<option value="lead">Lead</option>
+<option value="qualified">Qualified</option>
+<option value="proposal">Proposal</option>
+</select>
+</div>
+</div>
+<div class="fg"><label class="fl">Expected Close Date</label><input class="fi" id="cl-close-date" type="date"/></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="cl-notes" placeholder="Context from the Intelligence Hub signal..." rows="3"></textarea></div>
+<div id="cl-error" style="display:none;color:var(--error);font-size:0.78rem;font-weight:600;padding:6px 0;"></div>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-ghost" onclick="closeModal('convertLead')">Cancel</button>
+<button type="button" class="btn btn-primary" id="cl-save-btn" onclick="executeConvertLead()">Create Opportunity</button>
 </div>
 </div>
 </div>
