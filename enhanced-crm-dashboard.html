@@ -2116,7 +2116,7 @@ function renderRecentCustomers(){
     const status=c.pipeline_status||c.status||'Lead';
     const badge=statusBadge[status]||'badge-muted';
     const date=c.created_at?new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—';
-    return `<tr onclick="showView('contacts')" style="cursor:pointer;">
+    return `<tr onclick="openContactProfile('${c.id}')" style="cursor:pointer;">
       <td><div class="cnc"><div class="cav" style="background:${getColor(name)};color:var(--navy-deep);">${ini(name)}</div>
       <div><div class="cn">${name}</div><div class="ce">${c.email||''}</div></div></div></td>
       <td>${c.business_name||c.business||'—'}</td>
@@ -2675,13 +2675,25 @@ function globalSearchFn(q){
 
   const contactRows = fc.slice(0,5).map(contact=>{
     const initials=(contact.full_name||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+    // Determine if match was via a secondary person
+    const ql2 = ql; // captured from outer scope
+    const matchedPerson = (contact._people||[]).find(p=>
+      (p.first_name+' '+(p.last_name||'')).toLowerCase().includes(ql2)||
+      (p.email||'').toLowerCase().includes(ql2)||
+      (p.job_title||'').toLowerCase().includes(ql2)
+    );
+    const matchedPersonId = matchedPerson ? matchedPerson.id : null;
+    const matchLabel = matchedPerson
+      ? '<div style="font-size:0.68rem;color:var(--gold);margin-top:1px;">Matched contact: '+(matchedPerson.first_name+' '+(matchedPerson.last_name||'')).trim()+(matchedPerson.job_title?' · '+matchedPerson.job_title:'')+'</div>'
+      : '';
     return `<div style="padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:0.78rem;color:var(--text2);border-bottom:1px solid var(--navy-border);"
-      onclick="openContactProfile('${contact.id}');document.getElementById('searchResults').style.display='none';document.getElementById('globalSearch').value='';"
+      onclick="openContactProfile('${contact.id}','${matchedPersonId||''}');document.getElementById('searchResults').style.display='none';document.getElementById('globalSearch').value='';"
       onmouseover="this.style.background='var(--navy-light)'" onmouseout="this.style.background=''">
       <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#0099B0);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--navy-deep);flex-shrink:0;">${initials}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${contact.full_name||contact.email}</div>
         <div style="color:var(--text3);font-size:0.7rem;">${contact.business_name||contact.email||''}</div>
+        ${matchLabel}
       </div>
       <span style="color:var(--cyan);font-size:0.65rem;flex-shrink:0;">View →</span>
     </div>`;
@@ -2716,15 +2728,80 @@ function globalSearchFn(q){
 let _cpContactId = null;
 let _cpActivities = [];
 
-function openContactProfile(contactId){
+// openContactProfile(contactId, matchedPersonId)
+// matchedPersonId: optional — ID of the contact_people row that matched a search
+async function openContactProfile(contactId, matchedPersonId){
   const contact = allCustomers.find(c=>c.id===contactId);
   if(!contact){ showToast('Contact not found',''); return; }
-  _cpContactId = contactId;
 
-  const contactOpportunities = allOpportunities.filter(d=>d.contact_id===contactId);
+  // ── Reset panel immediately so stale data from previous contact is gone ──
+  _cpContactId = contactId;
+  document.getElementById('cpInitials').textContent = '…';
+  document.getElementById('cpName').textContent = 'Loading…';
+  document.getElementById('cpBusiness').textContent = '';
+  document.getElementById('cpOpportunitiesCount').textContent = '…';
+  document.getElementById('cpOpenOpportunities').textContent = '…';
+  document.getElementById('cpTotalValue').textContent = '…';
+  document.getElementById('cpWonOpportunities').textContent = '…';
+  document.getElementById('cpOpportunities').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px;">Loading…</div>';
+  const cpPeopleEl = document.getElementById('cpPeopleSection');
+  if(cpPeopleEl) cpPeopleEl.innerHTML = '';
+
+  // Open the drawer immediately so user sees loading state
+  const modal=document.getElementById('contactProfileModal');
+  const backdrop=document.getElementById('contactProfileBackdrop');
+  if(modal){ modal.style.transform='translateX(0)'; }
+  if(backdrop){ backdrop.style.display='block'; }
+  document.body.style.overflow='hidden';
+  switchCpTab('overview', document.querySelector('.cp-tab[data-tab="overview"]'));
+
+  // ── Fetch fresh data in parallel ─────────────────────────────────────────
+  let freshPeople = contact._people || [];
+  let freshOpportunities = allOpportunities.filter(d=>d.contact_id===contactId);
+
+  try{
+    // Always fetch fresh contact_people from DB for this contact
+    const { data: peopleData } = await db.from('contact_people')
+      .select('id,first_name,last_name,job_title,email,phone,contact_order,is_primary')
+      .eq('contact_id', contactId)
+      .order('contact_order', { ascending: true });
+    freshPeople = peopleData || [];
+    // Update cache
+    contact._people = freshPeople;
+  }catch(e){ console.warn('openContactProfile people:', e.message); }
+
+  try{
+    // Fetch fresh opportunities linked to this contact by contact_id
+    let oq = db.from('deals')
+      .select('id,title,deal_name,value,deal_value,stage,agent_id,contact_id,deal_type,created_at,close_date,probability,won_lost_reason,notes')
+      .eq('contact_id', contactId)
+      .order('created_at', { ascending: false });
+    const { data: oppData } = await oq;
+    if(oppData && oppData.length){
+      freshOpportunities = oppData.map(d=>({
+        ...d,
+        deal_name: d.deal_name||d.title||'Untitled',
+        deal_value: d.deal_value||d.value||0,
+        stage: d.stage||'lead',
+        contact_name: contact.full_name||null,
+      }));
+      // Merge into allOpportunities cache (update existing, add new)
+      freshOpportunities.forEach(fd=>{
+        const idx = allOpportunities.findIndex(x=>x.id===fd.id);
+        if(idx>-1) allOpportunities[idx] = {...allOpportunities[idx], ...fd};
+        else allOpportunities.push(fd);
+      });
+    }
+  }catch(e){ console.warn('openContactProfile opps:', e.message); }
+
+  // Guard: if user opened a different contact while we were loading, abort
+  if(_cpContactId !== contactId) return;
+
+  const contactOpportunities = freshOpportunities;
   const openOpportunities = contactOpportunities.filter(d=>!['won','lost'].includes((d.stage||'').toLowerCase()));
-  const wonOpportunities = contactOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
+  const wonOpportunities  = contactOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
   const totalVal = contactOpportunities.reduce((s,d)=>s+(d.deal_value||d.value||0),0);
+
   const initials=(contact.full_name||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
   const createdDate = contact.created_at ? new Date(contact.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
 
@@ -2764,35 +2841,106 @@ function openContactProfile(contactId){
     else srcEl.textContent = '—';
   }
   document.getElementById('cpNotes').textContent = contact.notes||'No notes';
+
+  // ── Deal Summary (uses fresh data) ────────────────────────────────────────
   document.getElementById('cpOpenOpportunities').textContent = openOpportunities.length;
   document.getElementById('cpTotalValue').textContent = fmt(totalVal);
   document.getElementById('cpWonOpportunities').textContent = wonOpportunities.length;
 
+  // ── Opportunities tab (full cards with edit action) ───────────────────────
   document.getElementById('cpOpportunitiesCount').textContent = contactOpportunities.length;
+  const stageBadgeColor = {
+    lead:'var(--text3)', qualified:'var(--cyan)', proposal:'var(--gold)',
+    won:'var(--success)', lost:'var(--error)'
+  };
   document.getElementById('cpOpportunities').innerHTML = contactOpportunities.length
-    ? contactOpportunities.map(d=>`
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--navy-light);border-radius:10px;margin-bottom:8px;cursor:pointer;" onclick="openEditDeal('${d.id}')">
-          <div>
-            <div style="font-size:13px;font-weight:600;color:var(--text);">${d.deal_name||d.title||'Untitled'}</div>
-            <div style="font-size:11px;color:var(--text3);margin-top:2px;text-transform:capitalize;">${d.stage||'lead'}</div>
+    ? contactOpportunities.map(d=>{
+        const stage = (d.stage||'lead').toLowerCase();
+        const closeStr = d.close_date
+          ? new Date(d.close_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+          : null;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--navy-light);border-radius:10px;margin-bottom:8px;cursor:pointer;border:1px solid transparent;transition:border-color 0.15s;" onclick="openEditDeal('${d.id}')" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='transparent'">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">${sanitize(d.deal_name||d.title||'Untitled')}</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;color:${stageBadgeColor[stage]||'var(--text3)'};text-transform:capitalize;">${stage}</span>
+              ${closeStr?'<span style="font-size:11px;color:var(--text3);">Close: '+closeStr+'</span>':''}
+            </div>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right;flex-shrink:0;margin-left:10px;">
             <div style="font-size:14px;font-weight:700;color:var(--cyan);">${fmt(d.deal_value||d.value||0)}</div>
-            <div style="font-size:10px;color:var(--text3);margin-top:2px;">click to edit</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px;">✏️ edit</div>
           </div>
-        </div>`).join('')
+        </div>`;
+      }).join('')
     : '<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No opportunities yet</div>';
+
+  // ── People at this company (Overview tab) ─────────────────────────────────
+  const peopleEl = document.getElementById('cpPeopleSection');
+  if(peopleEl){
+    const allPeople = [];
+    // Primary contact always first
+    allPeople.push({
+      id: null,
+      isPrimary: true,
+      name: contact.full_name||'—',
+      jobTitle: contact.job_title||'',
+      email: contact.email||'',
+      phone: contact.phone||contact.whatsapp||'',
+    });
+    // Additional people from contact_people
+    freshPeople.forEach(p=>{
+      allPeople.push({
+        id: p.id,
+        isPrimary: false,
+        name: (p.first_name+' '+(p.last_name||'')).trim(),
+        jobTitle: p.job_title||'',
+        email: p.email||'',
+        phone: p.phone||'',
+      });
+    });
+
+    if(allPeople.length <= 1 && !freshPeople.length){
+      // Only primary — hide the people section header, keep existing contact info visible
+      peopleEl.innerHTML = '';
+    } else {
+      peopleEl.innerHTML = `
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">People at this company</div>
+        ${allPeople.map((p,i)=>{
+          const isMatch = matchedPersonId && p.id === matchedPersonId;
+          const highlight = isMatch
+            ? 'border:1px solid var(--cyan);background:rgba(0,200,224,0.06);'
+            : 'border:1px solid transparent;';
+          return `<div id="cp-person-${p.id||'primary'}" style="background:var(--navy-light);border-radius:10px;padding:12px 14px;margin-bottom:8px;${highlight}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                  <span style="font-size:13px;font-weight:700;color:var(--text);">${sanitize(p.name)}</span>
+                  ${p.isPrimary?'<span style="font-size:10px;font-weight:700;background:var(--cyan-glow);color:var(--cyan);border:1px solid rgba(0,200,224,0.25);padding:1px 7px;border-radius:100px;">Primary</span>':''}
+                  ${isMatch?'<span style="font-size:10px;font-weight:700;background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.25);padding:1px 7px;border-radius:100px;">Matched</span>':''}
+                </div>
+                ${p.jobTitle?'<div style="font-size:12px;color:var(--text3);margin-bottom:4px;">'+sanitize(p.jobTitle)+'</div>':''}
+                ${p.email?'<div style="font-size:12px;color:var(--text2);margin-bottom:2px;">📧 '+sanitize(p.email)+'</div>':''}
+                ${p.phone?'<div style="font-size:12px;color:var(--text2);">📱 '+sanitize(p.phone)+'</div>':''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}`;
+    }
+  }
 
   document.getElementById('cpActivityCount').textContent = '...';
   loadContactActivities(contactId);
   loadCustomerTimeline(contactId);
   document.getElementById('cpEditBtn').onclick = ()=>{ closeContactProfile(); editContact(contactId); };
-  switchCpTab('overview', document.querySelector('.cp-tab[data-tab="overview"]'));
-  const modal=document.getElementById('contactProfileModal');
-  const backdrop=document.getElementById('contactProfileBackdrop');
-  if(modal){ modal.style.transform='translateX(0)'; }
-  if(backdrop){ backdrop.style.display='block'; }
-  document.body.style.overflow='hidden';
+
+  // If a matched person was specified, scroll to them after render
+  if(matchedPersonId){
+    setTimeout(()=>{
+      const el = document.getElementById('cp-person-'+matchedPersonId);
+      if(el) el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }, 300);
+  }
 }
 
 function closeContactProfile(){
@@ -6299,6 +6447,7 @@ globalSearchFn = function(q){
 <div style="font-size:13px;color:var(--text2);"><span style="color:var(--text3);">Won: </span><span id="cpWonOpportunities" style="font-weight:700;color:var(--cyan);">0</span></div>
 </div>
 </div>
+<div id="cpPeopleSection" style="margin-bottom:12px;"></div>
 <div style="background:var(--navy-light);border-radius:10px;padding:14px;">
 <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Notes</div>
 <div id="cpNotes" style="font-size:13px;color:var(--text2);line-height:1.6;">No notes</div>
