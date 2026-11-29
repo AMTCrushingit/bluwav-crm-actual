@@ -693,7 +693,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="stat c" onclick="showView('contacts')" style="cursor:pointer;" title="View all customers"><div class="stat-hd"><span class="stat-lbl">Total Customers</span><span>👥</span></div><div class="stat-val" id="metricCustomers">—</div><div class="stat-chg up" id="contactTrend">Click to view →</div></div>
 <div class="stat g" onclick="showView('deals')" style="cursor:pointer;" title="View all opportunities"><div class="stat-hd"><span class="stat-lbl">Active Opportunities</span><span>💼</span></div><div class="stat-val" id="metricOpportunities">—</div><div class="stat-chg up">Click to view →</div></div>
 <div class="stat o" onclick="showView('deals')" style="cursor:pointer;" title="View pipeline value"><div class="stat-hd"><span class="stat-lbl">Opportunity Value</span><span>💰</span></div><div class="stat-val" id="metricValue">$0</div><div class="stat-chg up">Click to view →</div></div>
-<div class="stat s" onclick="showView('deals')" style="cursor:pointer;" title="View won deals"><div class="stat-hd"><span class="stat-lbl">Revenue Closed</span><span>🏆</span></div><div class="stat-val" id="metricWon">0</div><div class="stat-chg nt">Click to view →</div></div>
+<div class="stat s" onclick="showView('deals')" style="cursor:pointer;" title="View won opportunities"><div class="stat-hd"><span class="stat-lbl">Revenue Closed</span><span>🏆</span></div><div class="stat-val" id="metricWon">0</div><div class="stat-chg nt">Click to view →</div></div>
 </div>
 <!-- Quick Actions -->
 <div class="qa-grid">
@@ -911,7 +911,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 </div>
 <!-- KPI Stats -->
 <div class="stats-grid">
-<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Revenue (Won)</span><span>💰</span></div><div class="stat-val" id="rMetricRev">$0</div><div class="stat-chg nt" id="rMetricRevChg">Won deals</div></div>
+<div class="stat c"><div class="stat-hd"><span class="stat-lbl">Revenue (Won)</span><span>💰</span></div><div class="stat-val" id="rMetricRev">$0</div><div class="stat-chg nt" id="rMetricRevChg">Won opportunities</div></div>
 <div class="stat g"><div class="stat-hd"><span class="stat-lbl">New Leads</span><span>🎯</span></div><div class="stat-val" id="rMetricLeads">0</div><div class="stat-chg nt" id="rMetricLeadsChg">Total customers</div></div>
 <div class="stat s"><div class="stat-hd"><span class="stat-lbl">Conversion Rate</span><span>📈</span></div><div class="stat-val" id="rMetricConv">0%</div><div class="stat-chg nt" id="rMetricConvChg">Win rate</div></div>
 <div class="stat o"><div class="stat-hd"><span class="stat-lbl">Avg Opportunity Size</span><span>⚡</span></div><div class="stat-val" id="rMetricAvg">$0</div><div class="stat-chg nt" id="rMetricAvgChg">Per opportunity</div></div>
@@ -1498,7 +1498,7 @@ html{height:100%;}body{height:100%;font-family:var(--font-body);background:var(-
 <div class="fg"><label class="fl">Expected Close Date</label><input class="fi" id="md-close-date" type="date"/></div>
 <div class="fg"><label class="fl">Probability %</label><input class="fi" id="md-probability" max="100" min="0" placeholder="e.g. 70" type="number"/></div>
 </div>
-<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="md-notes" placeholder="Deal notes..."></textarea></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="md-notes" placeholder="Opportunity notes..."></textarea></div>
 </div>
 <div class="modal-footer">
 <div id="dealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
@@ -2330,7 +2330,7 @@ async function loadActivityFeed(){
         if(dueToday.length)alerts.push({score:95,severity:'critical',icon:'🔴',title:'Follow-ups due today',detail:dueToday.length+' task'+(dueToday.length===1?'':'s')+' due today',action:'task',actionLabel:'View Tasks'});
         if(dueSoon.length)alerts.push({score:85,severity:'warning',icon:'🟠',title:'Follow-ups due soon',detail:dueSoon.length+' task'+(dueSoon.length===1?'':'s')+' due within 3 days',action:'task',actionLabel:'View Tasks'});
         const proposals=allOpportunities.filter(d=>String(d.stage||'').toLowerCase()==='proposal'&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
-        if(proposals.length)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposals awaiting response',detail:proposals.length+' proposal'+(proposals.length===1?'':'s')+' inactive for 14+ days',action:'deals',actionLabel:'View Deals'});
+        if(proposals.length)alerts.push({score:90,severity:'warning',icon:'🟠',title:'Proposals awaiting response',detail:proposals.length+' proposal'+(proposals.length===1?'':'s')+' inactive for 14+ days',action:'deals',actionLabel:'View Opportunities'});
         const stalled=allOpportunities.filter(d=>!['won','lost'].includes(String(d.stage||'').toLowerCase())&&attentionDaysSince(latestByContact.get(d.contact_id)||d.created_at,now)>=14);
         if(stalled.length)alerts.push({score:80,severity:'warning',icon:'🔴',title:'Stalled opportunities',detail:stalled.length+' open opportunit'+(stalled.length===1?'y':'ies')+' inactive for 14+ days',action:'deals',actionLabel:'Review'});
         const profiles=allTeam.length?allTeam:(await db.from('profiles').select('id,full_name,role,last_seen')).data||[];
@@ -3403,7 +3403,7 @@ async function saveDeal(){
     console.error('Save deal error:', error);
     var errEl = document.getElementById('dealError');
     if(errEl){ errEl.textContent = 'Error: ' + error.message; errEl.style.display='block'; }
-    showToast('Deal error: '+error.message,'');
+    showToast('Opportunity error: '+error.message,'');
     return;
   }
   showToast('Opportunity saved ✓','success');
@@ -4430,7 +4430,7 @@ function emailContact(id){
 // ── EDIT DEAL ─────────────────────────────────────────────────────────────────
 function openEditDeal(dealId){
   const d = allOpportunities.find(x=>x.id===dealId);
-  if(!d){showToast('Deal not found','');return;}
+  if(!d){showToast('Opportunity not found','');return;}
   document.getElementById('ed-id').value = d.id;
   document.getElementById('ed-name').value = d.deal_name||d.title||'';
   document.getElementById('ed-value').value = d.deal_value||d.value||0;
@@ -4499,8 +4499,8 @@ async function updateDeal(){
 
     if(!data || data.length === 0){
       errEl.textContent = _editDealUpdatedAt
-        ? '⚠️ This deal was modified by another team member. Please close and reopen to see the latest version.'
-        : '⚠️ This deal no longer exists — it may have been deleted.';
+        ? '⚠️ This opportunity was modified by another team member. Please close and reopen to see the latest version.'
+        : '⚠️ This opportunity no longer exists — it may have been deleted.';
       errEl.style.display='block';
       _loadDataInFlight = false;
       await loadData();
@@ -5151,15 +5151,121 @@ function sortOpportunitiesList(col){
   renderOpportunitiesList();
 }
 
+// ── DELETE OPPORTUNITY ────────────────────────────────────────────────────────
+let _deleteOppId = null; // ID of opportunity pending deletion
+
+// Called from Edit Opportunity footer button
+function confirmDeleteOpportunity(){
+  const id = document.getElementById('ed-id')?.value;
+  if(!id){ showToast('No opportunity selected',''); return; }
+  const d = allOpportunities.find(x=>x.id===id);
+  const name = d ? (d.deal_name||d.title||'this opportunity') : 'this opportunity';
+  _deleteOppId = id;
+  const nameEl = document.getElementById('deleteOppName');
+  if(nameEl) nameEl.textContent = name;
+  document.getElementById('modal-deleteOpportunity')?.classList.add('open');
+}
+
+function closeDeleteOpportunityModal(){
+  document.getElementById('modal-deleteOpportunity')?.classList.remove('open');
+}
+
+async function executeDeleteOpportunity(){
+  if(!_deleteOppId){ closeDeleteOpportunityModal(); return; }
+  const id = _deleteOppId;
+  const btn = document.getElementById('confirmDeleteOppBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Deleting…'; }
+  const errEl = document.getElementById('editDealError');
+
+  try{
+    const { error } = await db.from('deals').delete().eq('id', id);
+    if(error){
+      if(errEl){ errEl.textContent = 'Error deleting: ' + error.message; errEl.style.display = 'block'; }
+      showToast('Could not delete opportunity: ' + error.message, '');
+      return;
+    }
+
+    // SUCCESS
+    _deleteOppId = null;
+    closeDeleteOpportunityModal();
+    closeModal('editDeal');
+    showToast('Opportunity deleted ✓', 'success');
+
+    // Remove from local arrays immediately
+    allOpportunities = allOpportunities.filter(x => x.id !== id);
+    if(typeof window._allDealsRaw !== 'undefined')
+      window._allDealsRaw = (window._allDealsRaw||[]).filter(x => x.id !== id);
+
+    // Refresh pipeline, list, recent customers
+    renderPipeline();
+    renderOpportunitiesList();
+    renderRecentCustomers();
+
+    // Recalculate dashboard KPI metrics
+    const openOpps = allOpportunities.filter(d=>!['won','lost'].includes((d.stage||'').toLowerCase()));
+    const wonOpps  = allOpportunities.filter(d=>(d.stage||'').toLowerCase()==='won');
+    const pipeVal  = openOpps.reduce((s,d)=>s+(d.deal_value||0),0);
+    const mo = document.getElementById('metricOpportunities'); if(mo) mo.textContent = openOpps.length;
+    const mv = document.getElementById('metricValue');         if(mv) mv.textContent = fmt(pipeVal);
+    const mw = document.getElementById('metricWon');           if(mw) mw.textContent = wonOpps.length;
+    const nb = document.getElementById('navOpportunitiesBadge'); if(nb) nb.textContent = allOpportunities.length;
+
+    // Refresh customer panel if open
+    if(_cpContactId){
+      const cpOpps = allOpportunities.filter(d=>d.contact_id===_cpContactId);
+      const cpOpen = cpOpps.filter(d=>!['won','lost'].includes((d.stage||'').toLowerCase()));
+      const cpWon  = cpOpps.filter(d=>(d.stage||'').toLowerCase()==='won');
+      const cpVal  = cpOpps.reduce((s,d)=>s+(d.deal_value||0),0);
+      const stageBadgeColor = {lead:'var(--text3)',qualified:'var(--cyan)',proposal:'var(--gold)',won:'var(--success)',lost:'var(--error)'};
+      const cpCntEl  = document.getElementById('cpOpportunitiesCount');
+      const cpOpenEl = document.getElementById('cpOpenOpportunities');
+      const cpValEl  = document.getElementById('cpTotalValue');
+      const cpWonEl  = document.getElementById('cpWonOpportunities');
+      const cpOppEl  = document.getElementById('cpOpportunities');
+      if(cpCntEl)  cpCntEl.textContent  = cpOpps.length;
+      if(cpOpenEl) cpOpenEl.textContent = cpOpen.length;
+      if(cpValEl)  cpValEl.textContent  = fmt(cpVal);
+      if(cpWonEl)  cpWonEl.textContent  = cpWon.length;
+      if(cpOppEl){
+        cpOppEl.innerHTML = cpOpps.length
+          ? cpOpps.map(d=>{
+              const stage = (d.stage||'lead').toLowerCase();
+              const closeStr = d.close_date ? new Date(d.close_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : null;
+              return `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--navy-light);border-radius:10px;margin-bottom:8px;cursor:pointer;border:1px solid transparent;transition:border-color 0.15s;" onclick="openEditDeal('${d.id}')" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='transparent'">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">${sanitize(d.deal_name||d.title||'Untitled')}</div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:11px;font-weight:700;color:${stageBadgeColor[stage]||'var(--text3)'};text-transform:capitalize;">${stage}</span>
+                    ${closeStr?'<span style="font-size:11px;color:var(--text3);">Close: '+closeStr+'</span>':''}
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;margin-left:10px;">
+                  <div style="font-size:14px;font-weight:700;color:var(--cyan);">${fmt(d.deal_value||d.value||0)}</div>
+                  <div style="font-size:10px;color:var(--text3);margin-top:2px;">✏️ edit</div>
+                </div>
+              </div>`;
+            }).join('')
+          : '<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px;">No opportunities yet</div>';
+      }
+    }
+
+    // Full reload to sync everything
+    _loadDataInFlight = false;
+    await loadData();
+
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = 'Delete Opportunity'; }
+  }
+}
+
+// Legacy: called from List view delete button
 async function deleteDeal(id){
   const d = allOpportunities.find(x=>x.id===id);
   const name = d ? (d.deal_name||d.title||'this opportunity') : 'this opportunity';
-  if(!confirm('Delete "'+name+'"? This cannot be undone.')) return;
-  const {error} = await db.from('deals').delete().eq('id',id);
-  if(error){ showToast('Error: '+error.message,''); return; }
-  showToast('Opportunity deleted','success');
-  await loadData();
-  if(dealsViewMode==='list') renderOpportunitiesList();
+  _deleteOppId = id;
+  const nameEl = document.getElementById('deleteOppName');
+  if(nameEl) nameEl.textContent = name;
+  document.getElementById('modal-deleteOpportunity')?.classList.add('open');
 }
 
 // Patch showView to render list when switching to opportunities in list mode
@@ -5237,7 +5343,7 @@ function toggleWonLostReason(stage, preserveValue){
   const s = (stage||'').toLowerCase();
   if(s==='won'||s==='lost'){
     group.style.display='block';
-    if(label) label.textContent = s==='won' ? 'Why did you win this deal?' : 'Why was this deal lost?';
+    if(label) label.textContent = s==='won' ? 'Why did you win this opportunity?' : 'Why was this opportunity lost?';
     // Preserve existing value before rebuilding options
     const existingVal = (preserveValue !== undefined ? preserveValue : (sel ? sel.value : ''));
     if(sel){
@@ -5640,7 +5746,7 @@ async function loadReports(){
     });
     const hasData = Object.keys(wonReasons).length || Object.keys(lostReasons).length;
     if(!hasData){
-      reasonsEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:0.78rem;">No won/lost reasons recorded yet.<br><span style="font-size:0.72rem;">When editing a deal, set the stage to Won or Lost and add a reason — it will appear here.</span></div>';
+      reasonsEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:0.78rem;">No won/lost reasons recorded yet.<br><span style="font-size:0.72rem;">When editing an opportunity, set the stage to Won or Lost and add a reason — it will appear here.</span></div>';
     } else {
       let html = '';
       if(Object.keys(wonReasons).length){
@@ -5679,7 +5785,7 @@ function exportReportsCSV(){
   const blob = new Blob([csv],{type:'text/csv'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'bluwav-deals-report-'+new Date().toISOString().split('T')[0]+'.csv';
+  a.download = 'bluwav-opportunities-report-'+new Date().toISOString().split('T')[0]+'.csv';
   a.click();
   showToast('Report exported \u2713','success');
 }
@@ -6010,7 +6116,7 @@ function startRealtime(){
           var editId=document.getElementById('ed-id')?.value;
           if(editId===newRow.id && document.getElementById('modal-editDeal')?.classList.contains('open')){
             var errEl=document.getElementById('editDealError');
-            if(errEl){errEl.textContent='⚠️ This deal was just updated by another team member. Your changes may conflict.';errEl.style.display='block';}
+            if(errEl){errEl.textContent='⚠️ This opportunity was just updated by another team member. Your changes may conflict.';errEl.style.display='block';}
           }
         }
       }
@@ -6023,7 +6129,7 @@ function startRealtime(){
         var editId2=document.getElementById('ed-id')?.value;
         if(editId2===delDId && document.getElementById('modal-editDeal')?.classList.contains('open')){
           document.getElementById('modal-editDeal').classList.remove('open');
-          showToast('⚠️ This deal was deleted by another team member.','');
+          showToast('⚠️ This opportunity was deleted by another team member.','');
         }
         if(delDeal&&delDeal.agent_id!==currentUser?.id){
           showToast((delDeal.deal_name||'A deal')+' was removed by another team member','');
@@ -6441,7 +6547,7 @@ globalSearchFn = function(q){
 <div style="font-size:13px;color:var(--text2);"><span style="color:var(--text3);">Source: </span><span id="cpSource" style="font-weight:700;"></span></div>
 </div>
 <div style="background:var(--navy-light);border-radius:10px;padding:14px;">
-<div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Deal Summary</div>
+<div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Opportunity Summary</div>
 <div style="font-size:13px;color:var(--text2);margin-bottom:6px;"><span style="color:var(--text3);">Active Opportunities: </span><span id="cpOpenOpportunities" style="font-weight:700;color:var(--orange);">0</span></div>
 <div style="font-size:13px;color:var(--text2);margin-bottom:6px;"><span style="color:var(--text3);">Total Value: </span><span id="cpTotalValue" style="font-weight:700;color:var(--success);">$0</span></div>
 <div style="font-size:13px;color:var(--text2);"><span style="color:var(--text3);">Won: </span><span id="cpWonOpportunities" style="font-weight:700;color:var(--cyan);">0</span></div>
@@ -6558,14 +6664,15 @@ globalSearchFn = function(q){
 <option value="Other">Other</option>
 </select>
 </div>
-<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ed-notes" placeholder="Deal notes..."></textarea></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="ed-notes" placeholder="Opportunity notes..."></textarea></div>
 <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--navy-border);">
 <div style="font-size:0.7rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Opportunity Timeline</div>
 <div id="edTimeline" style="max-height:220px;overflow-y:auto;"><div style="font-size:0.78rem;color:var(--text3);">Loading timeline...</div></div>
 </div>
 </div>
-<div class="modal-footer">
-<div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;"></div>
+<div class="modal-footer" style="flex-wrap:wrap;gap:8px;">
+<div id="editDealError" style="display:none;color:#ef4444;font-size:12px;font-weight:700;padding:8px 0;width:100%;"></div>
+<button type="button" class="btn btn-danger btn-sm" id="editDealDeleteBtn" onclick="confirmDeleteOpportunity()" style="margin-right:auto;">🗑 Delete Opportunity</button>
 <button type="button" class="btn btn-ghost" onclick="closeModal('editDeal')">Cancel</button>
 <button type="button" class="btn btn-primary" onclick="updateDeal()">Update Opportunity</button>
 </div>
@@ -7458,4 +7565,23 @@ function openMultiPersonWhatsApp(contactId){
 }
 
 </script>
+
+<!-- DELETE OPPORTUNITY CONFIRMATION MODAL -->
+<div class="modal-overlay" id="modal-deleteOpportunity">
+<div class="modal" style="max-width:420px;">
+<div class="modal-hd">
+<h3 style="color:var(--error);">🗑 Delete Opportunity</h3>
+<button type="button" class="modal-close" onclick="closeDeleteOpportunityModal()">✕</button>
+</div>
+<div class="modal-body">
+<p style="font-size:0.88rem;color:var(--text2);margin-bottom:8px;">This will permanently delete:</p>
+<p id="deleteOppName" style="font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:16px;padding:10px 14px;background:var(--navy-light);border-radius:var(--radius-md);border-left:3px solid var(--error);">—</p>
+<p style="font-size:0.82rem;color:var(--text3);">This action cannot be undone. The customer record and all other data will remain intact.</p>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-ghost" onclick="closeDeleteOpportunityModal()">Cancel</button>
+<button type="button" class="btn btn-danger" id="confirmDeleteOppBtn" onclick="executeDeleteOpportunity()">Delete Opportunity</button>
+</div>
+</div>
+</div>
 </body></html>
